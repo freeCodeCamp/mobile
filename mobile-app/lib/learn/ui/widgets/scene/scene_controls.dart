@@ -1,7 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/controllers/scene_controller.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/services/audio_service.dart';
@@ -22,12 +21,7 @@ class SceneControls extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = fullscreen
-        ? FccTheme.themeDark.colorScheme
-        : Theme.of(context).colorScheme;
-    final iconStyle = fullscreen
-        ? FccTheme.themeDark.iconButtonTheme.style
-        : null;
+    final colors = Theme.of(context).colorScheme;
     final handler = ref.watch(audioHandlerProvider);
     final notifier = ref.read(sceneProvider(scene, title).notifier);
     final sceneState = ref.watch(sceneProvider(scene, title));
@@ -71,7 +65,7 @@ class SceneControls extends ConsumerWidget {
                         : completed
                         ? 'Replay'
                         : (playing ? 'Pause' : 'Play'),
-                    style: iconStyle,
+
                     onPressed: sceneState.isLoading
                         ? null
                         : playing
@@ -142,7 +136,7 @@ class SceneControls extends ConsumerWidget {
                   IconButton(
                     tooltip: showCaptions ? 'Hide captions' : 'Show captions',
                     isSelected: showCaptions,
-                    style: iconStyle,
+
                     onPressed: notifier.toggleCaptions,
                     icon: const Icon(Icons.closed_caption_outlined),
                     selectedIcon: const Icon(Icons.closed_caption),

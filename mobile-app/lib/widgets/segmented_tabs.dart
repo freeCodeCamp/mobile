@@ -38,7 +38,6 @@ class SegmentedTabs<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final design = FccDesignColors.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 2),
       decoration: BoxDecoration(
@@ -59,7 +58,7 @@ class SegmentedTabs<T> extends StatelessWidget {
                     : () {
                         if (tab.value != selected) onSelected!(tab.value);
                       },
-                accent: selectedBorderColor ?? design.accentText,
+                accent: selectedBorderColor ?? colors.primary,
                 selectedBackground:
                     selectedBackgroundColor ?? colors.primaryContainer,
                 selectedForeground: selectedForegroundColor ?? colors.onSurface,

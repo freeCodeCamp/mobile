@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
 import 'package:freecodecamp/settings/models/app_preferences_model.dart';
 import 'package:freecodecamp/settings/repositories/preferences_repository.dart';
 import 'package:freecodecamp/settings/services/learning_reminder_service.dart';
@@ -31,13 +30,7 @@ class SettingsPreferencesService {
 
   Future<AppPreferences> load() async {
     final repo = await _repo;
-    return AppPreferences(
-      themeMode: ThemeMode.values.firstWhere(
-        (mode) => mode.name == repo.readTheme(),
-        orElse: () => ThemeMode.dark,
-      ),
-      dailyReminder: repo.readReminder() ?? false,
-    );
+    return AppPreferences(dailyReminder: repo.readReminder() ?? false);
   }
 
   Future<bool> readDailyReminder() async =>
@@ -59,9 +52,6 @@ class SettingsPreferencesService {
       log('Daily learning reminder: could not restore ($error)');
     }
   }
-
-  Future<void> saveTheme(ThemeMode mode) async =>
-      (await _repo).writeTheme(mode.name);
 
   Future<void> saveDailyReminder(bool enabled, {required bool previous}) async {
     final repo = await _repo;

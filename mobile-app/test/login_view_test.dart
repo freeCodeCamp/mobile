@@ -36,7 +36,7 @@ Future<void> _showRejectedCode(WidgetTester tester) async {
         authProvider.overrideWith(_RejectingAuth.new),
         authSessionServiceProvider.overrideWithValue(_FakeSessionService()),
       ],
-      child: MaterialApp(theme: FccTheme.themeDark, home: const LoginView()),
+      child: MaterialApp(theme: FccTheme.theme, home: const LoginView()),
     ),
   );
   await tester.pumpAndSettle();

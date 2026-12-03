@@ -81,7 +81,6 @@ Future<void> _pump(
   Widget child, {
   bool signedIn = false,
   bool passed = false,
-  bool dark = true,
   double scale = 1,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -99,7 +98,7 @@ Future<void> _pump(
         ).overrideWith((ref) async => LearnTestRunnerService('javascript')),
       ],
       child: MaterialApp(
-        theme: dark ? FccTheme.themeDark : FccTheme.themeLight,
+        theme: FccTheme.theme,
         builder: (context, child) => RepaintBoundary(
           key: const ValueKey('rereview-capture'),
           child: MediaQuery(
@@ -120,7 +119,7 @@ Future<void> _pump(
       : child.runtimeType.toString();
   await captureLearningDesign(
     tester,
-    '$name-${dark ? 'dark' : 'light'}-${signedIn ? 'member' : 'guest'}-${passed ? 'passed' : 'initial'}-$scale',
+    '$name-${signedIn ? 'member' : 'guest'}-${passed ? 'passed' : 'initial'}-$scale',
   );
 }
 
@@ -236,14 +235,14 @@ void main() {
           )
           .first,
     );
-    expect(material.color, const Color(0xff29216c));
+    expect(material.color, const Color(0xff163418));
     expect(
       (material.shape as RoundedRectangleBorder).borderRadius,
       BorderRadius.circular(8),
     );
     expect(
       (material.shape as RoundedRectangleBorder).side,
-      const BorderSide(color: Color(0xffbbbfff), width: 1.5),
+      const BorderSide(color: Color(0xff79d96f), width: 1.5),
     );
     expect(tester.takeException(), isNull);
   });
@@ -266,7 +265,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Create a post'));
     await tester.pumpAndSettle();
-    await captureLearningDesign(tester, 'help-create-post-dark');
+    await captureLearningDesign(tester, 'help-create-post');
     expect(_style(tester, 'Before you post, please confirm:').fontSize, 15);
     expect(_style(tester, 'Tick both boxes to post.').fontSize, 13);
     final boxes = find.byWidgetPredicate(
@@ -320,97 +319,81 @@ void main() {
     },
   );
 
-  for (final dark in [true, false]) {
-    testWidgets(
-      'help and leave quiz dialogs support 1.3 scale ${dark ? 'dark' : 'light'}',
-      (tester) async {
-        await _pump(
-          tester,
-          Scaffold(
-            body: Builder(
-              builder: (context) => Column(
-                children: [
-                  TextButton(
-                    onPressed: () =>
-                        showHelpDialog(context, _challenge, 'Workshop'),
-                    child: const Text('Help'),
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        showQuizLeaveDialog(context, answered: 4, total: 20),
-                    child: const Text('Exit quiz'),
-                  ),
-                ],
+  testWidgets('help and leave quiz dialogs support 1.3 scale', (tester) async {
+    await _pump(
+      tester,
+      Scaffold(
+        body: Builder(
+          builder: (context) => Column(
+            children: [
+              TextButton(
+                onPressed: () =>
+                    showHelpDialog(context, _challenge, 'Workshop'),
+                child: const Text('Help'),
               ),
-            ),
+              TextButton(
+                onPressed: () =>
+                    showQuizLeaveDialog(context, answered: 4, total: 20),
+                child: const Text('Exit quiz'),
+              ),
+            ],
           ),
-          dark: dark,
-          scale: 1.3,
-        );
-        await tester.tap(find.text('Help'));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await tester.tap(find.text('Create a post'));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await captureLearningDesign(
-          tester,
-          'help-${dark ? 'dark' : 'light'}-1.3',
-        );
-        Navigator.of(tester.element(find.text('Create a post'))).pop();
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Exit quiz'));
-        await tester.pumpAndSettle();
-        for (final label in ['Keep going', 'Leave quiz']) {
-          expect(_style(tester, label).fontSize, 17);
-          expect(
-            _style(tester, label).fontWeight,
-            label == 'Keep going' ? FontWeight.w900 : FontWeight.w700,
-          );
-          expect(
-            tester
-                .getSize(
-                  find.widgetWithText(
-                    label == 'Keep going' ? FilledButton : OutlinedButton,
-                    label,
-                  ),
+        ),
+      ),
+      scale: 1.3,
+    );
+    await tester.tap(find.text('Help'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Create a post'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await captureLearningDesign(tester, 'help-1.3');
+    Navigator.of(tester.element(find.text('Create a post'))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exit quiz'));
+    await tester.pumpAndSettle();
+    for (final label in ['Keep going', 'Leave quiz']) {
+      expect(_style(tester, label).fontSize, 17);
+      expect(
+        _style(tester, label).fontWeight,
+        label == 'Keep going' ? FontWeight.w900 : FontWeight.w700,
+      );
+      expect(
+        tester
+            .getSize(
+              find.widgetWithText(
+                label == 'Keep going' ? FilledButton : OutlinedButton,
+                label,
+              ),
+            )
+            .height,
+        greaterThanOrEqualTo(50),
+      );
+    }
+    expect(tester.takeException(), isNull);
+    await captureLearningDesign(tester, 'leave-quiz-1.3');
+  });
+  testWidgets('editor touched screens support 1.3 scale', (tester) async {
+    for (final daily in [false, true]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(
+        tester,
+        EditorChallengeView(
+          challenge: _challenge,
+          block: daily ? null : _block,
+          dailyChallengeNumber: daily ? 80 : null,
+          selector: daily
+              ? DailyChallengeLanguageSelector(
+                  selected: DailyChallengeLanguage.javascript,
+                  onSelected: (_) {},
                 )
-                .height,
-            greaterThanOrEqualTo(50),
-          );
-        }
-        expect(tester.takeException(), isNull);
-        await captureLearningDesign(
-          tester,
-          'leave-quiz-${dark ? 'dark' : 'light'}-1.3',
-        );
-      },
-    );
-    testWidgets(
-      'editor touched screens support 1.3 scale ${dark ? 'dark' : 'light'}',
-      (tester) async {
-        for (final daily in [false, true]) {
-          await tester.pumpWidget(const SizedBox.shrink());
-          await _pump(
-            tester,
-            EditorChallengeView(
-              challenge: _challenge,
-              block: daily ? null : _block,
-              dailyChallengeNumber: daily ? 80 : null,
-              selector: daily
-                  ? DailyChallengeLanguageSelector(
-                      selected: DailyChallengeLanguage.javascript,
-                      onSelected: (_) {},
-                    )
-                  : null,
-            ),
-            dark: dark,
-            scale: 1.3,
-            passed: true,
-          );
-          expect(tester.takeException(), isNull);
-        }
-      },
-    );
-  }
+              : null,
+        ),
+        scale: 1.3,
+        passed: true,
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

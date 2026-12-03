@@ -54,7 +54,7 @@ Future<void> _pump(WidgetTester tester, FccUserModel user) async {
         authProvider.overrideWith(() => _MemoryAuth(user)),
         audioHandlerProvider.overrideWithValue(_SilentAudioHandler()),
       ],
-      child: MaterialApp(theme: FccTheme.themeDark, home: const ProfileView()),
+      child: MaterialApp(theme: FccTheme.theme, home: const ProfileView()),
     ),
   );
   await tester.pumpAndSettle();

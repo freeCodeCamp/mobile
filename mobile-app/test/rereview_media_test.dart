@@ -197,7 +197,6 @@ Future<GoRouter> _pumpRoutes(
   bool downloaded = false,
   int? downloadedBytes,
   AudioPlayerHandler? audio,
-  Brightness brightness = Brightness.dark,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -245,9 +244,7 @@ Future<GoRouter> _pumpRoutes(
         codeRadioElapsedProvider.overrideWith((ref) => Stream.value(30)),
       ],
       child: MaterialApp.router(
-        theme: brightness == Brightness.dark
-            ? FccTheme.themeDark
-            : FccTheme.themeLight,
+        theme: FccTheme.theme,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
@@ -468,10 +465,10 @@ void main() {
         .widget<TextField>(find.byType(TextField))
         .decoration!;
     final border = decoration.enabledBorder! as OutlineInputBorder;
-    expect(decoration.fillColor, const Color(0xff2b2140));
+    expect(decoration.fillColor, const Color(0xff212824));
     expect(
       border.borderSide,
-      const BorderSide(color: Color(0xff4c4066), width: 1.5),
+      const BorderSide(color: Color(0xff424845), width: 1.5),
     );
     for (final chip in find.byType(ChoiceChip).evaluate()) {
       expect(
@@ -486,7 +483,7 @@ void main() {
       await _pumpRoutes(tester);
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: const Scaffold(body: NewsPostTile(post: _summary)),
         ),
       );
@@ -523,7 +520,7 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(theme: FccTheme.themeDark, routerConfig: router),
+      MaterialApp.router(theme: FccTheme.theme, routerConfig: router),
     );
     await tester.pumpAndSettle();
     final tag = tester.getRect(find.byType(NewsTagButton));
@@ -547,7 +544,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: Scaffold(body: NewsPostTile(post: post)),
         ),
       );
@@ -663,128 +660,100 @@ void main() {
     expect(card.width, 358);
     expect(tester.takeException(), isNull);
   });
-  for (final brightness in Brightness.values) {
-    for (final path in [
-      '/news',
-      '/news/bookmarks',
-      '/news/search',
-      '/news/article',
-      '/podcasts',
-      '/podcasts/podcast',
-      '/code-radio',
-    ]) {
-      testWidgets('media text1.3 screen smoke $path $brightness', (
-        tester,
-      ) async {
-        await _pumpRoutes(
-          tester,
-          path: path,
-          scale: 1.3,
-          brightness: brightness,
-        );
-        expect(tester.takeException(), isNull);
-      });
-    }
+  for (final path in [
+    '/news',
+    '/news/bookmarks',
+    '/news/search',
+    '/news/article',
+    '/podcasts',
+    '/podcasts/podcast',
+    '/code-radio',
+  ]) {
+    testWidgets('media text1.3 screen smoke $path', (tester) async {
+      await _pumpRoutes(tester, path: path, scale: 1.3);
+      expect(tester.takeException(), isNull);
+    });
   }
-  for (final brightness in Brightness.values) {
-    for (final scale in [1.0, 1.3]) {
-      testWidgets(
-        'EPIS-N1 EP2 EPN1 EPIS-N2 player metrics and scaling $brightness $scale',
-        (tester) async {
-          final router = await _pumpRoutes(
-            tester,
-            path: '/podcasts',
-            brightness: brightness,
-            scale: scale,
-          );
-          unawaited(
-            router.push(
-              '/podcasts/podcast/episode',
-              extra: (_podcast, _episode),
-            ),
-          );
-          await tester.pumpAndSettle();
-          final artwork = tester.widget<PodcastArtwork>(
-            find.byType(PodcastArtwork),
-          );
-          expect(artwork.size, 250);
-          expect(artwork.radius, 20);
-          expect(
-            artwork.borderColor,
-            FccDesignColors.of(
-              tester.element(find.byType(PodcastArtwork)),
-            ).artworkBorder,
-          );
-          expect(
-            tester.getSize(find.byType(EpisodePlayButton)),
-            const Size.square(72),
-          );
-          final skip = find.widgetWithText(TextButton, '10');
-          expect(tester.widget<TextButton>(skip).onPressed, isNull);
-          expect(
-            tester.widget<Material>(_materialInside(skip)).color,
-            Colors.transparent,
-          );
-          expect(
-            tester.widget<Icon>(find.byIcon(Icons.replay_rounded).first).size,
-            24,
-          );
-          expect(
-            find.text('Press play to use speed and skip controls.'),
-            findsOneWidget,
-          );
-          expect(_rendered(tester, '0:00').fontWeight, FontWeight.w400);
-          final speed = find.widgetWithText(OutlinedButton, '1×');
-          expect(tester.getSize(_materialInside(speed)), const Size(52, 44));
-          expect(
-            tester.widget<Material>(_materialInside(speed)).color,
-            Colors.transparent,
-          );
-          final download = find.widgetWithIcon(
-            IconButton,
-            Icons.download_rounded,
-          );
-          expect(tester.getSize(_materialInside(download)), const Size(52, 44));
-          final shape =
-              tester.widget<Material>(_materialInside(speed)).shape!
-                  as RoundedRectangleBorder;
-          expect(shape.borderRadius, BorderRadius.circular(999));
-          await tester.ensureVisible(find.text('Show notes'));
-          expect(_rendered(tester, 'Show notes').fontSize, 15);
-          expect(_rendered(tester, 'Show notes').fontWeight, FontWeight.w900);
-          expect(_rendered(tester, 'Read all').fontSize, 14);
-          expect(
-            _rendered(tester, 'Read all').decoration,
-            TextDecoration.underline,
-          );
-          expect(tester.takeException(), isNull);
-        },
-      );
-    }
-  }
-  for (final brightness in Brightness.values) {
-    testWidgets('EP3 episode player omits the metadata row ($brightness)', (
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('EPIS-N1 EP2 EPN1 EPIS-N2 player metrics and scaling $scale', (
       tester,
     ) async {
-      final router = await _pumpRoutes(
-        tester,
-        path: '/podcasts',
-        downloaded: true,
-        downloadedBytes: 54000000,
-        brightness: brightness,
-      );
+      final router = await _pumpRoutes(tester, path: '/podcasts', scale: scale);
       unawaited(
         router.push('/podcasts/podcast/episode', extra: (_podcast, _episode)),
       );
       await tester.pumpAndSettle();
-      expect(find.text(_episode.title), findsOneWidget);
-      expect(find.textContaining('May 19, 2026'), findsNothing);
-      expect(find.textContaining('1 hr 19 min'), findsNothing);
-      expect(find.textContaining('54 MB'), findsNothing);
-      expect(find.textContaining('Downloaded'), findsNothing);
-      expect(find.byTooltip('Remove download'), findsOneWidget);
+      final artwork = tester.widget<PodcastArtwork>(
+        find.byType(PodcastArtwork),
+      );
+      expect(artwork.size, 250);
+      expect(artwork.radius, 20);
+      expect(
+        artwork.borderColor,
+        FccDesignColors.of(
+          tester.element(find.byType(PodcastArtwork)),
+        ).artworkBorder,
+      );
+      expect(
+        tester.getSize(find.byType(EpisodePlayButton)),
+        const Size.square(72),
+      );
+      final skip = find.widgetWithText(TextButton, '10');
+      expect(tester.widget<TextButton>(skip).onPressed, isNull);
+      expect(
+        tester.widget<Material>(_materialInside(skip)).color,
+        Colors.transparent,
+      );
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.replay_rounded).first).size,
+        24,
+      );
+      expect(
+        find.text('Press play to use speed and skip controls.'),
+        findsOneWidget,
+      );
+      expect(_rendered(tester, '0:00').fontWeight, FontWeight.w400);
+      final speed = find.widgetWithText(OutlinedButton, '1×');
+      expect(tester.getSize(_materialInside(speed)), const Size(52, 44));
+      expect(
+        tester.widget<Material>(_materialInside(speed)).color,
+        Colors.transparent,
+      );
+      final download = find.widgetWithIcon(IconButton, Icons.download_rounded);
+      expect(tester.getSize(_materialInside(download)), const Size(52, 44));
+      final shape =
+          tester.widget<Material>(_materialInside(speed)).shape!
+              as RoundedRectangleBorder;
+      expect(shape.borderRadius, BorderRadius.circular(999));
+      await tester.ensureVisible(find.text('Show notes'));
+      expect(_rendered(tester, 'Show notes').fontSize, 15);
+      expect(_rendered(tester, 'Show notes').fontWeight, FontWeight.w900);
+      expect(_rendered(tester, 'Read all').fontSize, 14);
+      expect(
+        _rendered(tester, 'Read all').decoration,
+        TextDecoration.underline,
+      );
+      expect(tester.takeException(), isNull);
     });
   }
+  testWidgets('EP3 episode player omits the metadata row', (tester) async {
+    final router = await _pumpRoutes(
+      tester,
+      path: '/podcasts',
+      downloaded: true,
+      downloadedBytes: 54000000,
+    );
+    unawaited(
+      router.push('/podcasts/podcast/episode', extra: (_podcast, _episode)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(_episode.title), findsOneWidget);
+    expect(find.textContaining('May 19, 2026'), findsNothing);
+    expect(find.textContaining('1 hr 19 min'), findsNothing);
+    expect(find.textContaining('54 MB'), findsNothing);
+    expect(find.textContaining('Downloaded'), findsNothing);
+    expect(find.byTooltip('Remove download'), findsOneWidget);
+  });
   testWidgets(
     'USER-player dismiss stops and clears persistent player across tabs; explicit playback can reopen',
     (tester) async {

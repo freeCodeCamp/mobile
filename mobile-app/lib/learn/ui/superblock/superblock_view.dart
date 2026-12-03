@@ -238,7 +238,7 @@ class _CourseHero extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: FccDesignColors.of(context).hero,
+        gradient: FccDesignColors.of(context).heroGradient,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -397,7 +397,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
               color: complete ? design.success : colors.primaryContainer,
               borderRadius: BorderRadius.circular(14),
               border: expanded
-                  ? Border.all(color: design.accentText, width: 1.5)
+                  ? Border.all(color: colors.primary, width: 1.5)
                   : null,
             ),
             child: complete
@@ -461,7 +461,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                               shape: BoxShape.circle,
                               color: moduleComplete(module)
                                   ? design.success
-                                  : design.hero,
+                                  : design.accentLine,
                             ),
                           ),
                       ],
@@ -478,7 +478,10 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                         _moduleRowPadding + _moduleDotSize / 2 - _railWidth / 2,
                     top: 28,
                     bottom: 28,
-                    child: Container(width: _railWidth, color: design.hero),
+                    child: Container(
+                      width: _railWidth,
+                      color: design.accentLine,
+                    ),
                   ),
                 Column(
                   children: [
@@ -546,9 +549,7 @@ class _ModuleButton extends ConsumerWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: active
-                ? FccDesignColors.of(context).accentText
-                : Colors.transparent,
+            color: active ? colors.primary : Colors.transparent,
             width: active ? 1.5 : 1,
           ),
         ),

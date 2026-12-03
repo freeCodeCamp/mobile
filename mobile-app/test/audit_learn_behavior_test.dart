@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freecodecamp/auth/models/user_model.dart';
+import 'package:freecodecamp/camp/ui/camp/camp_view.dart';
+import 'package:freecodecamp/camp/ui/camp/resume_viewmodel.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/controllers/curriculum_controller.dart';
 import 'package:freecodecamp/learn/controllers/daily_challenge_controller.dart';
@@ -10,7 +12,6 @@ import 'package:freecodecamp/learn/models/curriculum_model.dart';
 import 'package:freecodecamp/learn/models/daily_challenge_model.dart';
 import 'package:freecodecamp/learn/models/resume_model.dart';
 import 'package:freecodecamp/learn/ui/landing/landing_view.dart';
-import 'package:freecodecamp/learn/ui/landing/resume_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/module/module_view.dart';
 import 'package:freecodecamp/learn/ui/widgets/block_card.dart';
 import 'package:freecodecamp/services/audio_service.dart';
@@ -84,7 +85,6 @@ Future<void> _pump(
   WidgetTester tester,
   Widget screen, {
   bool returning = false,
-  bool dark = true,
   double scale = 1,
 }) async {
   final router = GoRouter(
@@ -141,7 +141,7 @@ Future<void> _pump(
         ),
       ],
       child: MaterialApp.router(
-        theme: dark ? FccTheme.themeDark : FccTheme.themeLight,
+        theme: FccTheme.theme,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
@@ -160,13 +160,11 @@ void main() {
   testWidgets(
     'HN1 guest hero offers first course and sign in without returning progress',
     (tester) async {
-      await _pump(tester, const LearnLandingView());
+      await _pump(tester, const CampView());
       expect(find.text('New here? Start here'), findsNothing);
       expect(find.text('Start step 1'), findsOneWidget);
-      expect(
-        find.text('Choose a certification or start with the essentials.'),
-        findsOneWidget,
-      );
+      expect(find.text('Choose a certification'), findsOneWidget);
+      expect(find.text(' or start with the essentials.'), findsOneWidget);
       expect(
         find.text('First up: Build a Curriculum Outline · 11 steps'),
         findsOneWidget,
@@ -181,7 +179,7 @@ void main() {
   testWidgets('HN1 returning learner keeps progress and current step', (
     tester,
   ) async {
-    await _pump(tester, const LearnLandingView(), returning: true);
+    await _pump(tester, const CampView(), returning: true);
     expect(find.text('New here? Start here'), findsNothing);
     expect(find.text('1 of 11 steps'), findsOneWidget);
     expect(find.text('Continue step 2'), findsOneWidget);
@@ -206,36 +204,30 @@ void main() {
       expect(find.text('Challenge step-0'), findsOneWidget);
     },
   );
-  for (final dark in [false, true]) {
-    testWidgets(
-      'Courses and Module stay usable at360dp1.3 ${dark ? 'dark' : 'light'}',
-      (tester) async {
-        await tester.binding.setSurfaceSize(const Size(360, 800));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        await _pump(tester, const LearnLandingView(), dark: dark, scale: 1.3);
-        expect(tester.takeException(), isNull);
-        await tester.drag(
-          find.byType(SingleChildScrollView).first,
-          const Offset(0, -600),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await _pump(
-          tester,
-          const ModuleView(
-            superBlock: 'responsive-web-design',
-            module: 'basic-html',
-          ),
-          dark: dark,
-          scale: 1.3,
-        );
-        expect(tester.takeException(), isNull);
-        expect(
-          tester.getSize(find.byType(BlockActionButton)).height,
-          greaterThanOrEqualTo(52),
-        );
-      },
+  testWidgets('Courses and Module stay usable at360dp1.3', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pump(tester, const LearnLandingView(), scale: 1.3);
+    expect(tester.takeException(), isNull);
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -600),
     );
-  }
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(
+      tester,
+      const ModuleView(
+        superBlock: 'responsive-web-design',
+        module: 'basic-html',
+      ),
+      scale: 1.3,
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getSize(find.byType(BlockActionButton)).height,
+      greaterThanOrEqualTo(52),
+    );
+  });
 }

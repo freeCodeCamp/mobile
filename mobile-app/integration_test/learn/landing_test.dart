@@ -40,13 +40,20 @@ void main() {
     tester.printToConsole('Test starting');
     await app.main();
 
+    // The app opens on Camp.
+    final courses = find.byWidgetPredicate(
+      (widget) => widget is AppNavigationItem && widget.label == 'Courses',
+    );
+    await pumpUntilFound(tester, courses.hitTestable());
+    await tester.tap(courses);
+
     final keyed = find.byWidgetPredicate(
       (widget) => widget is SuperBlockButton && widget.key is ValueKey<String>,
     );
     await pumpUntilFound(tester, keyed);
-    await binding
-        .convertFlutterSurfaceToImage()
-        .timeout(const Duration(seconds: 10));
+    await binding.convertFlutterSurfaceToImage().timeout(
+      const Duration(seconds: 10),
+    );
     await tester.pump().timeout(const Duration(seconds: 10));
     await binding.takeScreenshot('learn/learn-landing');
 

@@ -92,7 +92,6 @@ Future<GoRouter> _pumpScreen(
   WidgetTester tester,
   Widget screen,
   _MemoryAuth auth, {
-  Brightness brightness = Brightness.dark,
   double textScale = 1,
   bool realAccountRoutes = false,
 }) async {
@@ -138,9 +137,7 @@ Future<GoRouter> _pumpScreen(
         ),
       ],
       child: MaterialApp.router(
-        theme: brightness == Brightness.dark
-            ? FccTheme.themeDark
-            : FccTheme.themeLight,
+        theme: FccTheme.theme,
         routerConfig: router,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(
@@ -176,10 +173,7 @@ void main() {
                   as RoundedRectangleBorder;
           expect(shape.borderRadius, BorderRadius.circular(16));
           expect(shape.side.width, 1);
-          expect(
-            shape.side.color,
-            FccTheme.themeDark.colorScheme.outlineVariant,
-          );
+          expect(shape.side.color, FccTheme.theme.colorScheme.outlineVariant);
         }
         await tester.pumpWidget(const SizedBox.shrink());
       }
@@ -195,7 +189,7 @@ void main() {
           anyOf(BorderRadius.circular(16), BorderRadius.circular(14)),
         );
         expect(shape.side.width, 1);
-        expect(shape.side.color, FccTheme.themeDark.colorScheme.outlineVariant);
+        expect(shape.side.color, FccTheme.theme.colorScheme.outlineVariant);
       }
     },
   );
@@ -268,11 +262,11 @@ void main() {
         expect(tile.enabled, isFalse);
         expect(
           (tile.leading! as Icon).color,
-          FccTheme.themeDark.colorScheme.outline,
+          FccTheme.theme.colorScheme.outline,
         );
         expect(
           (tile.title! as Text).style?.color,
-          FccTheme.themeDark.colorScheme.outline,
+          FccTheme.theme.colorScheme.outline,
         );
       }
       final remove = tester.widget<ListTile>(
@@ -282,10 +276,7 @@ void main() {
         ),
       );
       expect(remove.enabled, isTrue);
-      expect(
-        (remove.leading! as Icon).color,
-        FccTheme.themeDark.colorScheme.error,
-      );
+      expect((remove.leading! as Icon).color, FccTheme.theme.colorScheme.error);
       await tester.tap(find.text('Remove photo'));
       await tester.pumpAndSettle();
       expect(await action, ProfilePhotoAction.remove);
@@ -584,90 +575,86 @@ void main() {
     expect(auth._saves, 0);
   });
 
-  for (final brightness in Brightness.values) {
-    testWidgets(
-      'should fit account forms and settings in 360dp at 1.3 scale in ${brightness.name}',
-      (tester) async {
-        tester.view.physicalSize = const Size(360, 800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        for (final screen in [
-          const AccountView(),
-          const LoginView(),
-          const ProfileView(),
-          const ProfileEditView(),
-          const ProfileProjectView(),
-          const ProfileExperienceView(),
-          const ProfileVisibilityView(),
-          const SettingsView(),
-        ]) {
-          await _pumpScreen(
-            tester,
-            screen,
-            _MemoryAuth(
-              user: _user.copyWith(
-                isDonating: true,
-                isRespWebDesignCert: true,
-                githubProfile: 'https://github.com/example',
-                about: 'A learner building projects and sharing progress.',
-                profileUI: const ProfileUI(
-                  isLocked: false,
-                  showName: true,
-                  showAbout: true,
-                  showLocation: true,
-                  showDonation: true,
-                  showPoints: true,
-                  showHeatMap: true,
-                  showCerts: true,
-                  showPortfolio: true,
-                  showExperience: true,
-                ),
-                portfolio: [
-                  const Portfolio(
-                    id: 'test-project',
-                    title: 'Weather dashboard',
-                    description: 'A weather dashboard using public data.',
-                    url: 'https://example.invalid',
-                  ),
-                ],
-                experience: [
-                  const Experience(
-                    id: 'test-work',
-                    title: 'Developer',
-                    company: 'Example',
-                    startDate: '01/2024',
-                    description: 'Built accessible interfaces.',
-                  ),
-                ],
-              ),
+  testWidgets('should fit account forms and settings in 360dp at 1.3 scale', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final screen in [
+      const AccountView(),
+      const LoginView(),
+      const ProfileView(),
+      const ProfileEditView(),
+      const ProfileProjectView(),
+      const ProfileExperienceView(),
+      const ProfileVisibilityView(),
+      const SettingsView(),
+    ]) {
+      await _pumpScreen(
+        tester,
+        screen,
+        _MemoryAuth(
+          user: _user.copyWith(
+            isDonating: true,
+            isRespWebDesignCert: true,
+            githubProfile: 'https://github.com/example',
+            about: 'A learner building projects and sharing progress.',
+            profileUI: const ProfileUI(
+              isLocked: false,
+              showName: true,
+              showAbout: true,
+              showLocation: true,
+              showDonation: true,
+              showPoints: true,
+              showHeatMap: true,
+              showCerts: true,
+              showPortfolio: true,
+              showExperience: true,
             ),
-            brightness: brightness,
-            textScale: 1.3,
-          );
+            portfolio: [
+              const Portfolio(
+                id: 'test-project',
+                title: 'Weather dashboard',
+                description: 'A weather dashboard using public data.',
+                url: 'https://example.invalid',
+              ),
+            ],
+            experience: [
+              const Experience(
+                id: 'test-work',
+                title: 'Developer',
+                company: 'Example',
+                startDate: '01/2024',
+                description: 'Built accessible interfaces.',
+              ),
+            ],
+          ),
+        ),
+        textScale: 1.3,
+      );
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: screen.runtimeType.toString(),
+      );
+      final scrollables = find.byType(Scrollable);
+      if (scrollables.evaluate().isNotEmpty) {
+        for (var step = 0; step < 6; step++) {
+          await tester.drag(scrollables.first, const Offset(0, -500));
+          await tester.pumpAndSettle();
           expect(
             tester.takeException(),
             isNull,
             reason: screen.runtimeType.toString(),
           );
-          final scrollables = find.byType(Scrollable);
-          if (scrollables.evaluate().isNotEmpty) {
-            for (var step = 0; step < 6; step++) {
-              await tester.drag(scrollables.first, const Offset(0, -500));
-              await tester.pumpAndSettle();
-              expect(
-                tester.takeException(),
-                isNull,
-                reason: screen.runtimeType.toString(),
-              );
-            }
-          }
-          await tester.pumpWidget(const SizedBox.shrink());
-          await tester.pumpAndSettle();
         }
-      },
-    );
-  }
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }
+  });
 
   testWidgets(
     'should use the control edge and readable counters on profile fields',
@@ -676,7 +663,7 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: Scaffold(
             body: ProfileFormField(
               label: 'Description',
@@ -694,7 +681,7 @@ void main() {
         (field.decoration!.enabledBorder! as OutlineInputBorder)
             .borderSide
             .color,
-        FccTheme.themeDark.colorScheme.outline,
+        FccTheme.theme.colorScheme.outline,
       );
       expect(
         tester.widget<Text>(find.text('5 / 288 characters')).style?.fontSize,

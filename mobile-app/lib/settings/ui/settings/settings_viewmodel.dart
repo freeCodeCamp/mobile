@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:freecodecamp/news/controllers/bookmarks_controller.dart';
 import 'package:freecodecamp/news/services/bookmark_service.dart';
 import 'package:freecodecamp/podcasts/controllers/downloads_controller.dart';
@@ -35,17 +34,6 @@ const _saveFailed = 'Could not save this change. Please try again.';
 class SettingsNotifier extends _$SettingsNotifier {
   @override
   SettingsState build() => const SettingsState();
-
-  // A local write, so it skips the busy lock like the daily reminder.
-  Future<String?> setTheme(ThemeMode mode) async {
-    if (state.busy) return null;
-    try {
-      await ref.read(appPreferencesProvider.notifier).setTheme(mode);
-      return null;
-    } catch (_) {
-      return _saveFailed;
-    }
-  }
 
   Future<String?> signOut() {
     return _runBusy(

@@ -34,7 +34,7 @@ final class AppPreferencesNotifierProvider
 }
 
 String _$appPreferencesNotifierHash() =>
-    r'1ac0cf6e11f468796dabd3f01e52b8bc5b688c57';
+    r'6d84017caa6d273502078e9b5b09701cffccb8ab';
 
 abstract class _$AppPreferencesNotifier extends $AsyncNotifier<AppPreferences> {
   FutureOr<AppPreferences> build();

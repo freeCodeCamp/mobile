@@ -65,7 +65,7 @@ void main() {
     var selected = DailyChallengeLanguage.javascript;
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => DailyChallengeLanguageSelector(
@@ -91,68 +91,65 @@ void main() {
     );
   });
 
-  for (final theme in [FccTheme.themeDark, FccTheme.themeLight]) {
-    testWidgets(
-      '${theme.brightness.name} daily editor uses real content at 360dp and 1.3 scale',
-      (tester) async {
-        tester.view.physicalSize = const Size(360, 640);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              authProvider.overrideWith(() => _TestAuth(null)),
-              learnTestRunnerServiceProvider('javascript').overrideWith(
-                (ref) async => LearnTestRunnerService('javascript'),
-              ),
-            ],
-            child: MaterialApp(
-              theme: theme,
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(1.3)),
-                child: child!,
-              ),
-              home: EditorChallengeView(
-                challenge: _challenge,
-                dailyChallengeNumber: 42,
-                selector: DailyChallengeLanguageSelector(
-                  selected: DailyChallengeLanguage.javascript,
-                  onSelected: (_) {},
-                ),
-              ),
+  testWidgets('daily editor uses real content at 360dp and 1.3 scale', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authProvider.overrideWith(() => _TestAuth(null)),
+          learnTestRunnerServiceProvider(
+            'javascript',
+          ).overrideWith((ref) async => LearnTestRunnerService('javascript')),
+        ],
+        child: MaterialApp(
+          theme: FccTheme.theme,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(1.3)),
+            child: child!,
+          ),
+          home: EditorChallengeView(
+            challenge: _challenge,
+            dailyChallengeNumber: 42,
+            selector: DailyChallengeLanguageSelector(
+              selected: DailyChallengeLanguage.javascript,
+              onSelected: (_) {},
             ),
           ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-
-        expect(find.text('Challenge 42'), findsOneWidget);
-        expect(find.text('Daily coding challenge'), findsOneWidget);
-        expect(find.text('Get help'), findsOneWidget);
-        expect(find.byType(InstructionPanel), findsOneWidget);
-        expect(find.text('Tests'), findsOneWidget);
-        expect(find.text('Console'), findsOneWidget);
-        expect(find.widgetWithText(FilledButton, 'Check'), findsOneWidget);
-        expect(find.text('Check your code'), findsNothing);
-        expect(find.text('Read more'), findsNothing);
-        final editor = tester.widget<Editor>(find.byType(Editor));
-        expect(editor.options.fontFamily, 'Hack');
-        expect(editor.options.linebarBorderColor, Colors.transparent);
-        expect(editor.options.linebarColor, theme.colorScheme.surface);
-        expect(tester.takeException(), isNull);
-      },
+        ),
+      ),
     );
-  }
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Challenge 42'), findsOneWidget);
+    expect(find.text('Daily coding challenge'), findsOneWidget);
+    expect(find.text('Get help'), findsOneWidget);
+    expect(find.byType(InstructionPanel), findsOneWidget);
+    expect(find.text('Tests'), findsOneWidget);
+    expect(find.text('Console'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Check'), findsOneWidget);
+    expect(find.text('Check your code'), findsNothing);
+    expect(find.text('Read more'), findsNothing);
+    final editor = tester.widget<Editor>(find.byType(Editor));
+    expect(editor.options.fontFamily, 'Hack');
+    expect(editor.options.linebarBorderColor, Colors.transparent);
+    expect(editor.options.linebarColor, FccTheme.theme.colorScheme.surface);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('help dialog preserves code attachment and post validation', (
     tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
@@ -207,13 +204,13 @@ void main() {
             widget is Container &&
             widget.decoration is BoxDecoration &&
             (widget.decoration! as BoxDecoration).color ==
-                const Color(0xff9ea1fe) &&
+                const Color(0xff79d96f) &&
             widget.constraints?.maxWidth == 26,
       ),
     );
     expect(
       (checkedBox.decoration! as BoxDecoration).border,
-      Border.all(color: const Color(0xffcabeea), width: 2),
+      Border.all(color: const Color(0xffbdc6c1), width: 2),
     );
     await tester.tap(
       find.byWidgetPredicate(
@@ -252,7 +249,7 @@ void main() {
               ),
             ],
             child: MaterialApp(
-              theme: FccTheme.themeDark,
+              theme: FccTheme.theme,
               home: const EditorChallengeView(
                 challenge: _challenge,
                 block: Block(
@@ -282,7 +279,7 @@ void main() {
         );
         expect(
           next.style?.foregroundColor?.resolve({}),
-          signedIn ? const Color(0xff1a1530) : const Color(0xffbbbfff),
+          signedIn ? const Color(0xff161b18) : const Color(0xfff9f8f5),
         );
         expect(
           next.style?.textStyle?.resolve({})?.fontWeight,
@@ -300,10 +297,10 @@ void main() {
           ),
         );
         final badgeDecoration = badge.decoration! as BoxDecoration;
-        expect(badgeDecoration.color, const Color(0xff03572b));
+        expect(badgeDecoration.color, const Color(0xff22561d));
         expect(
           badgeDecoration.border,
-          Border.all(color: const Color(0xff1a1530), width: 2),
+          Border.all(color: const Color(0xff161b18), width: 2),
         );
         final testsButton = find.widgetWithText(TextButton, 'Tests');
         await tester.tap(testsButton);
@@ -338,7 +335,7 @@ void main() {
         ProviderScope(
           overrides: [authProvider.overrideWith(() => _TestAuth(null))],
           child: MaterialApp(
-            theme: FccTheme.themeDark,
+            theme: FccTheme.theme,
             home: Scaffold(
               body: PassPanel(challenge: _challenge, onReviewCode: () {}),
             ),

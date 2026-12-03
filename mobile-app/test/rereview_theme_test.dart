@@ -13,19 +13,14 @@ import 'package:freecodecamp/widgets/segmented_tabs.dart';
 
 import 'rereview_learn_fonts.dart';
 
-Future<void> pump(
-  WidgetTester tester,
-  Widget child, {
-  bool dark = true,
-  double scale = 1,
-}) async {
+Future<void> pump(WidgetTester tester, Widget child, {double scale = 1}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
-      theme: dark ? FccTheme.themeDark : FccTheme.themeLight,
+      theme: FccTheme.theme,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,
@@ -65,141 +60,126 @@ TextStyle renderedStyle(WidgetTester tester, Finder label) => tester
 
 void main() {
   setUpAll(loadLearningDesignFonts);
-  for (final dark in [true, false]) {
-    testWidgets(
-      'localized theme and components keep Lato and zero spacing ($dark)',
-      (tester) async {
-        late ThemeData theme;
-        await pump(
-          tester,
-          Builder(
-            builder: (context) {
-              theme = Theme.of(context);
-              return Column(
-                children: [
-                  const TextField(
-                    controller: null,
-                    decoration: InputDecoration(hintText: 'Email address'),
-                  ),
-                  const ListTile(title: Text('Settings')),
-                  ChipSurface(
-                    child: ChoiceChip(
-                      label: const Text('All articles'),
-                      selected: false,
-                      onSelected: (_) {},
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          dark: dark,
-        );
-        for (final style in [
-          ...allStyles(theme.textTheme),
-          ...allStyles(theme.primaryTextTheme),
-        ]) {
-          expect(style!.fontFamily, 'Lato');
-          expect(style.letterSpacing, 0);
-        }
-        expect(
-          tester
-              .widget<EditableText>(find.byType(EditableText))
-              .style
-              .letterSpacing,
-          0,
-        );
-        for (final label in ['Settings', 'All articles', 'Email address']) {
-          final style = renderedStyle(tester, find.text(label));
-          expect(style.fontFamily, 'Lato');
-          expect(style.letterSpacing, 0);
-        }
-        final chipMaterial = tester.widget<PhysicalShape>(
-          find
-              .descendant(
-                of: find.byType(RawChip),
-                matching: find.byType(PhysicalShape),
-              )
-              .first,
-        );
-        expect(chipMaterial.color, Colors.transparent);
-        final ink = tester.widget<Ink>(
-          find
-              .descendant(of: find.byType(RawChip), matching: find.byType(Ink))
-              .first,
-        );
-        expect((ink.decoration! as ShapeDecoration).color, Colors.transparent);
-        expect(
-          tester.getSize(find.byType(RawChip)).height,
-          greaterThanOrEqualTo(44),
-        );
-      },
-    );
-
-    testWidgets('code Copy follows compact button metrics ($dark)', (
+  testWidgets('localized theme and components keep Lato and zero spacing', (
+    tester,
+  ) async {
+    late ThemeData theme;
+    await pump(
       tester,
-    ) async {
-      await pump(
-        tester,
-        const FccCodeBlock(code: '<div>\n  Hello\n</div>', language: 'html'),
-        dark: dark,
-      );
-      await tester.pumpAndSettle();
-      final button = find.widgetWithText(TextButton, 'Copy');
-      final material = find.descendant(
-        of: button,
-        matching: find.byType(Material),
-      );
-      expect(tester.getSize(material).height, 44);
-      expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
-      final style = renderedStyle(tester, find.text('Copy'));
-      expect(style.fontFamily, 'Lato');
-      expect(style.fontSize, 14);
-      expect(style.fontWeight, FontWeight.w700);
-      expect(style.letterSpacing, 0);
-    });
-
-    testWidgets(
-      'theme buttons render Lato and preserve disabled paint ($dark)',
-      (tester) async {
-        await pump(
-          tester,
-          Column(
+      Builder(
+        builder: (context) {
+          theme = Theme.of(context);
+          return Column(
             children: [
-              FilledButton(onPressed: () {}, child: const Text('Filled')),
-              ElevatedButton(onPressed: () {}, child: const Text('Elevated')),
-              OutlinedButton(onPressed: () {}, child: const Text('Outline')),
-              TextButton(onPressed: () {}, child: const Text('Text')),
-              const FilledButton(onPressed: null, child: Text('Disabled')),
+              const TextField(
+                controller: null,
+                decoration: InputDecoration(hintText: 'Email address'),
+              ),
+              const ListTile(title: Text('Settings')),
+              ChipSurface(
+                child: ChoiceChip(
+                  label: const Text('All articles'),
+                  selected: false,
+                  onSelected: (_) {},
+                ),
+              ),
             ],
-          ),
-          dark: dark,
-        );
-        for (final label in [
-          'Filled',
-          'Elevated',
-          'Outline',
-          'Text',
-          'Disabled',
-        ]) {
-          expect(renderedStyle(tester, find.text(label)).fontFamily, 'Lato');
-          expect(renderedStyle(tester, find.text(label)).letterSpacing, 0);
-        }
-        final theme = Theme.of(tester.element(find.text('Disabled')));
-        final surface = tester.widget<Material>(
-          find.descendant(
-            of: find.widgetWithText(FilledButton, 'Disabled'),
-            matching: find.byType(Material),
-          ),
-        );
-        expect(surface.color, theme.colorScheme.surfaceContainer);
-        expect(
-          renderedStyle(tester, find.text('Disabled')).color,
-          theme.colorScheme.outline,
-        );
-      },
+          );
+        },
+      ),
     );
-  }
+    for (final style in [
+      ...allStyles(theme.textTheme),
+      ...allStyles(theme.primaryTextTheme),
+    ]) {
+      expect(style!.fontFamily, 'Lato');
+      expect(style.letterSpacing, 0);
+    }
+    expect(
+      tester
+          .widget<EditableText>(find.byType(EditableText))
+          .style
+          .letterSpacing,
+      0,
+    );
+    for (final label in ['Settings', 'All articles', 'Email address']) {
+      final style = renderedStyle(tester, find.text(label));
+      expect(style.fontFamily, 'Lato');
+      expect(style.letterSpacing, 0);
+    }
+    final chipMaterial = tester.widget<PhysicalShape>(
+      find
+          .descendant(
+            of: find.byType(RawChip),
+            matching: find.byType(PhysicalShape),
+          )
+          .first,
+    );
+    expect(chipMaterial.color, Colors.transparent);
+    final ink = tester.widget<Ink>(
+      find
+          .descendant(of: find.byType(RawChip), matching: find.byType(Ink))
+          .first,
+    );
+    expect((ink.decoration! as ShapeDecoration).color, Colors.transparent);
+    expect(
+      tester.getSize(find.byType(RawChip)).height,
+      greaterThanOrEqualTo(44),
+    );
+  });
+
+  testWidgets('code Copy follows compact button metrics', (tester) async {
+    await pump(
+      tester,
+      const FccCodeBlock(code: '<div>\n  Hello\n</div>', language: 'html'),
+    );
+    await tester.pumpAndSettle();
+    final button = find.widgetWithText(TextButton, 'Copy');
+    final material = find.descendant(
+      of: button,
+      matching: find.byType(Material),
+    );
+    expect(tester.getSize(material).height, 44);
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+    final style = renderedStyle(tester, find.text('Copy'));
+    expect(style.fontFamily, 'Lato');
+    expect(style.fontSize, 14);
+    expect(style.fontWeight, FontWeight.w700);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('theme buttons render Lato and preserve disabled paint', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      Column(
+        children: [
+          FilledButton(onPressed: () {}, child: const Text('Filled')),
+          ElevatedButton(onPressed: () {}, child: const Text('Elevated')),
+          OutlinedButton(onPressed: () {}, child: const Text('Outline')),
+          TextButton(onPressed: () {}, child: const Text('Text')),
+          const FilledButton(onPressed: null, child: Text('Disabled')),
+        ],
+      ),
+    );
+    for (final label in ['Filled', 'Elevated', 'Outline', 'Text', 'Disabled']) {
+      expect(renderedStyle(tester, find.text(label)).fontFamily, 'Lato');
+      expect(renderedStyle(tester, find.text(label)).letterSpacing, 0);
+    }
+    final theme = Theme.of(tester.element(find.text('Disabled')));
+    final surface = tester.widget<Material>(
+      find.descendant(
+        of: find.widgetWithText(FilledButton, 'Disabled'),
+        matching: find.byType(Material),
+      ),
+    );
+    expect(surface.color, theme.colorScheme.surfaceContainer);
+    expect(
+      renderedStyle(tester, find.text('Disabled')).color,
+      theme.colorScheme.outline,
+    );
+  });
 
   testWidgets('switch dimensions, semantics, activation and themed on state', (
     tester,
@@ -239,14 +219,14 @@ void main() {
                 )
                 .decoration!
             as BoxDecoration;
-    expect(decoration.color, const Color(0xff3f3557));
+    expect(decoration.color, const Color(0xff353c38));
     expect(
       (decoration.border! as Border).top,
-      const BorderSide(color: Color(0xff7d709d)),
+      const BorderSide(color: Color(0xff717974)),
     );
     expect(
       (tester.widget<Container>(thumb).decoration! as BoxDecoration).color,
-      const Color(0xffcabeea),
+      const Color(0xffbdc6c1),
     );
     expect(
       tester.getSize(find.byType(FccSwitch)).height,
@@ -346,7 +326,7 @@ void main() {
           .first,
     );
     final decoration = outer.decoration! as BoxDecoration;
-    expect(decoration.color, const Color(0xff2b2140));
+    expect(decoration.color, const Color(0xff212824));
     expect(decoration.borderRadius, BorderRadius.circular(12));
     final selected = tester.widget<Material>(
       find
@@ -357,9 +337,9 @@ void main() {
           .first,
     );
     final shape = selected.shape! as RoundedRectangleBorder;
-    expect(selected.color, const Color(0xff29216c));
+    expect(selected.color, const Color(0xff163418));
     expect(shape.borderRadius, BorderRadius.circular(8));
-    expect(shape.side, const BorderSide(color: Color(0xffbbbfff), width: 1.5));
+    expect(shape.side, const BorderSide(color: Color(0xff79d96f), width: 1.5));
     expect(
       renderedStyle(tester, find.text('JavaScript')).fontWeight,
       FontWeight.w700,
@@ -440,10 +420,10 @@ void main() {
     expect(tester.getRect(find.byType(Card)).left, 16);
     expect(tester.getSize(find.byType(Card)).width, 358);
     expect(shape.borderRadius, BorderRadius.circular(20));
-    expect(shape.side, const BorderSide(color: Color(0xff4c4066)));
+    expect(shape.side, const BorderSide(color: Color(0xff424845)));
     final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline));
     expect(icon.size, 34);
-    expect(icon.color, const Color(0xffcabeea));
+    expect(icon.color, const Color(0xffbdc6c1));
     expect(find.text('Your progress is safe.'), findsOneWidget);
     expect(
       tester.getSize(find.widgetWithText(FilledButton, 'Try again')).height,
@@ -452,7 +432,7 @@ void main() {
     expect(renderedStyle(tester, find.text('Try again')).fontSize, 17);
   });
 
-  testWidgets('navigation border stays behind Donate on a transparent bar', (
+  testWidgets('navigation pills only the current tab above a top border', (
     tester,
   ) async {
     await pump(
@@ -469,12 +449,21 @@ void main() {
     );
     expect(box.position, DecorationPosition.background);
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).backgroundColor,
-      Colors.transparent,
-    );
-    expect(
       ((box.decoration as BoxDecoration).border! as Border).top,
-      const BorderSide(color: Color(0xff4c4066)),
+      const BorderSide(color: Color(0xff424845)),
     );
+    final items = tester
+        .widgetList<AppNavigationItem>(find.byType(AppNavigationItem))
+        .toList();
+    expect(items.map((item) => item.label), [
+      'Courses',
+      'Articles',
+      'Camp',
+      'Listen',
+      'Account',
+    ]);
+    expect(items.where((item) => item.selected).map((item) => item.label), [
+      'Courses',
+    ]);
   });
 }

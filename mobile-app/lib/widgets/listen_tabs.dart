@@ -24,7 +24,7 @@ class ListenTabs extends StatelessWidget {
           : null,
       selectedBorderColor: isRadio ? Colors.white : null,
       selectedForegroundColor: isRadio ? Colors.white : null,
-      unselectedForegroundColor: isRadio ? const Color(0xFFE3DDFF) : null,
+      unselectedForegroundColor: isRadio ? const Color(0xFFD4DDD8) : null,
       tabs: const [
         (value: false, label: 'Podcasts', icon: null),
         (value: true, label: 'Code Radio', icon: null),
