@@ -65,7 +65,6 @@ class SceneControls extends ConsumerWidget {
                         : completed
                         ? 'Replay'
                         : (playing ? 'Pause' : 'Play'),
-
                     onPressed: sceneState.isLoading
                         ? null
                         : playing
@@ -136,7 +135,6 @@ class SceneControls extends ConsumerWidget {
                   IconButton(
                     tooltip: showCaptions ? 'Hide captions' : 'Show captions',
                     isSelected: showCaptions,
-
                     onPressed: notifier.toggleCaptions,
                     icon: const Icon(Icons.closed_caption_outlined),
                     selectedIcon: const Icon(Icons.closed_caption),

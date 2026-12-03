@@ -101,8 +101,8 @@ class CampView extends ConsumerWidget {
                         ),
                       ),
                     ),
+                    // No bottom padding: DailyChallengeCard has its own top margin.
                     Padding(
-                      // The daily challenge card below brings its own top margin.
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
