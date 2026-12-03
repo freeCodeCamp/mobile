@@ -39,7 +39,7 @@ EditorOptions phoneIdeOptions(
     // Keep syntax readable over both the plum canvas and selected regions.
     syntaxTheme: EditorSyntaxTheme(
       foreground: colors.onSurface,
-      comment: dark ? const Color(0xFFC2B8DE) : colors.onSurfaceVariant,
+      comment: dark ? const Color(0xFFBDC6C1) : colors.onSurfaceVariant,
       keyword: dark ? const Color(0xFFC8B0FF) : design.accentText,
       string: design.success,
       number: Color(dark ? 0xFFFFAF85 : 0xFFB93D0A),

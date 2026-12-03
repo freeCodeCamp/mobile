@@ -187,20 +187,14 @@ class _Player extends PodcastPlayerNotifier {
   }
 }
 
-Future<void> _pump(
-  WidgetTester tester,
-  Widget page,
-  Brightness brightness,
-) async {
+Future<void> _pump(WidgetTester tester, Widget page) async {
   tester.view.physicalSize = const Size(360, 800);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
-      theme: brightness == Brightness.dark
-          ? FccTheme.themeDark
-          : FccTheme.themeLight,
+      theme: FccTheme.theme,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(
           context,
@@ -222,394 +216,356 @@ TextStyle _textStyle(WidgetTester tester, String label) {
 }
 
 void main() {
-  for (final brightness in Brightness.values) {
-    testWidgets(
-      'search suggestions replace query and suppress zero count ($brightness)',
-      (tester) async {
-        final terms = <String>[];
-        await _pump(
-          tester,
-          ProviderScope(
-            overrides: [
-              newsSearchProvider.overrideWith(() => _Search(terms)),
-              newsFeedProvider(
-                const NewsFeedSource.all(),
-              ).overrideWith(_Feed.new),
-            ],
-            child: const Scaffold(body: NewsFeedView()),
-          ),
-          brightness,
-        );
-        await tester.enterText(find.byType(TextField), 'no matching articles');
-        await tester.pumpAndSettle();
-        expect(find.byType(NewsSearchEmptyState), findsOneWidget);
-        expect(find.textContaining('0 results for'), findsNothing);
-        expect(_textStyle(tester, 'No articles found').fontSize, 20);
-        expect(
-          _textStyle(tester, 'No articles found').fontWeight,
-          FontWeight.w900,
-        );
-        await tester.ensureVisible(find.widgetWithText(ActionChip, 'Python'));
-        await tester.tap(find.widgetWithText(ActionChip, 'Python'));
-        await tester.pumpAndSettle();
-        expect(terms.last, 'Python');
-        expect(
-          tester.widget<TextField>(find.byType(TextField)).controller!.text,
-          'Python',
-        );
-        final decoration = tester
-            .widget<TextField>(find.byType(TextField))
-            .decoration!;
-        final focused = decoration.focusedBorder! as OutlineInputBorder;
-        expect(focused.borderRadius, BorderRadius.circular(12));
-        expect(focused.borderSide.width, 1.5);
-        await tester.tap(find.byTooltip('Clear search'));
-        await tester.pumpAndSettle();
-        expect(find.byType(NewsSearchEmptyState), findsNothing);
-        expect(find.byType(NewsPostTile), findsOneWidget);
-        expect(find.widgetWithText(ChoiceChip, 'Latest'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'saved empty state browses articles; banner requires saved items ($brightness)',
-      (tester) async {
-        final router = GoRouter(
-          initialLocation: '/saved',
-          routes: [
-            GoRoute(
-              path: '/saved',
-              builder: (_, _) => const Scaffold(body: NewsBookmarkFeedView()),
-            ),
-            GoRoute(
-              path: '/news',
-              builder: (_, _) =>
-                  const Scaffold(body: Text('Article destination')),
-            ),
-          ],
-        );
-        addTearDown(router.dispose);
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              newsBookmarksProvider.overrideWith(() => _Bookmarks([])),
-            ],
-            child: MaterialApp.router(
-              theme: brightness == Brightness.dark
-                  ? FccTheme.themeDark
-                  : FccTheme.themeLight,
-              routerConfig: router,
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.byType(NewsOfflineBanner), findsNothing);
-        expect(
-          find.text('Tap the bookmark on an article to save it.'),
-          findsOneWidget,
-        );
-        await tester.tap(find.widgetWithText(FilledButton, 'Browse articles'));
-        await tester.pumpAndSettle();
-        expect(find.text('Article destination'), findsOneWidget);
-        await _pump(
-          tester,
-          ProviderScope(
-            overrides: [
-              newsBookmarksProvider.overrideWith(() => _Bookmarks([_saved])),
-            ],
-            child: const Scaffold(body: NewsBookmarkFeedView()),
-          ),
-          brightness,
-        );
-        expect(find.byType(NewsOfflineBanner), findsOneWidget);
-        expect(_textStyle(tester, 'A saved article').fontSize, 15);
-        final image = tester.widget<NewsImage>(find.byType(NewsImage));
-        expect((image.width, image.height, image.radius), (64, 64, 10));
-        final banner = tester.widget<Container>(
-          find.descendant(
-            of: find.byType(NewsOfflineBanner),
-            matching: find.byType(Container),
-          ),
-        );
-        final colors = FccDesignColors.of(
-          tester.element(find.byType(NewsOfflineBanner)),
-        );
-        expect(
-          (banner.decoration! as BoxDecoration).color,
-          colors.successContainer,
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets(
-      'feed skeleton retains search and tag typography is contextual ($brightness)',
-      (tester) async {
-        await _pump(
-          tester,
-          ProviderScope(
-            overrides: [
-              newsFeedProvider(
-                const NewsFeedSource.all(),
-              ).overrideWith(() => _Feed(loading: true)),
-            ],
-            child: const Scaffold(body: NewsFeedView()),
-          ),
-          brightness,
-        );
-        expect(find.byType(NewsPostFeedSkeleton), findsOneWidget);
-        expect(find.text('Search articles'), findsOneWidget);
-        expect(find.byType(CircularProgressIndicator), findsNothing);
-        await _pump(
-          tester,
-          const Scaffold(
-            body: SingleChildScrollView(
-              child: Column(
-                children: [
-                  NewsTagButton(
-                    tagName: 'List',
-                    tagSlug: 'list',
-                    variant: NewsTagButtonVariant.listEyebrow,
-                  ),
-                  NewsTagButton(
-                    tagName: 'Header',
-                    tagSlug: 'header',
-                    variant: NewsTagButtonVariant.articleEyebrow,
-                  ),
-                  NewsTagButton(tagName: 'Footer', tagSlug: 'footer'),
-                  NewsPostTile(post: _summary),
-                ],
-              ),
-            ),
-          ),
-          brightness,
-        );
-        expect(_textStyle(tester, '#List').fontFamily, 'JetBrains Mono');
-        expect(_textStyle(tester, '#List').fontSize, 12);
-        expect(_textStyle(tester, '#Header').fontSize, 14);
-        expect(
-          _textStyle(tester, '#Footer').decoration,
-          TextDecoration.underline,
-        );
-        expect(_textStyle(tester, '#Footer').fontSize, 15);
-        expect(_textStyle(tester, 'A useful article').fontSize, 15);
-        final image = tester.widget<NewsImage>(find.byType(NewsImage));
-        expect((image.width, image.height, image.radius), (104, 70, 8));
-      },
-    );
-
-    testWidgets('article dates and header use audited metrics ($brightness)', (
+  testWidgets('search suggestions replace query and suppress zero count', (
+    tester,
+  ) async {
+    final terms = <String>[];
+    await _pump(
       tester,
-    ) async {
-      await _pump(
-        tester,
-        const Scaffold(
-          body: SingleChildScrollView(
-            child: Column(
-              children: [
-                NewsPostHeader(post: _post),
-                NewsSearchResultTile(
-                  post: SearchPost(
-                    objectID: 'result',
-                    title: 'Search result',
-                    url: 'https://example.invalid/result',
-                    author: SearchAuthor(name: 'A Camper'),
-                    publishedAt: '2026-09-30T12:00:00Z',
-                  ),
-                ),
-              ],
-            ),
+      ProviderScope(
+        overrides: [
+          newsSearchProvider.overrideWith(() => _Search(terms)),
+          newsFeedProvider(const NewsFeedSource.all()).overrideWith(_Feed.new),
+        ],
+        child: const Scaffold(body: NewsFeedView()),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'no matching articles');
+    await tester.pumpAndSettle();
+    expect(find.byType(NewsSearchEmptyState), findsOneWidget);
+    expect(find.textContaining('0 results for'), findsNothing);
+    expect(_textStyle(tester, 'No articles found').fontSize, 20);
+    expect(_textStyle(tester, 'No articles found').fontWeight, FontWeight.w900);
+    await tester.ensureVisible(find.widgetWithText(ActionChip, 'Python'));
+    await tester.tap(find.widgetWithText(ActionChip, 'Python'));
+    await tester.pumpAndSettle();
+    expect(terms.last, 'Python');
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'Python',
+    );
+    final decoration = tester
+        .widget<TextField>(find.byType(TextField))
+        .decoration!;
+    final focused = decoration.focusedBorder! as OutlineInputBorder;
+    expect(focused.borderRadius, BorderRadius.circular(12));
+    expect(focused.borderSide.width, 1.5);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.byType(NewsSearchEmptyState), findsNothing);
+    expect(find.byType(NewsPostTile), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, 'Latest'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'saved empty state browses articles; banner requires saved items',
+    (tester) async {
+      final router = GoRouter(
+        initialLocation: '/saved',
+        routes: [
+          GoRoute(
+            path: '/saved',
+            builder: (_, _) => const Scaffold(body: NewsBookmarkFeedView()),
+          ),
+          GoRoute(
+            path: '/news',
+            builder: (_, _) =>
+                const Scaffold(body: Text('Article destination')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [newsBookmarksProvider.overrideWith(() => _Bookmarks([]))],
+          child: MaterialApp.router(
+            theme: FccTheme.theme,
+            routerConfig: router,
           ),
         ),
-        brightness,
       );
-      expect(find.text('Sep 30, 2026 · 5 min read'), findsOneWidget);
-      expect(find.text('A Camper · Sep 30, 2026'), findsOneWidget);
-      expect(_textStyle(tester, 'A useful article').fontSize, 26);
+      await tester.pumpAndSettle();
+      expect(find.byType(NewsOfflineBanner), findsNothing);
       expect(
-        _textStyle(tester, 'A useful article').fontWeight,
-        FontWeight.w900,
+        find.text('Tap the bookmark on an article to save it.'),
+        findsOneWidget,
       );
-      expect(_textStyle(tester, 'Search result').fontSize, 15);
-      await _pump(
-        tester,
-        const NewsArticleReader(
-          html: '<h2>Section title</h2><p>Body text.</p>',
-          header: SizedBox.shrink(),
-          bookmarkButton: SizedBox.shrink(),
-        ),
-        brightness,
-      );
-      expect(
-        tester
-            .widget<LinearProgressIndicator>(
-              find.byType(LinearProgressIndicator),
-            )
-            .minHeight,
-        4,
-      );
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-      'podcast rows and play pill preserve playback action ($brightness)',
-      (tester) async {
-        final player = _Player();
-        final library = _Library();
-        await _pump(
-          tester,
-          ProviderScope(
-            overrides: [
-              podcastPlayerProvider.overrideWith(() => player),
-              podcastLibraryProvider.overrideWith(() => library),
-              podcastDownloadedSizeProvider(
-                _episode.podcastId,
-                _episode.id,
-              ).overrideWith((ref) async => null),
-              podcastDownloadsProvider.overrideWith(_Downloads.new),
-              podcastPlaybackPositionProvider.overrideWith(
-                (ref) => Stream.value(Duration.zero),
-              ),
-              podcastSavedPositionProvider.overrideWith(
-                (ref, episodeId) => null,
-              ),
-            ],
-            child: Scaffold(
-              body: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    const ListenTabs(isRadio: false),
-                    PodcastGridTile(podcast: _podcast, onTap: () {}),
-                    PodcastEpisodeTile(podcast: _podcast, episode: _episode),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          brightness,
-        );
-        expect(find.text('100 episodes'), findsOneWidget);
-        expect(_textStyle(tester, 'A developer podcast').fontSize, 15);
-        final art = tester.widget<PodcastArtwork>(find.byType(PodcastArtwork));
-        expect((art.size, art.radius), (52, 8));
-        final pillFinder = find.descendant(
-          of: find.byType(EpisodePlayButton),
-          matching: find.byType(OutlinedButton),
-        );
-        final pill = tester.widget<OutlinedButton>(pillFinder);
-        expect(pill.style!.fixedSize!.resolve({})!.height, 36);
-        expect(tester.getSize(pillFinder).height, greaterThanOrEqualTo(44));
-        expect(_textStyle(tester, '1 hr 19 min').fontSize, 14);
-        expect(_textStyle(tester, '#217').fontSize, 14);
-        expect(_textStyle(tester, '#217').fontWeight, FontWeight.w900);
-        await tester.tap(pillFinder);
-        await tester.pumpAndSettle();
-        expect(player._toggles, 1);
-        expect(find.byTooltip('Pause episode'), findsOneWidget);
-        await tester.tap(pillFinder);
-        await tester.pumpAndSettle();
-        expect(player._toggles, 2);
-        expect(find.byTooltip('Play episode'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-      },
-    );
-
-    testWidgets('download actions use library completion ($brightness)', (
-      tester,
-    ) async {
-      final library = _Library();
-      final downloads = _Downloads();
+      await tester.tap(find.widgetWithText(FilledButton, 'Browse articles'));
+      await tester.pumpAndSettle();
+      expect(find.text('Article destination'), findsOneWidget);
       await _pump(
         tester,
         ProviderScope(
           overrides: [
-            podcastLibraryProvider.overrideWith(() => library),
-            podcastDownloadsProvider.overrideWith(() => downloads),
+            newsBookmarksProvider.overrideWith(() => _Bookmarks([_saved])),
           ],
-          child: Scaffold(
-            body: Column(
-              children: [
-                PodcastDownloadButton(
-                  podcast: _podcast,
-                  episode: _episode,
-                  outlined: true,
+          child: const Scaffold(body: NewsBookmarkFeedView()),
+        ),
+      );
+      expect(find.byType(NewsOfflineBanner), findsOneWidget);
+      expect(_textStyle(tester, 'A saved article').fontSize, 15);
+      final image = tester.widget<NewsImage>(find.byType(NewsImage));
+      expect((image.width, image.height, image.radius), (64, 64, 10));
+      final banner = tester.widget<Container>(
+        find.descendant(
+          of: find.byType(NewsOfflineBanner),
+          matching: find.byType(Container),
+        ),
+      );
+      final colors = FccDesignColors.of(
+        tester.element(find.byType(NewsOfflineBanner)),
+      );
+      expect(
+        (banner.decoration! as BoxDecoration).color,
+        colors.successContainer,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('feed skeleton retains search and tag typography is contextual', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          newsFeedProvider(
+            const NewsFeedSource.all(),
+          ).overrideWith(() => _Feed(loading: true)),
+        ],
+        child: const Scaffold(body: NewsFeedView()),
+      ),
+    );
+    expect(find.byType(NewsPostFeedSkeleton), findsOneWidget);
+    expect(find.text('Search articles'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await _pump(
+      tester,
+      const Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              NewsTagButton(
+                tagName: 'List',
+                tagSlug: 'list',
+                variant: NewsTagButtonVariant.listEyebrow,
+              ),
+              NewsTagButton(
+                tagName: 'Header',
+                tagSlug: 'header',
+                variant: NewsTagButtonVariant.articleEyebrow,
+              ),
+              NewsTagButton(tagName: 'Footer', tagSlug: 'footer'),
+              NewsPostTile(post: _summary),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(_textStyle(tester, '#List').fontFamily, 'JetBrains Mono');
+    expect(_textStyle(tester, '#List').fontSize, 12);
+    expect(_textStyle(tester, '#Header').fontSize, 14);
+    expect(_textStyle(tester, '#Footer').decoration, TextDecoration.underline);
+    expect(_textStyle(tester, '#Footer').fontSize, 15);
+    expect(_textStyle(tester, 'A useful article').fontSize, 15);
+    final image = tester.widget<NewsImage>(find.byType(NewsImage));
+    expect((image.width, image.height, image.radius), (104, 70, 8));
+  });
+
+  testWidgets('article dates and header use audited metrics', (tester) async {
+    await _pump(
+      tester,
+      const Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              NewsPostHeader(post: _post),
+              NewsSearchResultTile(
+                post: SearchPost(
+                  objectID: 'result',
+                  title: 'Search result',
+                  url: 'https://example.invalid/result',
+                  author: SearchAuthor(name: 'A Camper'),
+                  publishedAt: '2026-09-30T12:00:00Z',
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Sep 30, 2026 · 5 min read'), findsOneWidget);
+    expect(find.text('A Camper · Sep 30, 2026'), findsOneWidget);
+    expect(_textStyle(tester, 'A useful article').fontSize, 26);
+    expect(_textStyle(tester, 'A useful article').fontWeight, FontWeight.w900);
+    expect(_textStyle(tester, 'Search result').fontSize, 15);
+    await _pump(
+      tester,
+      const NewsArticleReader(
+        html: '<h2>Section title</h2><p>Body text.</p>',
+        header: SizedBox.shrink(),
+        bookmarkButton: SizedBox.shrink(),
+      ),
+    );
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
+          .minHeight,
+      4,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('podcast rows and play pill preserve playback action', (
+    tester,
+  ) async {
+    final player = _Player();
+    final library = _Library();
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          podcastPlayerProvider.overrideWith(() => player),
+          podcastLibraryProvider.overrideWith(() => library),
+          podcastDownloadedSizeProvider(
+            _episode.podcastId,
+            _episode.id,
+          ).overrideWith((ref) async => null),
+          podcastDownloadsProvider.overrideWith(_Downloads.new),
+          podcastPlaybackPositionProvider.overrideWith(
+            (ref) => Stream.value(Duration.zero),
+          ),
+          podcastSavedPositionProvider.overrideWith((ref, episodeId) => null),
+        ],
+        child: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                const ListenTabs(isRadio: false),
+                PodcastGridTile(podcast: _podcast, onTap: () {}),
+                PodcastEpisodeTile(podcast: _podcast, episode: _episode),
               ],
             ),
           ),
         ),
-        brightness,
-      );
-      expect(find.byTooltip('Download episode'), findsOneWidget);
-      await tester.tap(find.byTooltip('Download episode'));
-      await tester.pump();
-      expect(downloads._starts, 1);
-      expect(find.byTooltip('Remove download'), findsNothing);
-      await tester.tap(find.byTooltip('Cancel download'));
-      await tester.pumpAndSettle();
-      expect(downloads._cancels, 1);
-      library.save(true);
-      await tester.pumpAndSettle();
-      expect(find.byTooltip('Remove download'), findsOneWidget);
-      await tester.tap(find.byTooltip('Remove download'));
-      await tester.pumpAndSettle();
-      expect(library._removeCalls, 1);
-      expect(find.byTooltip('Remove download'), findsNothing);
-    });
+      ),
+    );
+    expect(find.text('100 episodes'), findsOneWidget);
+    expect(_textStyle(tester, 'A developer podcast').fontSize, 15);
+    final art = tester.widget<PodcastArtwork>(find.byType(PodcastArtwork));
+    expect((art.size, art.radius), (52, 8));
+    final pillFinder = find.descendant(
+      of: find.byType(EpisodePlayButton),
+      matching: find.byType(OutlinedButton),
+    );
+    final pill = tester.widget<OutlinedButton>(pillFinder);
+    expect(pill.style!.fixedSize!.resolve({})!.height, 36);
+    expect(tester.getSize(pillFinder).height, greaterThanOrEqualTo(44));
+    expect(_textStyle(tester, '1 hr 19 min').fontSize, 14);
+    expect(_textStyle(tester, '#217').fontSize, 14);
+    expect(_textStyle(tester, '#217').fontWeight, FontWeight.w900);
+    await tester.tap(pillFinder);
+    await tester.pumpAndSettle();
+    expect(player._toggles, 1);
+    expect(find.byTooltip('Pause episode'), findsOneWidget);
+    await tester.tap(pillFinder);
+    await tester.pumpAndSettle();
+    expect(player._toggles, 2);
+    expect(find.byTooltip('Play episode'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
-    testWidgets(
-      'skip controls and radio timestamps are accessible ($brightness)',
-      (tester) async {
-        var rewind = 0;
-        var forward = 0;
-        await _pump(
-          tester,
-          ProviderScope(
-            overrides: [
-              codeRadioElapsedProvider.overrideWith((ref) => Stream.value(30)),
+  testWidgets('download actions use library completion', (tester) async {
+    final library = _Library();
+    final downloads = _Downloads();
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          podcastLibraryProvider.overrideWith(() => library),
+          podcastDownloadsProvider.overrideWith(() => downloads),
+        ],
+        child: Scaffold(
+          body: Column(
+            children: [
+              PodcastDownloadButton(
+                podcast: _podcast,
+                episode: _episode,
+                outlined: true,
+              ),
             ],
-            child: Scaffold(
-              body: Column(
+          ),
+        ),
+      ),
+    );
+    expect(find.byTooltip('Download episode'), findsOneWidget);
+    await tester.tap(find.byTooltip('Download episode'));
+    await tester.pump();
+    expect(downloads._starts, 1);
+    expect(find.byTooltip('Remove download'), findsNothing);
+    await tester.tap(find.byTooltip('Cancel download'));
+    await tester.pumpAndSettle();
+    expect(downloads._cancels, 1);
+    library.save(true);
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Remove download'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove download'));
+    await tester.pumpAndSettle();
+    expect(library._removeCalls, 1);
+    expect(find.byTooltip('Remove download'), findsNothing);
+  });
+
+  testWidgets('skip controls and radio timestamps are accessible', (
+    tester,
+  ) async {
+    var rewind = 0;
+    var forward = 0;
+    await _pump(
+      tester,
+      ProviderScope(
+        overrides: [
+          codeRadioElapsedProvider.overrideWith((ref) => Stream.value(30)),
+        ],
+        child: Scaffold(
+          body: Column(
+            children: [
+              Row(
                 children: [
-                  Row(
-                    children: [
-                      PodcastSkipButton(
-                        seconds: 10,
-                        forward: false,
-                        onPressed: () => rewind++,
-                      ),
-                      PodcastSkipButton(
-                        seconds: 30,
-                        forward: true,
-                        onPressed: () => forward++,
-                      ),
-                    ],
+                  PodcastSkipButton(
+                    seconds: 10,
+                    forward: false,
+                    onPressed: () => rewind++,
                   ),
-                  const CodeRadioProgressBar(duration: 120),
-                  const Expanded(
-                    child: SingleChildScrollView(child: CodeRadioSkeleton()),
+                  PodcastSkipButton(
+                    seconds: 30,
+                    forward: true,
+                    onPressed: () => forward++,
                   ),
                 ],
               ),
-            ),
+              const CodeRadioProgressBar(duration: 120),
+              const Expanded(
+                child: SingleChildScrollView(child: CodeRadioSkeleton()),
+              ),
+            ],
           ),
-          brightness,
-        );
-        expect(find.byIcon(Icons.replay_10_rounded), findsNothing);
-        expect(find.byIcon(Icons.forward_30_rounded), findsNothing);
-        await tester.tap(find.byTooltip('Rewind 10 seconds'));
-        await tester.tap(find.byTooltip('Forward 30 seconds'));
-        expect((rewind, forward), (1, 1));
-        expect(_textStyle(tester, '0:30').fontFamily, 'JetBrains Mono');
-        expect(_textStyle(tester, '0:30').fontSize, 12);
-        expect(_textStyle(tester, '-1:30').fontWeight, FontWeight.w400);
-        expect(
-          const PodcastSeekThumb().getPreferredSize(true, false),
-          const Size(18, 18),
-        );
-        expect(tester.takeException(), isNull);
-      },
+        ),
+      ),
     );
-  }
+    expect(find.byIcon(Icons.replay_10_rounded), findsNothing);
+    expect(find.byIcon(Icons.forward_30_rounded), findsNothing);
+    await tester.tap(find.byTooltip('Rewind 10 seconds'));
+    await tester.tap(find.byTooltip('Forward 30 seconds'));
+    expect((rewind, forward), (1, 1));
+    expect(_textStyle(tester, '0:30').fontFamily, 'JetBrains Mono');
+    expect(_textStyle(tester, '0:30').fontSize, 12);
+    expect(_textStyle(tester, '-1:30').fontWeight, FontWeight.w400);
+    expect(
+      const PodcastSeekThumb().getPreferredSize(true, false),
+      const Size(18, 18),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

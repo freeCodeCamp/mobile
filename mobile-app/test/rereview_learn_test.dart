@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freecodecamp/auth/models/user_model.dart';
+import 'package:freecodecamp/camp/ui/camp/camp_view.dart';
+import 'package:freecodecamp/camp/ui/camp/resume_viewmodel.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/controllers/curriculum_controller.dart';
 import 'package:freecodecamp/learn/controllers/daily_challenge_controller.dart';
@@ -13,7 +15,6 @@ import 'package:freecodecamp/learn/services/resume_service.dart';
 import 'package:freecodecamp/learn/ui/daily_challenge_archive/daily_challenge_archive_view.dart';
 import 'package:freecodecamp/learn/ui/daily_challenge_archive/daily_challenge_archive_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/landing/landing_view.dart';
-import 'package:freecodecamp/learn/ui/landing/resume_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/module/module_view.dart';
 import 'package:freecodecamp/learn/ui/superblock/superblock_view.dart';
 import 'package:freecodecamp/learn/ui/widgets/block_card.dart';
@@ -27,6 +28,7 @@ import 'package:freecodecamp/services/audio_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
 import 'package:go_router/go_router.dart' hide Block;
 import 'package:timezone/data/latest.dart' as tz;
+
 import 'rereview_learn_fonts.dart';
 
 const _course = SuperBlockSummary(
@@ -120,7 +122,6 @@ Future<void> _pump(
   WidgetTester tester,
   Widget screen, {
   FccUserModel? user,
-  bool dark = true,
   double scale = 1,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -169,7 +170,7 @@ Future<void> _pump(
         ),
       ],
       child: MaterialApp.router(
-        theme: dark ? FccTheme.themeDark : FccTheme.themeLight,
+        theme: FccTheme.theme,
         routerConfig: router,
         builder: (context, child) => RepaintBoundary(
           key: const ValueKey('rereview-capture'),
@@ -186,7 +187,7 @@ Future<void> _pump(
   await tester.pumpAndSettle();
   await captureLearningDesign(
     tester,
-    '${screen.runtimeType}-${dark ? 'dark' : 'light'}-${user == null
+    '${screen.runtimeType}-${user == null
         ? 'guest'
         : user.completedChallenges.isEmpty
         ? 'new'
@@ -346,16 +347,9 @@ void main() {
   testWidgets(
     'USER-welcome no-progress member sees essentials rather than resume',
     (tester) async {
-      await _pump(
-        tester,
-        const LearnLandingView(),
-        user: _user({}, current: 'step-4'),
-      );
+      await _pump(tester, const CampView(), user: _user({}, current: 'step-4'));
       expect(find.byType(FirstVisitHero), findsOneWidget);
-      expect(
-        find.text('Choose a certification or start with the essentials.'),
-        findsOneWidget,
-      );
+      expect(find.text('Choose a certification'), findsOneWidget);
       expect(find.text('Start step 1'), findsOneWidget);
       expect(find.text('Sign in'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -394,7 +388,7 @@ void main() {
   testWidgets('HN1 guest hero measures compact inline signin and type', (
     tester,
   ) async {
-    await _pump(tester, const LearnLandingView());
+    await _pump(tester, const CampView());
     expect(find.text('Start step 1'), findsOneWidget);
     final sign = find.widgetWithText(OutlinedButton, 'Sign in');
     expect(tester.getSize(sign).height, 48);
@@ -405,19 +399,16 @@ void main() {
     );
     expect(tester.getRect(sign).left, greaterThan(sentence.right));
     expect(find.text('New here? Start here'), findsNothing);
-    final intro = _rendered(
-      tester,
-      'Choose a certification or start with the essentials.',
-    );
+    final intro = _rendered(tester, ' or start with the essentials.');
     expect(intro.fontSize, 15);
     expect(intro.height, 1.45);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('HOME-N1 HOME-N2 HOME-N3 home progress gap and daily CTA', (
+  testWidgets('HOME-N1 HOME-N2 HOME-N3 camp progress gap and daily CTA', (
     tester,
   ) async {
-    await _pump(tester, const LearnLandingView(), user: _user({'step-0'}));
+    await _pump(tester, const CampView(), user: _user({'step-0'}));
     expect(
       tester.getSize(find.byType(LinearProgressIndicator).first).height,
       8,
@@ -428,11 +419,21 @@ void main() {
           matching: find.byType(Container),
         )
         .first;
-    final daily = find.byType(DailyChallengeCard);
-    final dailyPaint = find
-        .descendant(of: daily, matching: find.byType(DecoratedBox))
+    final donate = find
+        .ancestor(
+          of: find.text('Help us do more, donate to freeCodeCamp.'),
+          matching: find.byType(Container),
+        )
         .first;
-    expect(tester.getRect(dailyPaint).top - tester.getRect(hero).bottom, 16);
+    expect(tester.getRect(donate).top - tester.getRect(hero).bottom, 16);
+    final dailyPaint = find
+        .descendant(
+          of: find.byType(DailyChallengeCard),
+          matching: find.byType(DecoratedBox),
+        )
+        .first;
+    expect(tester.getRect(dailyPaint).top - tester.getRect(donate).bottom, 16);
+    await tester.ensureVisible(find.text('Past challenges'));
     final button = find.widgetWithText(OutlinedButton, 'Start challenge');
     expect(tester.getSize(button).height, 48);
     expect(_rendered(tester, 'Start challenge').fontSize, 16);
@@ -450,7 +451,7 @@ void main() {
     'CHAP-N1 home chapters and module share current target and label',
     (tester) async {
       final user = _user({'step-0'}, current: 'step-4');
-      await _pump(tester, const LearnLandingView(), user: user);
+      await _pump(tester, const CampView(), user: user);
       expect(find.text('Continue step 5'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await _pump(
@@ -530,29 +531,23 @@ void main() {
           ChallengeOrder(id: 'task-$i', title: 'Task ${i + 1}'),
       ],
     );
-    for (final dark in [true, false]) {
-      await tester.pumpWidget(const SizedBox.shrink());
-      await _pump(
-        tester,
-        Scaffold(
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: DialogueBlockCard(block: dialogue),
-          ),
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pump(
+      tester,
+      Scaffold(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: DialogueBlockCard(block: dialogue),
         ),
-        user: _user({'dialogue', 'task-0'}, current: 'task-4'),
-        scale: 1.3,
-        dark: dark,
-      );
-      final grid = tester.widget<ChallengeGrid>(find.byType(ChallengeGrid));
-      expect(grid.currentChallengeId, 'task-4');
-      expect(find.text('Continue task 5'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await captureLearningDesign(
-        tester,
-        'DialogueBlockCard-${dark ? 'dark' : 'light'}-returning-1.3',
-      );
-    }
+      ),
+      user: _user({'dialogue', 'task-0'}, current: 'task-4'),
+      scale: 1.3,
+    );
+    final grid = tester.widget<ChallengeGrid>(find.byType(ChallengeGrid));
+    expect(grid.currentChallengeId, 'task-4');
+    expect(find.text('Continue task 5'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await captureLearningDesign(tester, 'DialogueBlockCard-returning-1.3');
   });
 
   testWidgets('C2 CHAP-N2 CHAP-N3 chapter segments sizes and module geometry', (
@@ -570,7 +565,7 @@ void main() {
     expect(sizes[3], 14);
     expect(sizes[2] / sizes[0], closeTo(21 / 6, .001));
     final tiles = tester.widgetList<ExpansionTile>(find.byType(ExpansionTile));
-    expect(tiles.first.iconColor, const Color(0xffcabeea));
+    expect(tiles.first.iconColor, const Color(0xffbdc6c1));
     final node = find.byType(LearnStatus).first;
     expect(tester.getSize(node), const Size(26, 26));
     final ink = find.ancestor(of: node, matching: find.byType(InkWell)).first;
@@ -602,8 +597,8 @@ void main() {
       find.byType(ExpansionTile).first,
     );
     final tile = firstTile.leading! as Container;
-    expect((tile.decoration as BoxDecoration).color, const Color(0xff8ddba3));
-    expect((tile.child! as Icon).color, const Color(0xff1a1530));
+    expect((tile.decoration as BoxDecoration).color, const Color(0xff7fe075));
+    expect((tile.child! as Icon).color, const Color(0xff161b18));
     expect(
       tester.getRect(find.text('Done')).top,
       greaterThan(tester.getRect(find.text('HTML')).bottom),
@@ -625,7 +620,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: Scaffold(
           body: Padding(
             padding: const EdgeInsets.all(16),
@@ -649,7 +644,7 @@ void main() {
     );
     expect(
       _rendered(tester, "Take it on the website when you're ready.").color,
-      const Color(0xffcabeea),
+      const Color(0xffbdc6c1),
     );
     expect(
       tester.getRect(find.text('Open')).left,
@@ -695,13 +690,13 @@ void main() {
             )
             .first,
       );
-      expect((bar.decoration as BoxDecoration).color, const Color(0xff1a1530));
+      expect((bar.decoration as BoxDecoration).color, const Color(0xff161b18));
       expect(_rendered(tester, 'Responsive Web Design').fontSize, 16);
       final action = find.byType(BlockActionButton);
       expect(tester.getSize(action).height, 52);
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: const Scaffold(
             body: Row(
               children: [
@@ -729,7 +724,7 @@ void main() {
       expect(tester.widget<Icon>(find.byIcon(Icons.circle)).size, 10);
       expect(
         tester.widget<Icon>(find.byIcon(Icons.check)).color,
-        const Color(0xff1a1530),
+        const Color(0xff161b18),
       );
     },
   );
@@ -750,28 +745,24 @@ void main() {
     },
   );
 
-  for (final dark in [true, false]) {
-    testWidgets(
-      'learn touched screens render 390x844 at 1.3 ${dark ? 'dark' : 'light'}',
-      (tester) async {
-        for (final screen in [
-          const LearnLandingView(),
-          const SuperBlockView(dashedName: 'responsive-web-design'),
-          const ModuleView(
-            superBlock: 'responsive-web-design',
-            module: 'module-0-0',
-          ),
-          const DailyChallengeArchiveView(),
-        ]) {
-          await tester.pumpWidget(const SizedBox.shrink());
-          await _pump(tester, screen, dark: dark, scale: 1.3);
-          expect(
-            tester.takeException(),
-            isNull,
-            reason: screen.runtimeType.toString(),
-          );
-        }
-      },
-    );
-  }
+  testWidgets('learn touched screens render 390x844 at 1.3', (tester) async {
+    for (final screen in [
+      const LearnLandingView(),
+      const CampView(),
+      const SuperBlockView(dashedName: 'responsive-web-design'),
+      const ModuleView(
+        superBlock: 'responsive-web-design',
+        module: 'module-0-0',
+      ),
+      const DailyChallengeArchiveView(),
+    ]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, screen, scale: 1.3);
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: screen.runtimeType.toString(),
+      );
+    }
+  });
 }

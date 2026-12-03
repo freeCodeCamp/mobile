@@ -11,7 +11,6 @@ import 'package:freecodecamp/utils/storage_format.dart';
 import 'package:freecodecamp/widgets/dialog/confirm_dialog.dart';
 import 'package:freecodecamp/widgets/error_retry.dart';
 import 'package:freecodecamp/widgets/fcc_switch.dart';
-import 'package:freecodecamp/widgets/segmented_tabs.dart';
 import 'package:go_router/go_router.dart';
 
 void _showMessage(BuildContext context, String? message) {
@@ -77,7 +76,6 @@ class SettingsView extends ConsumerWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                     children: [
-                      const _ThemeGroup(),
                       _Group(
                         title: 'Learning',
                         children: [
@@ -204,61 +202,6 @@ class SettingsView extends ConsumerWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class _ThemeGroup extends ConsumerWidget {
-  const _ThemeGroup();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final preferences = ref.watch(appPreferencesProvider);
-    final busy = ref.watch(settingsProvider.select((s) => s.busy));
-    return _Group(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Theme',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              if (preferences.isLoading)
-                const LinearProgressIndicator()
-              else if (preferences.hasError)
-                ErrorRetry(
-                  message: 'Could not load settings.',
-                  margin: EdgeInsets.zero,
-                  onRetry: () =>
-                      ref.read(appPreferencesProvider.notifier).retry(),
-                )
-              else
-                SegmentedTabs<ThemeMode>(
-                  tabs: const [
-                    (value: ThemeMode.system, label: 'System', icon: null),
-                    (value: ThemeMode.light, label: 'Light', icon: null),
-                    (value: ThemeMode.dark, label: 'Dark', icon: null),
-                  ],
-                  selected: preferences.requireValue.themeMode,
-                  onSelected: busy
-                      ? null
-                      : (mode) async {
-                          final message = await ref
-                              .read(settingsProvider.notifier)
-                              .setTheme(mode);
-                          if (context.mounted) _showMessage(context, message);
-                        },
-                ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

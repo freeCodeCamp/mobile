@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppPreferences {
 
- ThemeMode get themeMode; bool get dailyReminder;
+ bool get dailyReminder;
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AppPreferencesCopyWith<AppPreferences> get copyWith => _$AppPreferencesCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as AppPreferences;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppPreferences&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.dailyReminder, _this.dailyReminder) || other.dailyReminder == _this.dailyReminder));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppPreferences&&(identical(other.dailyReminder, _this.dailyReminder) || other.dailyReminder == _this.dailyReminder));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppPreferences;
-  return Object.hash(runtimeType,_this.themeMode,_this.dailyReminder);
+  return Object.hash(runtimeType,_this.dailyReminder);
 }
 
 @override
 String toString() {
   final _this = this as AppPreferences;
-  return 'AppPreferences(themeMode: ${_this.themeMode}, dailyReminder: ${_this.dailyReminder})';
+  return 'AppPreferences(dailyReminder: ${_this.dailyReminder})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AppPreferencesCopyWith<$Res>  {
   factory $AppPreferencesCopyWith(AppPreferences value, $Res Function(AppPreferences) _then) = _$AppPreferencesCopyWithImpl;
 @useResult
 $Res call({
- ThemeMode themeMode, bool dailyReminder
+ bool dailyReminder
 });
 
 
@@ -68,10 +68,9 @@ class _$AppPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? dailyReminder = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? dailyReminder = null,}) {
   return _then(AppPreferences(
-themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
-as ThemeMode,dailyReminder: null == dailyReminder ? _self.dailyReminder : dailyReminder // ignore: cast_nullable_to_non_nullable
+dailyReminder: null == dailyReminder ? _self.dailyReminder : dailyReminder // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -157,10 +156,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  bool dailyReminder)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool dailyReminder)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppPreferences() when $default != null:
-return $default(_that.themeMode,_that.dailyReminder);case _:
+return $default(_that.dailyReminder);case _:
   return orElse();
 
 }
@@ -178,10 +177,10 @@ return $default(_that.themeMode,_that.dailyReminder);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  bool dailyReminder)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool dailyReminder)  $default,) {final _that = this;
 switch (_that) {
 case _AppPreferences():
-return $default(_that.themeMode,_that.dailyReminder);case _:
+return $default(_that.dailyReminder);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +197,10 @@ return $default(_that.themeMode,_that.dailyReminder);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  bool dailyReminder)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool dailyReminder)?  $default,) {final _that = this;
 switch (_that) {
 case _AppPreferences() when $default != null:
-return $default(_that.themeMode,_that.dailyReminder);case _:
+return $default(_that.dailyReminder);case _:
   return null;
 
 }
@@ -213,10 +212,9 @@ return $default(_that.themeMode,_that.dailyReminder);case _:
 
 
 class _AppPreferences implements AppPreferences {
-  const _AppPreferences({this.themeMode = ThemeMode.dark, this.dailyReminder = false});
+  const _AppPreferences({this.dailyReminder = false});
   
 
-@override@JsonKey() final  ThemeMode themeMode;
 @override@JsonKey() final  bool dailyReminder;
 
 /// Create a copy of AppPreferences
@@ -229,18 +227,18 @@ _$AppPreferencesCopyWith<_AppPreferences> get copyWith => __$AppPreferencesCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppPreferences&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.dailyReminder, dailyReminder) || other.dailyReminder == dailyReminder));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppPreferences&&(identical(other.dailyReminder, dailyReminder) || other.dailyReminder == dailyReminder));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,themeMode,dailyReminder);
+    return Object.hash(runtimeType,dailyReminder);
 }
 
 @override
 String toString() {
-    return 'AppPreferences(themeMode: $themeMode, dailyReminder: $dailyReminder)';
+    return 'AppPreferences(dailyReminder: $dailyReminder)';
 }
 
 
@@ -251,7 +249,7 @@ abstract mixin class _$AppPreferencesCopyWith<$Res> implements $AppPreferencesCo
   factory _$AppPreferencesCopyWith(_AppPreferences value, $Res Function(_AppPreferences) _then) = __$AppPreferencesCopyWithImpl;
 @override @useResult
 $Res call({
- ThemeMode themeMode, bool dailyReminder
+ bool dailyReminder
 });
 
 
@@ -268,10 +266,9 @@ class __$AppPreferencesCopyWithImpl<$Res>
 
 /// Create a copy of AppPreferences
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? dailyReminder = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? dailyReminder = null,}) {
   return _then(_AppPreferences(
-themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
-as ThemeMode,dailyReminder: null == dailyReminder ? _self.dailyReminder : dailyReminder // ignore: cast_nullable_to_non_nullable
+dailyReminder: null == dailyReminder ? _self.dailyReminder : dailyReminder // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

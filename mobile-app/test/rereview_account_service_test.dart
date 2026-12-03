@@ -1,16 +1,10 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freecodecamp/auth/models/user_model.dart';
 import 'package:freecodecamp/auth/repositories/profile_repository.dart';
 import 'package:freecodecamp/auth/repositories/session_repository.dart';
 import 'package:freecodecamp/auth/services/profile_service.dart';
-import 'package:freecodecamp/services/app_preferences_service.dart';
-import 'package:freecodecamp/settings/models/app_preferences_model.dart';
-import 'package:freecodecamp/settings/repositories/preferences_repository.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 final _user = FccUserModel(
   id: 'test-learner',
@@ -163,35 +157,6 @@ void main() {
         ProfileService.imageUrlError('data:image/png;base64,abc'),
         isNotNull,
       );
-    },
-  );
-
-  test(
-    'first install defaults dark and saved System, Light and Dark remain explicit',
-    () async {
-      expect(const AppPreferences().themeMode, ThemeMode.dark);
-      for (final stored in [null, 'unknown', 'system', 'light', 'dark']) {
-        SharedPreferences.setMockInitialValues({'app_theme_mode': ?stored});
-        final prefs = await SharedPreferences.getInstance();
-        final container = ProviderContainer(
-          overrides: [
-            settingsPreferencesRepositoryProvider.overrideWith(
-              (_) async => SettingsPreferencesRepository(prefs),
-            ),
-          ],
-        );
-        final value = await container.read(appPreferencesProvider.future);
-        expect(value.themeMode, switch (stored) {
-          'system' => ThemeMode.system,
-          'light' => ThemeMode.light,
-          _ => ThemeMode.dark,
-        });
-        await container
-            .read(appPreferencesProvider.notifier)
-            .setTheme(ThemeMode.system);
-        expect(prefs.getString('app_theme_mode'), 'system');
-        container.dispose();
-      }
     },
   );
 }
