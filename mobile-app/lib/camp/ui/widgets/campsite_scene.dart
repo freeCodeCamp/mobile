@@ -15,7 +15,10 @@ const _minimumView = Size(300, 234);
 const _padding = 1.08;
 
 class CampsiteScene extends ConsumerStatefulWidget {
-  const CampsiteScene({super.key});
+  const CampsiteScene({super.key, this.paused});
+
+  // While true, the camp holds still.
+  final ValueListenable<bool>? paused;
 
   @override
   ConsumerState<CampsiteScene> createState() => _CampsiteSceneState();
@@ -27,8 +30,6 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene>
   List<CampLayerPainting> _paintings = const [];
   late final _clock = ValueNotifier(Duration.zero);
   late final _ticker = createTicker((elapsed) => _clock.value = elapsed);
-  ScrollPosition? _scroll;
-  bool _visible = true;
   bool _wantsMotion = false;
 
   List<CampLayerPainting> _paintingsFor(CampScene scene) {
@@ -50,18 +51,23 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final scroll = Scrollable.maybeOf(context)?.position;
-    if (scroll != _scroll) {
-      _scroll?.removeListener(_checkVisible);
-      _scroll = scroll?..addListener(_checkVisible);
+  void initState() {
+    super.initState();
+    widget.paused?.addListener(_syncTicker);
+  }
+
+  @override
+  void didUpdateWidget(CampsiteScene old) {
+    super.didUpdateWidget(old);
+    if (old.paused != widget.paused) {
+      old.paused?.removeListener(_syncTicker);
+      widget.paused?.addListener(_syncTicker);
     }
   }
 
-  // The ticker only runs while something animated is on screen.
+  // The ticker only runs while something animated is showing.
   void _syncTicker() {
-    final run = _wantsMotion && _visible;
+    final run = _wantsMotion && !(widget.paused?.value ?? false);
     if (run && !_ticker.isActive) {
       _ticker.start();
     } else if (!run && _ticker.isActive) {
@@ -69,22 +75,9 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene>
     }
   }
 
-  void _checkVisible() {
-    final box = context.findRenderObject();
-    final viewport = _scroll?.context.notificationContext?.findRenderObject();
-    if (box is! RenderBox || !box.hasSize || viewport is! RenderBox) return;
-    final rect = box.localToGlobal(Offset.zero) & box.size;
-    final view = viewport.localToGlobal(Offset.zero) & viewport.size;
-    final visible = rect.overlaps(view);
-    if (visible != _visible) {
-      _visible = visible;
-      _syncTicker();
-    }
-  }
-
   @override
   void dispose() {
-    _scroll?.removeListener(_checkVisible);
+    widget.paused?.removeListener(_syncTicker);
     _ticker.dispose();
     _clock.dispose();
     _disposePaintings();

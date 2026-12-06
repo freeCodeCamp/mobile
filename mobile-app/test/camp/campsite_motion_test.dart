@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,7 @@ void main() {
       WidgetTester tester, {
       required int blocks,
       bool reduceMotion = false,
+      ValueListenable<bool>? paused,
     }) async {
       final scene = service.select(world, blocks: blocks, streak: 0);
       await tester.pumpWidget(
@@ -90,10 +92,10 @@ void main() {
             theme: FccTheme.theme,
             home: MediaQuery(
               data: MediaQueryData(disableAnimations: reduceMotion),
-              child: const SizedBox(
+              child: SizedBox(
                 width: 390,
                 height: 304,
-                child: CampsiteScene(),
+                child: CampsiteScene(paused: paused),
               ),
             ),
           ),
@@ -110,6 +112,19 @@ void main() {
 
     testWidgets('runs once the fire is revealed', (tester) async {
       await pump(tester, blocks: 2);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('stops while the camp is covered, and resumes', (tester) async {
+      final covered = ValueNotifier(false);
+      addTearDown(covered.dispose);
+      await pump(tester, blocks: 2, paused: covered);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      covered.value = true;
+      await tester.pump();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      covered.value = false;
       expect(tester.binding.hasScheduledFrame, isTrue);
       await tester.pumpWidget(const SizedBox.shrink());
     });

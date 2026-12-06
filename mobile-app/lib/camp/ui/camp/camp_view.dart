@@ -1,3 +1,7 @@
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -34,16 +38,55 @@ const _chip = Color(0x14FFFFFF);
 const _pink = Color(0xFFFFAABC);
 const _onDonate = Color(0xFF5B0928);
 
-class CampView extends ConsumerWidget {
+// Header layout, shared by the backdrop and the space the cards leave for it.
+const _headerTop = 8.0;
+const _headerHeight = 52.0;
+// The scene is drawn this far up under the header.
+const _sceneLift = 16.0;
+// How far the first card rises over the bottom of the scene.
+const _cardOverlap = 24.0;
+// Scroll distance over which the camp blurs fully.
+const _blurDistance = 120.0;
+const _maxBlur = 10.0;
+
+class CampView extends ConsumerStatefulWidget {
   const CampView({super.key});
 
-  Future<void> _refresh(WidgetRef ref) => Future.wait([
+  @override
+  ConsumerState<CampView> createState() => _CampViewState();
+}
+
+class _CampViewState extends ConsumerState<CampView> {
+  final _scroll = ScrollController();
+  final _offset = ValueNotifier(0.0);
+  // The camp stops animating once the cards start covering it.
+  final _covered = ValueNotifier(false);
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final offset = math.max(0.0, _scroll.offset);
+      _offset.value = offset;
+      _covered.value = offset > 0;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _offset.dispose();
+    _covered.dispose();
+    super.dispose();
+  }
+
+  Future<void> _refresh() => Future.wait([
     ref.refresh(curriculumStagesProvider.future),
     ref.refresh(dailyChallengeTodayProvider.future),
   ]).then((_) {}, onError: (_) {});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final stages = ref.watch(curriculumStagesProvider);
     final first = stages.value
         ?.expand((s) => s.superBlocks)
@@ -55,67 +98,143 @@ class CampView extends ConsumerWidget {
         ? ErrorRetry(
             margin: EdgeInsets.zero,
             message: 'Could not load your next step.',
-            onRetry: () => _refresh(ref),
+            onRetry: _refresh,
           )
         : stages.isLoading
         ? const _FeaturedLoading()
         : null;
+    final safeTop = MediaQuery.paddingOf(context).top;
     return Scaffold(
       bottomNavigationBar: const AppNavigationFooter(
         selected: AppDestination.camp,
       ),
-      body: RefreshIndicator(
-        onRefresh: () => _refresh(ref),
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Stack(
-            children: [
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                height: 380,
-                child: DecoratedBox(decoration: BoxDecoration(gradient: _sky)),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final sceneHeight = constraints.maxWidth * 304 / 390;
+          // The 1 is the hidden page title above the header.
+          final backdropHeight =
+              safeTop + 1 + _headerTop + _headerHeight + sceneHeight;
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: SingleChildScrollView(
+              controller: _scroll,
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: backdropHeight,
+                    child: _CampBackdrop(
+                      offset: _offset,
+                      child: _CampBackdropContent(paused: _covered),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: backdropHeight - _sceneLift - _cardOverlap,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // No bottom padding: DailyChallengeCard has its own top margin.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 16,
+                            children: [?featured, const _DonateCard()],
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                          child: DailyChallengeCard(),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              SafeArea(
-                bottom: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Visually hidden page title for screen readers.
-                    Semantics(
-                      header: true,
-                      label: 'Camp',
-                      child: const SizedBox(height: 1),
-                    ),
-                    const _CampHeader(),
-                    Transform.translate(
-                      offset: const Offset(0, -16),
-                      child: const AspectRatio(
-                        aspectRatio: 390 / 304,
-                        child: CampsiteScene(),
-                      ),
-                    ),
-                    // No bottom padding: DailyChallengeCard has its own top margin.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
-                        children: [?featured, const _DonateCard()],
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                      child: DailyChallengeCard(),
-                    ),
-                  ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// Holds the camp still while the page scrolls, so the cards slide over it,
+// and blurs it as they do.
+class _CampBackdrop extends StatelessWidget {
+  const _CampBackdrop({required this.offset, required this.child});
+
+  final ValueListenable<double> offset;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+      valueListenable: offset,
+      child: child,
+      builder: (context, offset, child) {
+        final blur = _maxBlur * (offset / _blurDistance).clamp(0.0, 1.0);
+        return Transform.translate(
+          offset: Offset(0, offset),
+          child: IgnorePointer(
+            ignoring: offset > 0,
+            child: ImageFiltered(
+              enabled: blur > 0,
+              imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CampBackdropContent extends StatelessWidget {
+  const _CampBackdropContent({required this.paused});
+
+  final ValueListenable<bool> paused;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        const Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: 380,
+          child: DecoratedBox(decoration: BoxDecoration(gradient: _sky)),
+        ),
+        SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Visually hidden page title for screen readers.
+              Semantics(
+                header: true,
+                label: 'Camp',
+                child: const SizedBox(height: 1),
+              ),
+              const _CampHeader(),
+              Transform.translate(
+                offset: const Offset(0, -_sceneLift),
+                child: AspectRatio(
+                  aspectRatio: 390 / 304,
+                  child: CampsiteScene(paused: paused),
                 ),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -128,9 +247,9 @@ class _CampHeader extends ConsumerWidget {
     final blocks = ref.watch(campBlocksProvider);
     final accent = Theme.of(context).colorScheme.primary;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, _headerTop, 20, 0),
       child: SizedBox(
-        height: 52,
+        height: _headerHeight,
         child: Row(
           children: [
             Expanded(
