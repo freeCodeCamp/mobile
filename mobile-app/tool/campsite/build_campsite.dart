@@ -16,6 +16,7 @@ import 'dart:math' as math;
 
 const _tentId = 'feature-695-tent';
 const _fireId = 'feature-696-fire';
+const _tentScale = .8;
 const _halfWidth = 14.0;
 const _halfHeight = 7.0;
 const _elevation = 8.2;
@@ -70,6 +71,17 @@ void main(List<String> args) {
     ..['bounds'] = [
       for (final (i, b) in (fire['bounds'] as List).cast<num>().indexed)
         b + (i.isEven ? shift.$1 : shift.$2),
+    ];
+
+  // The tent is shrunk about its anchor, the middle of its plot, so more
+  // grass shows around it.
+  final tentRecord = byId[_tentId]!;
+  final tentAnchor = (tentRecord['anchor'] as List).cast<num>();
+  tentRecord
+    ..['scale'] = (tentRecord['scale'] as num) * _tentScale
+    ..['bounds'] = [
+      for (final (i, b) in (tentRecord['bounds'] as List).cast<num>().indexed)
+        tentAnchor[i % 2] + (b - tentAnchor[i % 2]) * _tentScale,
     ];
 
   final materialNames = (materials['sideColors'] as Map).keys.toList();
