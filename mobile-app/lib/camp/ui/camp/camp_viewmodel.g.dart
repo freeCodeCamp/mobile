@@ -48,3 +48,79 @@ final class CampBlocksProvider extends $FunctionalProvider<int, int, int>
 }
 
 String _$campBlocksHash() => r'047e88c648cbfa35b105f41f1d9fc1234eb047de';
+
+@ProviderFor(campWorld)
+final campWorldProvider = CampWorldProvider._();
+
+final class CampWorldProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CampWorld>,
+          CampWorld,
+          FutureOr<CampWorld>
+        >
+    with $FutureModifier<CampWorld>, $FutureProvider<CampWorld> {
+  CampWorldProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: noRetry,
+        name: r'campWorldProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$campWorldHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CampWorld> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CampWorld> create(Ref ref) {
+    return campWorld(ref);
+  }
+}
+
+String _$campWorldHash() => r'412195b62bca78fb3597236d4d263481afeab52e';
+
+@ProviderFor(campScene)
+final campSceneProvider = CampSceneProvider._();
+
+final class CampSceneProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<CampScene>,
+          CampScene,
+          FutureOr<CampScene>
+        >
+    with $FutureModifier<CampScene>, $FutureProvider<CampScene> {
+  CampSceneProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: noRetry,
+        name: r'campSceneProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$campSceneHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<CampScene> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<CampScene> create(Ref ref) {
+    return campScene(ref);
+  }
+}
+
+String _$campSceneHash() => r'cc77bfc4da266f439fc3e2e2adf0e419d5adbd6d';
