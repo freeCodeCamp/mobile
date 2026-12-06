@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:freecodecamp/camp/ui/camp/camp_viewmodel.dart';
 import 'package:freecodecamp/camp/ui/camp/resume_viewmodel.dart';
+import 'package:freecodecamp/camp/ui/widgets/campsite_scene.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/controllers/curriculum_controller.dart';
 import 'package:freecodecamp/learn/controllers/daily_challenge_controller.dart';
@@ -90,15 +91,9 @@ class CampView extends ConsumerWidget {
                     const _CampHeader(),
                     Transform.translate(
                       offset: const Offset(0, -16),
-                      child: AspectRatio(
+                      child: const AspectRatio(
                         aspectRatio: 390 / 304,
-                        child: SvgPicture.asset(
-                          'assets/images/camp_scene.svg',
-                          fit: BoxFit.contain,
-                          semanticsLabel:
-                              'Your camp: blocky terrain with a tent, a '
-                              'campfire, trees, a waterfall and a pond',
-                        ),
+                        child: CampsiteScene(),
                       ),
                     ),
                     // No bottom padding: DailyChallengeCard has its own top margin.
