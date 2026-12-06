@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:freecodecamp/camp/models/campsite_model.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_terrain.dart';
@@ -185,8 +186,6 @@ Path _path(CampShape shape) {
   return path;
 }
 
-// The design's dashed lines are all straight segments, so dashes are measured
-// directly instead of through path metrics every frame.
 void _paintDashed(
   Canvas canvas,
   CampShape shape,
@@ -194,38 +193,45 @@ void _paintDashed(
   List<double> dash,
   double offset,
 ) {
+  for (final s in shape.subpaths) {
+    forEachDash(s.points, dash, offset, (a, b) => canvas.drawLine(a, b, paint));
+  }
+}
+
+// The design's dashed lines are all straight segments, so dashes are measured
+// directly instead of through path metrics every frame.
+@visibleForTesting
+void forEachDash(
+  List<double> p,
+  List<double> dash,
+  double offset,
+  void Function(Offset start, Offset end) draw,
+) {
   final pattern = dash.fold(0.0, (a, b) => a + b);
   if (pattern <= 0) return;
-  for (final s in shape.subpaths) {
-    final p = s.points;
-    // Distance along the pattern at the start of this subpath, as in SVG:
-    // a negative offset moves the dashes forward.
-    var phase = -offset % pattern;
-    for (var i = 0; i + 3 < p.length; i += 2) {
-      final a = Offset(p[i], p[i + 1]);
-      final b = Offset(p[i + 2], p[i + 3]);
-      final length = (b - a).distance;
-      if (length == 0) continue;
-      final direction = (b - a) / length;
-      var travelled = 0.0;
-      while (travelled < length) {
-        var index = 0;
-        var position = phase;
-        while (position >= dash[index]) {
-          position -= dash[index];
-          index = (index + 1) % dash.length;
-        }
-        final run = math.min(dash[index] - position, length - travelled);
-        if (index.isEven) {
-          canvas.drawLine(
-            a + direction * travelled,
-            a + direction * (travelled + run),
-            paint,
-          );
-        }
-        travelled += run;
-        phase = (phase + run) % pattern;
+  // As in SVG, the subpath starts `offset` into the dash pattern, so an
+  // offset going negative moves the dashes forward along the line.
+  var phase = offset % pattern;
+  for (var i = 0; i + 3 < p.length; i += 2) {
+    final a = Offset(p[i], p[i + 1]);
+    final b = Offset(p[i + 2], p[i + 3]);
+    final length = (b - a).distance;
+    if (length == 0) continue;
+    final direction = (b - a) / length;
+    var travelled = 0.0;
+    while (travelled < length) {
+      var index = 0;
+      var position = phase;
+      while (position >= dash[index]) {
+        position -= dash[index];
+        index = (index + 1) % dash.length;
       }
+      final run = math.min(dash[index] - position, length - travelled);
+      if (index.isEven) {
+        draw(a + direction * travelled, a + direction * (travelled + run));
+      }
+      travelled += run;
+      phase = (phase + run) % pattern;
     }
   }
 }

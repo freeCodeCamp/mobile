@@ -9,6 +9,7 @@ import 'package:freecodecamp/camp/repositories/campsite_repository.dart';
 import 'package:freecodecamp/camp/services/campsite_service.dart';
 import 'package:freecodecamp/camp/ui/camp/camp_viewmodel.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_motion.dart';
+import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_scene.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 
@@ -42,6 +43,29 @@ void main() {
     expect(const CampFrame(0).dashOffset(flow, 0), 0);
     expect(const CampFrame(.36).dashOffset(flow, 0), closeTo(-4.5, .001));
     expect(const CampFrame(.72).dashOffset(flow, 0), closeTo(0, .001));
+  });
+
+  test('water flows forward along its line, down a waterfall', () {
+    // A waterfall line drawn top to bottom, dashed 4 on, 5 off.
+    List<(double, double)> dashesAt(double seconds) {
+      final dashes = <(double, double)>[];
+      forEachDash(
+        const [0, 0, 0, 20],
+        const [4, 5],
+        CampFrame(
+          seconds,
+        ).dashOffset(const CampAnimation(CampAnimationKind.flow), 0),
+        (a, b) => dashes.add((a.dy, b.dy)),
+      );
+      return dashes;
+    }
+
+    expect(dashesAt(0), [(0, 4), (9, 13), (18, 20)]);
+    // 80 ms later the flow has moved 1 unit, so every dash is 1 lower.
+    final later = dashesAt(.08);
+    expect(later[0].$1, closeTo(1, .001));
+    expect(later[0].$2, closeTo(5, .001));
+    expect(later[1].$1, closeTo(10, .001));
   });
 
   group('ticker', () {
