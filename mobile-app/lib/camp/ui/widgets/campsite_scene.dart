@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/camp/models/campsite_model.dart';
 import 'package:freecodecamp/camp/ui/camp/camp_viewmodel.dart';
+import 'package:freecodecamp/camp/ui/widgets/campsite_motion.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
 import 'package:freecodecamp/widgets/error_retry.dart';
 
@@ -19,9 +21,15 @@ class CampsiteScene extends ConsumerStatefulWidget {
   ConsumerState<CampsiteScene> createState() => _CampsiteSceneState();
 }
 
-class _CampsiteSceneState extends ConsumerState<CampsiteScene> {
+class _CampsiteSceneState extends ConsumerState<CampsiteScene>
+    with SingleTickerProviderStateMixin {
   CampScene? _scene;
   List<CampLayerPainting> _paintings = const [];
+  late final _clock = ValueNotifier(Duration.zero);
+  late final _ticker = createTicker((elapsed) => _clock.value = elapsed);
+  ScrollPosition? _scroll;
+  bool _visible = true;
+  bool _wantsMotion = false;
 
   List<CampLayerPainting> _paintingsFor(CampScene scene) {
     if (!identical(scene, _scene)) {
@@ -42,7 +50,43 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final scroll = Scrollable.maybeOf(context)?.position;
+    if (scroll != _scroll) {
+      _scroll?.removeListener(_checkVisible);
+      _scroll = scroll?..addListener(_checkVisible);
+    }
+  }
+
+  // The ticker only runs while something animated is on screen.
+  void _syncTicker() {
+    final run = _wantsMotion && _visible;
+    if (run && !_ticker.isActive) {
+      _ticker.start();
+    } else if (!run && _ticker.isActive) {
+      _ticker.stop();
+    }
+  }
+
+  void _checkVisible() {
+    final box = context.findRenderObject();
+    final viewport = _scroll?.context.notificationContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || viewport is! RenderBox) return;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final view = viewport.localToGlobal(Offset.zero) & viewport.size;
+    final visible = rect.overlaps(view);
+    if (visible != _visible) {
+      _visible = visible;
+      _syncTicker();
+    }
+  }
+
+  @override
   void dispose() {
+    _scroll?.removeListener(_checkVisible);
+    _ticker.dispose();
+    _clock.dispose();
     _disposePaintings();
     super.dispose();
   }
@@ -50,6 +94,11 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene> {
   @override
   Widget build(BuildContext context) {
     final scene = ref.watch(campSceneProvider);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _wantsMotion = !reduceMotion && (scene.value?.animated ?? false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncTicker();
+    });
     return switch (scene) {
       AsyncData(:final value) => Semantics(
         image: true,
@@ -69,7 +118,11 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene> {
                   RepaintBoundary(
                     child: CustomPaint(
                       isComplex: painting.layer is CampStaticLayer,
-                      painter: _LayerPainter(painting, camera),
+                      willChange: painting.layer is CampAnimatedLayer,
+                      painter:
+                          painting.layer is CampAnimatedLayer && !reduceMotion
+                          ? _LayerPainter(painting, camera, clock: _clock)
+                          : _LayerPainter(painting, camera),
                     ),
                   ),
               ],
@@ -118,22 +171,33 @@ class CampCamera {
 }
 
 class _LayerPainter extends CustomPainter {
-  _LayerPainter(this.painting, this.camera);
+  // With a clock, the layer repaints on every tick and animates.
+  _LayerPainter(this.painting, this.camera, {this.clock})
+    : super(repaint: clock);
 
   final CampLayerPainting painting;
   final CampCamera camera;
+  final ValueListenable<Duration>? clock;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final time = clock?.value;
     canvas.save();
     camera.apply(canvas);
-    painting.paint(canvas);
+    painting.paint(
+      canvas,
+      motion: time == null
+          ? null
+          : CampFrame(time.inMicroseconds / Duration.microsecondsPerSecond),
+    );
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_LayerPainter old) =>
-      !identical(old.painting, painting) || old.camera != camera;
+      !identical(old.painting, painting) ||
+      old.camera != camera ||
+      old.clock != clock;
 }
 
 // Stars sit in the sky behind the camp, independent of the camera, so they

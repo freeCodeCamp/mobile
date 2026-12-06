@@ -1,0 +1,98 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freecodecamp/camp/models/campsite_model.dart';
+import 'package:freecodecamp/camp/repositories/campsite_repository.dart';
+import 'package:freecodecamp/camp/services/campsite_service.dart';
+import 'package:freecodecamp/camp/ui/camp/camp_viewmodel.dart';
+import 'package:freecodecamp/camp/ui/widgets/campsite_motion.dart';
+import 'package:freecodecamp/camp/ui/widgets/campsite_scene.dart';
+import 'package:freecodecamp/fcc_theme.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  double opacity(CampFrame frame, CampAnimation animation) {
+    final recorder = PictureRecorder();
+    final value = frame.apply(Canvas(recorder), animation);
+    recorder.endRecording().dispose();
+    return value;
+  }
+
+  test('sparks fade in, then out, with their own delay', () {
+    const spark = CampAnimation(CampAnimationKind.spark);
+    const late = CampAnimation(CampAnimationKind.spark, delay: .7);
+    expect(opacity(const CampFrame(0), spark), 0);
+    expect(opacity(const CampFrame(.33), spark), closeTo(1, .001));
+    expect(opacity(const CampFrame(1.65 * .6), spark), closeTo(.5, .001));
+    expect(opacity(const CampFrame(.7), late), 0);
+  });
+
+  test('water ripples pulse between their keyframe opacities', () {
+    const ripple = CampAnimation(CampAnimationKind.ripple);
+    expect(opacity(const CampFrame(0), ripple), closeTo(.72, .001));
+    expect(opacity(const CampFrame(1.05 / 2), ripple), closeTo(1, .001));
+  });
+
+  test('flow lines move 9 units per 720 ms and loop', () {
+    const flow = CampAnimation(CampAnimationKind.flow);
+    expect(const CampFrame(0).dashOffset(flow, 0), 0);
+    expect(const CampFrame(.36).dashOffset(flow, 0), closeTo(-4.5, .001));
+    expect(const CampFrame(.72).dashOffset(flow, 0), closeTo(0, .001));
+  });
+
+  group('ticker', () {
+    late CampsiteService service;
+    late CampWorld world;
+
+    setUpAll(() async {
+      service = CampsiteService(CampsiteRepository(rootBundle));
+      world = await service.loadWorld();
+    });
+
+    Future<void> pump(
+      WidgetTester tester, {
+      required int blocks,
+      bool reduceMotion = false,
+    }) async {
+      final scene = service.select(world, blocks: blocks, streak: 0);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [campSceneProvider.overrideWith((ref) async => scene)],
+          child: MaterialApp(
+            theme: FccTheme.theme,
+            home: MediaQuery(
+              data: MediaQueryData(disableAnimations: reduceMotion),
+              child: const SizedBox(
+                width: 390,
+                height: 304,
+                child: CampsiteScene(),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('stays off while nothing in the camp moves', (tester) async {
+      await pump(tester, blocks: 0);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('runs once the fire is revealed', (tester) async {
+      await pump(tester, blocks: 2);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('stays off with reduced motion', (tester) async {
+      await pump(tester, blocks: 2, reduceMotion: true);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+  });
+}
