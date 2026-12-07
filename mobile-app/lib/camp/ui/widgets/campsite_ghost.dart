@@ -12,7 +12,8 @@ import 'package:freecodecamp/camp/ui/widgets/campsite_terrain.dart';
 const _top = Color(0xFF29F4D6);
 const _left = Color(0xFF1CC2AA);
 const _right = Color(0xFF0E9E8A);
-const _opacity = .72;
+const _opacity = .5;
+const _mote = Color(0xFF0A7D6D);
 // Line width in camp units. Scaled with the column, the design's line would
 // be thinner than a pixel.
 const _outlineWidth = .9 / CampGhostDraw.scaleX;
@@ -71,7 +72,7 @@ void paintGhost(Canvas canvas, CampGhostDraw ghost, CampMotion? motion) {
       canvas.save();
       final opacity = motion.apply(canvas, animation);
       if (opacity > 0) {
-        canvas.drawRect(rect, paint..color = _top.withValues(alpha: opacity));
+        canvas.drawRect(rect, paint..color = _mote.withValues(alpha: opacity));
       }
       canvas.restore();
     }
