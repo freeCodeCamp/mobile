@@ -6,7 +6,7 @@ import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
 // The unlock marker from the design (static-teal-unlock.svg): a faint dashed
 // column with motes rising off it. Coordinates are the design's, centered on
 // the column top.
-const _teal = Color(0xFF29F4D6);
+const _teal = Color(0xFF0E9E8A);
 // The design draws the column body at 60% opacity on a plain dark ground;
 // over the camp's cliffs it needs all of it.
 const _body = 1.0;
