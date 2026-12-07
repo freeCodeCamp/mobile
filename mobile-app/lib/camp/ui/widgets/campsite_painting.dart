@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:freecodecamp/camp/models/campsite_model.dart';
+import 'package:freecodecamp/camp/ui/widgets/campsite_ghost.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_terrain.dart';
 
 // Paths are built once per shape and reused for every frame and layer.
@@ -16,6 +16,11 @@ sealed class _Step {}
 final class _MeshStep extends _Step {
   _MeshStep(this.vertices);
   final ui.Vertices vertices;
+}
+
+final class _GhostStep extends _Step {
+  _GhostStep(this.ghost);
+  final CampGhostDraw ghost;
 }
 
 final class _NodesStep extends _Step {
@@ -51,6 +56,9 @@ class CampLayerPainting {
             flush();
             steps.add(_NodesStep(column.details, anchor: column.topOrigin));
           }
+        case CampGhostDraw():
+          flush();
+          steps.add(_GhostStep(draw));
         case CampItemDraw(:final item):
           flush();
           steps.add(
@@ -67,6 +75,8 @@ class CampLayerPainting {
       switch (step) {
         case _MeshStep(:final vertices):
           canvas.drawVertices(vertices, BlendMode.dst, Paint());
+        case _GhostStep(:final ghost):
+          paintGhost(canvas, ghost, motion);
         case _NodesStep(:final nodes, :final anchor, :final scale):
           canvas
             ..save()
@@ -200,7 +210,6 @@ void _paintDashed(
 
 // The design's dashed lines are all straight segments, so dashes are measured
 // directly instead of through path metrics every frame.
-@visibleForTesting
 void forEachDash(
   List<double> p,
   List<double> dash,

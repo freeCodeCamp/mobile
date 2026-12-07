@@ -44,7 +44,8 @@ class CampsiteService {
         bounds = bounds == Rect.zero ? r : bounds.expandToInclude(r);
 
     final draws = <CampDraw>[];
-    final columns = world.columns.where((c) => c.unlock <= blocks).iterator;
+    // The column after the revealed ones shows as a ghost, if any is left.
+    final columns = world.columns.where((c) => c.unlock <= blocks + 1).iterator;
     final items = world.items.where((i) => i.unlock <= blocks).iterator;
     var hasColumn = columns.moveNext();
     var hasItem = items.moveNext();
@@ -52,6 +53,13 @@ class CampsiteService {
       if (hasColumn &&
           (!hasItem || columns.current.drawOrder < items.current.drawOrder)) {
         final c = columns.current;
+        if (c.unlock > blocks) {
+          final ghost = CampGhostDraw(c);
+          include(ghost.bounds);
+          draws.add(ghost);
+          hasColumn = columns.moveNext();
+          continue;
+        }
         include(c.bounds);
         // All columns share a base, so a neighbor in front that is at least
         // as tall hides that whole side face.
@@ -82,7 +90,7 @@ class CampsiteService {
     final overlay = <CampDraw>[];
     final inPlace = <CampDraw>[];
     for (final (index, draw) in draws.indexed) {
-      if (draw is CampItemDraw && draw.item.animated) {
+      if (draw.animated) {
         final hidden = draws
             .skip(index + 1)
             .any((later) => later.bounds.overlaps(draw.bounds));

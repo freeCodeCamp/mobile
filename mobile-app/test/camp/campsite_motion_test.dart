@@ -33,6 +33,14 @@ void main() {
     expect(opacity(const CampFrame(.7), late), 0);
   });
 
+  test('ghost motes rise and fade over 2.8 s, staggered', () {
+    const mote = CampAnimation(CampAnimationKind.ghostMote);
+    const ahead = CampAnimation(CampAnimationKind.ghostMote, delay: -.8);
+    expect(opacity(const CampFrame(0), mote), 0);
+    expect(opacity(const CampFrame(1.4), mote), closeTo(1, .001));
+    expect(opacity(const CampFrame(.6), ahead), closeTo(1, .001));
+  });
+
   test('water ripples pulse between their keyframe opacities', () {
     const ripple = CampAnimation(CampAnimationKind.ripple);
     expect(opacity(const CampFrame(0), ripple), closeTo(.72, .001));
@@ -83,8 +91,16 @@ void main() {
       required int blocks,
       bool reduceMotion = false,
       ValueListenable<bool>? paused,
+      bool stillOnly = false,
     }) async {
-      final scene = service.select(world, blocks: blocks, streak: 0);
+      var scene = service.select(world, blocks: blocks, streak: 0);
+      if (stillOnly) {
+        scene = CampScene(
+          world: world,
+          layers: scene.layers.whereType<CampStaticLayer>().toList(),
+          bounds: scene.bounds,
+        );
+      }
       await tester.pumpWidget(
         ProviderScope(
           overrides: [campSceneProvider.overrideWith((ref) async => scene)],
@@ -106,8 +122,14 @@ void main() {
     }
 
     testWidgets('stays off while nothing in the camp moves', (tester) async {
-      await pump(tester, blocks: 0);
+      await pump(tester, blocks: 0, stillOnly: true);
       expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    testWidgets('runs for the ghost of the next block', (tester) async {
+      await pump(tester, blocks: 0);
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('runs once the fire is revealed', (tester) async {

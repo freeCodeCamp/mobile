@@ -17,6 +17,8 @@ class CampFrame implements CampMotion {
   static const _bubbleSeconds = 1.4;
   static const _flameSeconds = .65;
   static const _sparkSeconds = 1.65;
+  static const _moteSeconds = 2.8;
+  static const _moteRise = -55.0;
 
   double _progress(double period, double delay) {
     final p = ((seconds - delay) / period) % 1;
@@ -100,6 +102,18 @@ class CampFrame implements CampMotion {
           const [
             [0, 0],
             [.2, 1],
+            [1, 0],
+          ],
+          t,
+          Curves.linear,
+        );
+      case CampAnimationKind.ghostMote:
+        final t = _progress(_moteSeconds, animation.delay);
+        canvas.translate(0, _moteRise * t);
+        return _at(
+          const [
+            [0, 0],
+            [.5, 1],
             [1, 0],
           ],
           t,

@@ -29,7 +29,25 @@ void main() {
     final scene = service.select(world, blocks: 0, streak: 0);
     expect(positions(scene), {(0, -4), (0, -3), (1, -4), (1, -3)});
     expect(items(scene), [CampItemKind.placement]);
-    expect(scene.animated, isFalse);
+  });
+
+  test('a ghost marks the column the next block reveals', () {
+    CampGhostDraw ghost(int blocks) => draws(
+      service.select(world, blocks: blocks, streak: 0),
+    ).whereType<CampGhostDraw>().single;
+    expect((ghost(0).column.x, ghost(0).column.y), (1, -2));
+    expect((ghost(1).column.x, ghost(1).column.y), (1, -1));
+    final scene = service.select(world, blocks: 0, streak: 0);
+    expect(scene.animated, isTrue);
+    expect(scene.bounds.contains(ghost(0).bounds.center), isTrue);
+    // The ghost sits in its column's draw slot, after the tent's columns.
+    final order = [for (final d in draws(scene)) d.drawOrder];
+    expect(order, [...order]..sort());
+  });
+
+  test('the full world has no ghost', () {
+    final scene = service.select(world, blocks: world.maximumBlocks, streak: 0);
+    expect(draws(scene).whereType<CampGhostDraw>(), isEmpty);
   });
 
   test('the first block reveals the column in front of the tent', () {

@@ -16,7 +16,7 @@ enum CampItemKind {
   spring,
 }
 
-enum CampAnimationKind { flow, ripple, springBubble, flame, spark }
+enum CampAnimationKind { flow, ripple, springBubble, flame, spark, ghostMote }
 
 @immutable
 final class CampAnimation {
@@ -183,6 +183,7 @@ sealed class CampDraw {
   const CampDraw();
   int get drawOrder;
   Rect get bounds;
+  bool get animated;
 }
 
 final class CampColumnDraw extends CampDraw {
@@ -195,6 +196,8 @@ final class CampColumnDraw extends CampDraw {
   int get drawOrder => column.drawOrder;
   @override
   Rect get bounds => column.bounds;
+  @override
+  bool get animated => false;
 }
 
 final class CampItemDraw extends CampDraw {
@@ -204,6 +207,36 @@ final class CampItemDraw extends CampDraw {
   int get drawOrder => item.drawOrder;
   @override
   Rect get bounds => item.bounds;
+  @override
+  bool get animated => item.animated;
+}
+
+// Marks the column the next block reveals, in that column's draw slot so the
+// camp in front of it still covers it.
+final class CampGhostDraw extends CampDraw {
+  const CampGhostDraw(this.column);
+  final CampColumn column;
+
+  // The ghost is the design's unlock marker, drawn in its own units around
+  // the column's top center and scaled to the column.
+  static const scaleX = CampColumn.halfWidth / 63;
+  static const scaleY = CampColumn.halfHeight / 31;
+
+  Offset get center =>
+      column.topOrigin + const Offset(0, CampColumn.halfHeight);
+
+  @override
+  int get drawOrder => column.drawOrder;
+  // From the highest rising mote down to the end of the fading sides.
+  @override
+  Rect get bounds => Rect.fromLTRB(
+    center.dx - CampColumn.halfWidth,
+    center.dy - 66 * scaleY,
+    center.dx + CampColumn.halfWidth,
+    center.dy + 181 * scaleY,
+  );
+  @override
+  bool get animated => true;
 }
 
 @immutable
