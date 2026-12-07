@@ -292,11 +292,6 @@ class _CampHeader extends ConsumerWidget {
                 ),
               ),
             ),
-            CampCount(
-              icon: _treeIcon,
-              count: campTrees,
-              label: campTrees == 1 ? '1 tree' : '$campTrees trees',
-            ),
             Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
@@ -316,11 +311,6 @@ class _CampHeader extends ConsumerWidget {
   }
 }
 
-const _treeIcon =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" '
-    'stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.5 7.5 9h2.7'
-    'L6 15h4.2L5 20.5h14L13.8 15H18l-4.2-6h2.7z"/><path d="M12 20.5v1.5"/>'
-    '</svg>';
 const _blockIcon =
     '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" '
     'stroke-linejoin="round" stroke-linecap="round"><path d="M12 2.8 20.5 '
@@ -428,12 +418,6 @@ class CampInfoDialog extends StatelessWidget {
             'Building blocks',
             'You earn one block for every $challengesPerBlock challenges you '
                 'complete. Blocks expand your camp.',
-          ),
-          item(
-            _treeIcon,
-            'Trees',
-            'Trees show your learning streak. Learn every day to keep your '
-                'streak and grow more trees.',
           ),
         ],
       ),

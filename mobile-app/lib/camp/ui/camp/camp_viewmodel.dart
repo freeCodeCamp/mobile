@@ -9,9 +9,6 @@ part 'camp_viewmodel.g.dart';
 
 const challengesPerBlock = 10;
 
-// Trees will follow the learner's streak once streaks are built.
-const campTrees = 1;
-
 // Streaks aren't built yet, so no plants grow in the camp until they are.
 const campStreakDays = 0;
 
