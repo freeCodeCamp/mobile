@@ -214,8 +214,11 @@ final class CampItemDraw extends CampDraw {
 // Marks the column the next block reveals, in that column's draw slot so the
 // camp in front of it still covers it.
 final class CampGhostDraw extends CampDraw {
-  const CampGhostDraw(this.column);
+  const CampGhostDraw(this.column, {required this.left, required this.right});
   final CampColumn column;
+  // Side faces, culled like the column's own.
+  final bool left;
+  final bool right;
 
   // The ghost is the design's unlock marker, drawn in its own units around
   // the column's top center and scaled to the column.
@@ -227,13 +230,15 @@ final class CampGhostDraw extends CampDraw {
 
   @override
   int get drawOrder => column.drawOrder;
-  // From the highest rising mote down to the end of the fading sides.
+  // The column, plus the motes rising above it.
   @override
-  Rect get bounds => Rect.fromLTRB(
-    center.dx - CampColumn.halfWidth,
-    center.dy - 66 * scaleY,
-    center.dx + CampColumn.halfWidth,
-    center.dy + 181 * scaleY,
+  Rect get bounds => column.bounds.expandToInclude(
+    Rect.fromLTRB(
+      center.dx - CampColumn.halfWidth,
+      center.dy - 66 * scaleY,
+      center.dx + CampColumn.halfWidth,
+      center.dy,
+    ),
   );
   @override
   bool get animated => true;

@@ -54,7 +54,11 @@ class CampsiteService {
           (!hasItem || columns.current.drawOrder < items.current.drawOrder)) {
         final c = columns.current;
         if (c.unlock > blocks) {
-          final ghost = CampGhostDraw(c);
+          final ghost = CampGhostDraw(
+            c,
+            left: !covered(c.x, c.y + 1, c.height),
+            right: !covered(c.x + 1, c.y, c.height),
+          );
           include(ghost.bounds);
           draws.add(ghost);
           hasColumn = columns.moveNext();

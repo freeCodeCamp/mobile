@@ -26,14 +26,40 @@ class CampTerrainMesh {
 
   void add(CampColumnDraw draw) {
     final c = draw.column;
+    _column(
+      c,
+      left: draw.left ? _world.leftSides[c.side] : null,
+      right: draw.right ? _world.rightSides[c.side] : null,
+      top: c.top,
+    );
+  }
+
+  // The next block's column, in its own colors and see-through.
+  void addGhost(
+    CampGhostDraw draw, {
+    required ui.Color top,
+    required ui.Color left,
+    required ui.Color right,
+  }) => _column(
+    draw.column,
+    left: draw.left ? left : null,
+    right: draw.right ? right : null,
+    top: top,
+  );
+
+  void _column(
+    CampColumn c, {
+    required ui.Color? left,
+    required ui.Color? right,
+    required ui.Color top,
+  }) {
     final o = c.topOrigin;
     final base = o.dy + c.rise;
     const w = CampColumn.halfWidth;
     final split = base + _split;
-    if (draw.left) {
+    if (left != null) {
       _face(
-        c.side,
-        _world.leftSides,
+        left,
         top: [o.dx - w, o.dy + 7, o.dx, o.dy + 14],
         bottom: [o.dx - w, base + 41, o.dx, base + 48],
         split: split,
@@ -41,10 +67,9 @@ class CampTerrainMesh {
         x1: o.dx,
       );
     }
-    if (draw.right) {
+    if (right != null) {
       _face(
-        c.side,
-        _world.rightSides,
+        right,
         top: [o.dx, o.dy + 14, o.dx + w, o.dy + 7],
         bottom: [o.dx, base + 48, o.dx + w, base + 41],
         split: split,
@@ -52,18 +77,17 @@ class CampTerrainMesh {
         x1: o.dx + w,
       );
     }
-    final top = c.top.toARGB32();
+    final topColor = top.toARGB32();
     _quad(
       [o.dx, o.dy, o.dx + w, o.dy + 7, o.dx, o.dy + 14, o.dx - w, o.dy + 7],
-      [top, top, top, top],
+      [topColor, topColor, topColor, topColor],
     );
   }
 
   // top and bottom hold the face's two upper and two lower corners, left to
   // right; the face's vertical edges are at x0 and x1.
   void _face(
-    int material,
-    List<ui.Color> palette, {
+    ui.Color color, {
     required List<double> top,
     required List<double> bottom,
     required double split,
@@ -71,12 +95,11 @@ class CampTerrainMesh {
     required double x1,
   }) {
     final base = split - _split;
-    final color = palette[material];
     final solid = color.toARGB32();
     int at(double y) {
       final t = ((y - base) - _gradientTop) / _gradientSpan;
       final fade = ((t - _solidStop) / (1 - _solidStop)).clamp(0.0, 1.0);
-      return color.withValues(alpha: 1 - fade).toARGB32();
+      return color.withValues(alpha: color.a * (1 - fade)).toARGB32();
     }
 
     _quad(

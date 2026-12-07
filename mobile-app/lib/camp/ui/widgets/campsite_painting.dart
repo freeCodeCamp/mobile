@@ -19,8 +19,9 @@ final class _MeshStep extends _Step {
 }
 
 final class _GhostStep extends _Step {
-  _GhostStep(this.ghost);
+  _GhostStep(this.ghost, this.body);
   final CampGhostDraw ghost;
+  final ui.Vertices body;
 }
 
 final class _NodesStep extends _Step {
@@ -58,7 +59,7 @@ class CampLayerPainting {
           }
         case CampGhostDraw():
           flush();
-          steps.add(_GhostStep(draw));
+          steps.add(_GhostStep(draw, ghostBody(world, draw)));
         case CampItemDraw(:final item):
           flush();
           steps.add(
@@ -75,7 +76,8 @@ class CampLayerPainting {
       switch (step) {
         case _MeshStep(:final vertices):
           canvas.drawVertices(vertices, BlendMode.dst, Paint());
-        case _GhostStep(:final ghost):
+        case _GhostStep(:final ghost, :final body):
+          canvas.drawVertices(body, BlendMode.dst, Paint());
           paintGhost(canvas, ghost, motion);
         case _NodesStep(:final nodes, :final anchor, :final scale):
           canvas
@@ -92,7 +94,11 @@ class CampLayerPainting {
 
   void dispose() {
     for (final step in _steps ?? const <_Step>[]) {
-      if (step is _MeshStep) step.vertices.dispose();
+      switch (step) {
+        case _MeshStep(:final vertices) || _GhostStep(body: final vertices):
+          vertices.dispose();
+        case _NodesStep():
+      }
     }
     _steps = null;
   }
