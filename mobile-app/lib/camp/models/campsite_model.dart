@@ -244,7 +244,7 @@ final class CampGhostDraw extends CampDraw {
   Rect get bounds => column.bounds.expandToInclude(
     Rect.fromLTRB(
       center.dx - 80 * scaleX,
-      center.dy - 160 * scaleY,
+      center.dy - 300 * scaleY,
       center.dx + 80 * scaleX,
       center.dy,
     ),

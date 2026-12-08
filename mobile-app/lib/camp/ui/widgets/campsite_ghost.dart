@@ -125,21 +125,29 @@ Picture ghostPicture(CampGhostDraw ghost) {
   return recorder.endRecording();
 }
 
-// The design's halo is an ellipse filled with a radial gradient stretched 1.5
-// times vertically about its bounding box, which leaves its center near the
-// block's top and a vertical radius of 141.
+// The design's halo, made taller: an ellipse from 29 below the block's top
+// center to well above where the motes fade out, filled with a radial
+// gradient stretched 1.5 times vertically about its bounding box as in the
+// design. That leaves the gradient's center near the block's top.
+const _haloTop = -290.0;
+const _haloBottom = 29.0;
+
 void _paintHalo(Canvas canvas) {
-  const centerY = -4.84;
-  const stretch = 141 / 61;
+  const height = _haloBottom - _haloTop;
+  const centerY = _haloTop + .82 * height;
+  const stretch = .75 * height / 61;
   canvas
     ..save()
     ..translate(0, centerY)
     ..scale(1, stretch)
     ..drawOval(
       Rect.fromCenter(
-        center: const Offset(0, (-65 - centerY) / stretch),
+        center: const Offset(
+          0,
+          ((_haloTop + _haloBottom) / 2 - centerY) / stretch,
+        ),
         width: 122,
-        height: 188 / stretch,
+        height: height / stretch,
       ),
       Paint()
         ..shader = Gradient.radial(
@@ -162,7 +170,7 @@ const _motes = [
   (
     Offset(-22, -1),
     8.0,
-    CampAnimation(CampAnimationKind.ghostMote, seconds: 2.8, distance: 85),
+    CampAnimation(CampAnimationKind.ghostMote, seconds: 2.8, distance: 136),
   ),
   (
     Offset(18, 3),
@@ -170,7 +178,7 @@ const _motes = [
     CampAnimation(
       CampAnimationKind.ghostMote,
       seconds: 3.2,
-      distance: 108,
+      distance: 172,
       delay: -.8,
     ),
   ),
@@ -180,7 +188,7 @@ const _motes = [
     CampAnimation(
       CampAnimationKind.ghostMote,
       seconds: 3,
-      distance: 105,
+      distance: 168,
       delay: -1.6,
     ),
   ),
@@ -190,7 +198,7 @@ const _motes = [
     CampAnimation(
       CampAnimationKind.ghostMote,
       seconds: 2.7,
-      distance: 72,
+      distance: 115,
       delay: -2.2,
     ),
   ),
