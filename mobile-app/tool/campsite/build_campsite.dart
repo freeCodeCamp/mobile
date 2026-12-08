@@ -7,7 +7,7 @@
 // - columns become compact rows, since their projection follows from x, y and
 //   height, and both side faces always share one material;
 // - the reveal order starts from the tent's four columns, then the column
-//   beside the tent's door, then the fire's column in front of the door, then
+//   beside the tent's door, then the fire's column in front of that, then
 //   grows outward;
 // - every record gets the block count that reveals it, so the app never has
 //   to resolve dependencies or sort at runtime.
@@ -57,7 +57,7 @@ void main(List<String> args) {
   final rank = _revealOrder(columns, at, byId);
 
   // The fire stands on one column: the one revealed second, in front of the
-  // tent's door.
+  // first block.
   final fire = byId[_fireId]!;
   final fireColumn = rank.entries.firstWhere((e) => e.value == 2).key;
   final fx = columns[fireColumn]!['x'] as int;
@@ -209,9 +209,9 @@ Map<int, int> _revealOrder(
       );
   // The first block goes beside the tent's door corner, sticking out past the
   // tent so its marker shows against the sky; the fire's block goes in front
-  // of the door.
-  final step2 = at[(front['x'] as int, (front['y'] as int) + 1)]!;
-  final step1 = at[((step2['x'] as int) - 1, step2['y'] as int)]!;
+  // of the first, clear of the tent.
+  final step1 = at[((front['x'] as int) - 1, (front['y'] as int) + 1)]!;
+  final step2 = at[(step1['x'] as int, (step1['y'] as int) + 1)]!;
   rank[step1['columnId'] as int] = 1;
   rank[step2['columnId'] as int] = 2;
   var next = 3;

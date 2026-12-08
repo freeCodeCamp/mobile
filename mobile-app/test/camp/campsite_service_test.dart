@@ -36,7 +36,7 @@ void main() {
       service.select(world, blocks: blocks, streak: 0),
     ).whereType<CampGhostDraw>().single;
     expect((ghost(0).column.x, ghost(0).column.y), (0, -2));
-    expect((ghost(1).column.x, ghost(1).column.y), (1, -2));
+    expect((ghost(1).column.x, ghost(1).column.y), (0, -1));
     final scene = service.select(world, blocks: 0, streak: 0);
     expect(scene.animated, isTrue);
     expect(scene.bounds.contains(ghost(0).bounds.center), isTrue);
@@ -60,13 +60,13 @@ void main() {
 
   test('the second block reveals the fire on its own column', () {
     final scene = service.select(world, blocks: 2, streak: 0);
-    expect(positions(scene), contains((1, -2)));
+    expect(positions(scene), contains((0, -1)));
     expect(columns(scene), hasLength(6));
     final fire = draws(scene)
         .whereType<CampItemDraw>()
         .map((d) => d.item)
         .singleWhere((i) => i.animated);
-    expect(fire.anchor, const Offset(42, -49.2));
+    expect(fire.anchor, const Offset(14, -49.2));
     expect(scene.animated, isTrue);
   });
 
@@ -76,11 +76,11 @@ void main() {
       final scene = service.select(world, blocks: 2, streak: 0);
       CampColumnDraw at(int x, int y) =>
           columns(scene).singleWhere((d) => d.column.x == x && d.column.y == y);
-      // (1, -2) stands in front of (0, -2) on its +x side.
-      expect(at(0, -2).left, isTrue);
-      expect(at(0, -2).right, isFalse);
-      expect(at(1, -2).left, isTrue);
-      expect(at(1, -2).right, isTrue);
+      // (0, -1) stands in front of (0, -2) on its +y side.
+      expect(at(0, -2).left, isFalse);
+      expect(at(0, -2).right, isTrue);
+      expect(at(0, -1).left, isTrue);
+      expect(at(0, -1).right, isTrue);
       expect(at(0, -4).left, isFalse);
       expect(at(0, -4).right, isFalse);
     },
