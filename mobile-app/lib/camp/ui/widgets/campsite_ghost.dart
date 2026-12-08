@@ -11,6 +11,11 @@ import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
 const _teal = Color(0xFF29F4D6);
 const _haloTeal = Color(0xFF20F5D4);
 const _rim = Color(0xFF62FFE5);
+// The fills are a deeper teal than the glow, so the glow and motes stay
+// visible even in front of other blocks. The left side is lit, like the
+// camp's blocks.
+const _litFill = Color(0xFF0E6B60);
+const _shadeFill = Color(0xFF094A42);
 
 // Side faces run from the top corners to this far below them in the design,
 // and the edge gradient fades out over this share of their length.
@@ -32,10 +37,10 @@ Picture ghostPicture(CampGhostDraw ghost) {
   // The real column's sides, from its top corners to its base.
   final c = ghost.column;
   final faceEnd = (c.rise + CampColumn.baseDepth - 14) / CampGhostDraw.scaleY;
-  Paint face(double opacity) => Paint()
+  Paint face(Color color) => Paint()
     ..shader = Gradient.linear(Offset.zero, Offset(0, faceEnd + 31), [
-      _alpha(_teal, opacity),
-      _alpha(_teal, 0),
+      _alpha(color, .7),
+      _alpha(color, 0),
     ]);
   if (ghost.left) {
     canvas.drawPath(
@@ -45,7 +50,7 @@ Picture ghostPicture(CampGhostDraw ghost) {
         Offset(0, 31 + faceEnd),
         Offset(-63, faceEnd),
       ], true),
-      face(.30),
+      face(_litFill),
     );
   }
   if (ghost.right) {
@@ -56,7 +61,7 @@ Picture ghostPicture(CampGhostDraw ghost) {
         Offset(63, faceEnd),
         Offset(0, 31 + faceEnd),
       ], true),
-      face(.18),
+      face(_shadeFill),
     );
   }
 
@@ -97,8 +102,8 @@ Picture ghostPicture(CampGhostDraw ghost) {
       top,
       Paint()
         ..shader = Gradient.linear(const Offset(0, -31), const Offset(0, 31), [
-          _alpha(_teal, .18),
-          _alpha(_teal, .39),
+          _alpha(_litFill, .5),
+          _alpha(_litFill, .65),
         ]),
     )
     ..drawPath(
