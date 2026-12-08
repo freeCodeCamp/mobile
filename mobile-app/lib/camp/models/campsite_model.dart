@@ -20,11 +20,20 @@ enum CampAnimationKind { flow, ripple, springBubble, flame, spark, ghostMote }
 
 @immutable
 final class CampAnimation {
-  const CampAnimation(this.kind, {this.delay = 0, this.origin});
+  const CampAnimation(
+    this.kind, {
+    this.delay = 0,
+    this.origin,
+    this.seconds,
+    this.distance = 0,
+  });
   final CampAnimationKind kind;
   // Seconds, as in CSS animation-delay; negative starts mid-cycle.
   final double delay;
   final Offset? origin;
+  // Period and travel for kinds whose instances differ, like ghost motes.
+  final double? seconds;
+  final double distance;
 }
 
 @immutable
@@ -230,13 +239,13 @@ final class CampGhostDraw extends CampDraw {
 
   @override
   int get drawOrder => column.drawOrder;
-  // The column, plus the motes rising above it.
+  // The column, plus the glow and motes above it.
   @override
   Rect get bounds => column.bounds.expandToInclude(
     Rect.fromLTRB(
-      center.dx - CampColumn.halfWidth,
-      center.dy - 66 * scaleY,
-      center.dx + CampColumn.halfWidth,
+      center.dx - 80 * scaleX,
+      center.dy - 160 * scaleY,
+      center.dx + 80 * scaleX,
       center.dy,
     ),
   );

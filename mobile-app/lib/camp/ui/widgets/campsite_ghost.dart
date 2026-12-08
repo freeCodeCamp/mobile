@@ -2,80 +2,233 @@ import 'dart:ui';
 
 import 'package:freecodecamp/camp/models/campsite_model.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
-import 'package:freecodecamp/camp/ui/widgets/campsite_terrain.dart';
 
-// Marks the column the next block reveals: the same column in teal, lit like
-// the camp's blocks (bright top, lighter left side, darker right side) and
-// see-through, with a dashed outline on top and motes rising off it, from the
-// design's static-teal-unlock.svg. The outline and motes use the design's
-// units, centered on the column top.
-const _top = Color(0xFF29F4D6);
-const _left = Color(0xFF1CC2AA);
-const _right = Color(0xFF0E9E8A);
-const _opacity = .5;
-const _mote = Color(0xFF0A7D6D);
-// Line width in camp units. Scaled with the column, the design's line would
-// be thinner than a pixel.
-const _outlineWidth = .9 / CampGhostDraw.scaleX;
+// Marks the column the next block reveals, from the design's
+// magical-ghost-block.svg: a teal glow above a see-through column whose sides
+// fade out downwards, dashed edges, a glowing rim on top, and glowing motes
+// rising off it. Drawn in the design's units around the column's top center
+// and scaled to the column; the sides run the real column's full height.
+const _teal = Color(0xFF29F4D6);
+const _haloTeal = Color(0xFF20F5D4);
+const _rim = Color(0xFF62FFE5);
 
-final _outline = Paint()
-  ..style = PaintingStyle.stroke
-  ..strokeWidth = _outlineWidth
-  ..color = _top;
-const _topOutline = <double>[0, -31, 63, 0, 0, 31, -63, 0, 0, -31];
+// Side faces run from the top corners to this far below them in the design,
+// and the edge gradient fades out over this share of their length.
+const _designFace = 201.0;
+const _edgeFade = 170 / _designFace;
 
-Vertices ghostBody(CampWorld world, CampGhostDraw ghost) =>
-    (CampTerrainMesh(world)..addGhost(
-          ghost,
-          top: _top.withValues(alpha: _opacity),
-          left: _left.withValues(alpha: _opacity),
-          right: _right.withValues(alpha: _opacity),
-        ))
-        .build();
+Color _alpha(Color c, double a) => c.withValues(alpha: a);
 
-// Rising motes: rest rectangle and the animation that lifts and fades it.
-final _motes = [
+// Everything but the motes, recorded once per ghost.
+Picture ghostPicture(CampGhostDraw ghost) {
+  final recorder = PictureRecorder();
+  final canvas = Canvas(recorder);
+  final center = ghost.center;
+  canvas
+    ..translate(center.dx, center.dy)
+    ..scale(CampGhostDraw.scaleX, CampGhostDraw.scaleY);
+  _paintHalo(canvas);
+
+  // The real column's sides, from its top corners to its base.
+  final c = ghost.column;
+  final faceEnd = (c.rise + CampColumn.baseDepth - 14) / CampGhostDraw.scaleY;
+  Paint face(double opacity) => Paint()
+    ..shader = Gradient.linear(Offset.zero, Offset(0, faceEnd + 31), [
+      _alpha(_teal, opacity),
+      _alpha(_teal, 0),
+    ]);
+  if (ghost.left) {
+    canvas.drawPath(
+      Path()..addPolygon([
+        const Offset(-63, 0),
+        const Offset(0, 31),
+        Offset(0, 31 + faceEnd),
+        Offset(-63, faceEnd),
+      ], true),
+      face(.30),
+    );
+  }
+  if (ghost.right) {
+    canvas.drawPath(
+      Path()..addPolygon([
+        const Offset(0, 31),
+        const Offset(63, 0),
+        Offset(63, faceEnd),
+        Offset(0, 31 + faceEnd),
+      ], true),
+      face(.18),
+    );
+  }
+
+  final edge = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2
+    ..strokeCap = StrokeCap.round
+    ..shader = Gradient.linear(
+      Offset.zero,
+      Offset(0, (faceEnd + 31) * _edgeFade),
+      [_alpha(_teal, .95), _alpha(_teal, .65), _alpha(_teal, 0)],
+      [0, .35, 1],
+    );
+  for (final (x, shown) in [
+    (-63.0, ghost.left),
+    (0.0, ghost.left || ghost.right),
+    (63.0, ghost.right),
+  ]) {
+    if (!shown) continue;
+    final y = x == 0 ? 31.0 : 0.0;
+    forEachDash(
+      [x, y, x, y + faceEnd],
+      const [7, 6],
+      0,
+      (a, b) => canvas.drawLine(a, b, edge),
+    );
+  }
+
+  final top = Path()
+    ..addPolygon(const [
+      Offset(0, -31),
+      Offset(63, 0),
+      Offset(0, 31),
+      Offset(-63, 0),
+    ], true);
+  canvas
+    ..drawPath(
+      top,
+      Paint()
+        ..shader = Gradient.linear(const Offset(0, -31), const Offset(0, 31), [
+          _alpha(_teal, .18),
+          _alpha(_teal, .39),
+        ]),
+    )
+    ..drawPath(
+      top,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..color = _alpha(_teal, .8)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    )
+    ..drawPath(
+      top,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round
+        ..color = _rim,
+    );
+  return recorder.endRecording();
+}
+
+// The design's halo is an ellipse filled with a radial gradient stretched 1.5
+// times vertically about its bounding box, which leaves its center near the
+// block's top and a vertical radius of 141.
+void _paintHalo(Canvas canvas) {
+  const centerY = -4.84;
+  const stretch = 141 / 61;
+  canvas
+    ..save()
+    ..translate(0, centerY)
+    ..scale(1, stretch)
+    ..drawOval(
+      Rect.fromCenter(
+        center: const Offset(0, (-65 - centerY) / stretch),
+        width: 122,
+        height: 188 / stretch,
+      ),
+      Paint()
+        ..shader = Gradient.radial(
+          Offset.zero,
+          61,
+          [
+            _alpha(_haloTeal, .46),
+            _alpha(_haloTeal, .19),
+            _alpha(_haloTeal, 0),
+          ],
+          [0, .42, 1],
+        ),
+    )
+    ..restore();
+}
+
+// Rising motes: rest position, square size and the animation that lifts and
+// fades it.
+const _motes = [
   (
-    const Rect.fromLTWH(-22, -1, 8, 8),
-    const CampAnimation(CampAnimationKind.ghostMote),
+    Offset(-22, -1),
+    8.0,
+    CampAnimation(CampAnimationKind.ghostMote, seconds: 2.8, distance: 85),
   ),
   (
-    const Rect.fromLTWH(18, 3, 10, 10),
-    const CampAnimation(CampAnimationKind.ghostMote, delay: -.8),
+    Offset(18, 3),
+    10.0,
+    CampAnimation(
+      CampAnimationKind.ghostMote,
+      seconds: 3.2,
+      distance: 108,
+      delay: -.8,
+    ),
   ),
   (
-    const Rect.fromLTWH(0, -11, 8, 8),
-    const CampAnimation(CampAnimationKind.ghostMote, delay: -1.6),
+    Offset(0, -11),
+    8.0,
+    CampAnimation(
+      CampAnimationKind.ghostMote,
+      seconds: 3,
+      distance: 105,
+      delay: -1.6,
+    ),
   ),
   (
-    const Rect.fromLTWH(-10, 12, 6, 6),
-    const CampAnimation(CampAnimationKind.ghostMote, delay: -2.2),
+    Offset(-10, 12),
+    6.0,
+    CampAnimation(
+      CampAnimationKind.ghostMote,
+      seconds: 2.7,
+      distance: 72,
+      delay: -2.2,
+    ),
   ),
 ];
 
-void paintGhost(Canvas canvas, CampGhostDraw ghost, CampMotion? motion) {
+// At rest the motes are hidden, as in the design before it animates.
+void paintGhostMotes(Canvas canvas, CampGhostDraw ghost, CampMotion? motion) {
+  if (motion == null) return;
   final center = ghost.center;
   canvas
     ..save()
     ..translate(center.dx, center.dy)
     ..scale(CampGhostDraw.scaleX, CampGhostDraw.scaleY);
-  forEachDash(
-    _topOutline,
-    const [5, 5],
-    0,
-    (a, b) => canvas.drawLine(a, b, _outline),
-  );
-  // At rest the motes are hidden, as in the design before it animates.
-  if (motion != null) {
-    final paint = Paint();
-    for (final (rect, animation) in _motes) {
-      canvas.save();
-      final opacity = motion.apply(canvas, animation);
-      if (opacity > 0) {
-        canvas.drawRect(rect, paint..color = _mote.withValues(alpha: opacity));
-      }
-      canvas.restore();
+  final halo = Paint();
+  final square = Paint();
+  for (final (at, size, animation) in _motes) {
+    canvas
+      ..save()
+      ..translate(at.dx, at.dy);
+    final opacity = motion.apply(canvas, animation);
+    if (opacity > 0) {
+      // The halo's radius is 1.65 times the square's size; its gradient is
+      // drawn on a unit circle scaled up to it.
+      final radius = size * 1.65;
+      canvas
+        ..save()
+        ..scale(radius)
+        ..drawCircle(
+          Offset.zero,
+          1,
+          halo
+            ..shader = Gradient.radial(Offset.zero, 1, [
+              _alpha(_teal, .62 * opacity),
+              _alpha(_teal, 0),
+            ]),
+        )
+        ..restore()
+        ..drawRect(
+          Rect.fromCenter(center: Offset.zero, width: size, height: size),
+          square..color = _alpha(_teal, opacity),
+        );
     }
+    canvas.restore();
   }
   canvas.restore();
 }

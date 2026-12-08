@@ -33,12 +33,23 @@ void main() {
     expect(opacity(const CampFrame(.7), late), 0);
   });
 
-  test('ghost motes rise and fade over 2.8 s, staggered', () {
-    const mote = CampAnimation(CampAnimationKind.ghostMote);
-    const ahead = CampAnimation(CampAnimationKind.ghostMote, delay: -.8);
+  test('ghost motes fade in, hold, then fade out over their own period', () {
+    const mote = CampAnimation(
+      CampAnimationKind.ghostMote,
+      seconds: 2,
+      distance: 100,
+    );
+    const ahead = CampAnimation(
+      CampAnimationKind.ghostMote,
+      seconds: 2,
+      distance: 100,
+      delay: -.6,
+    );
     expect(opacity(const CampFrame(0), mote), 0);
-    expect(opacity(const CampFrame(1.4), mote), closeTo(1, .001));
-    expect(opacity(const CampFrame(.6), ahead), closeTo(1, .001));
+    expect(opacity(const CampFrame(.3), mote), closeTo(.5, .001));
+    expect(opacity(const CampFrame(.8), mote), closeTo(1, .001));
+    expect(opacity(const CampFrame(1.52), mote), closeTo(.5, .001));
+    expect(opacity(const CampFrame(0), ahead), closeTo(1, .001));
   });
 
   test('water ripples pulse between their keyframe opacities', () {
