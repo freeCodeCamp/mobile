@@ -6,8 +6,9 @@
 // The export is the designer's source of truth; this script only reshapes it:
 // - columns become compact rows, since their projection follows from x, y and
 //   height, and both side faces always share one material;
-// - the reveal order starts from the tent's four columns, then the column in
-//   front of the tent, then the fire's column, then grows outward;
+// - the reveal order starts from the tent's four columns, then the column
+//   beside the tent's door, then the fire's column in front of the door, then
+//   grows outward;
 // - every record gets the block count that reveals it, so the app never has
 //   to resolve dependencies or sort at runtime.
 import 'dart:convert';
@@ -56,7 +57,7 @@ void main(List<String> args) {
   final rank = _revealOrder(columns, at, byId);
 
   // The fire stands on one column: the one revealed second, in front of the
-  // column in front of the tent.
+  // tent's door.
   final fire = byId[_fireId]!;
   final fireColumn = rank.entries.firstWhere((e) => e.value == 2).key;
   final fx = columns[fireColumn]!['x'] as int;
@@ -206,8 +207,11 @@ Map<int, int> _revealOrder(
             ? b
             : a,
       );
-  final step1 = at[(front['x'] as int, (front['y'] as int) + 1)]!;
-  final step2 = at[(step1['x'] as int, (step1['y'] as int) + 1)]!;
+  // The first block goes beside the tent's door corner, sticking out past the
+  // tent so its marker shows against the sky; the fire's block goes in front
+  // of the door.
+  final step2 = at[(front['x'] as int, (front['y'] as int) + 1)]!;
+  final step1 = at[((step2['x'] as int) - 1, step2['y'] as int)]!;
   rank[step1['columnId'] as int] = 1;
   rank[step2['columnId'] as int] = 2;
   var next = 3;
