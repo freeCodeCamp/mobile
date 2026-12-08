@@ -49,6 +49,46 @@ final class CampBlocksProvider extends $FunctionalProvider<int, int, int>
 
 String _$campBlocksHash() => r'047e88c648cbfa35b105f41f1d9fc1234eb047de';
 
+@ProviderFor(campShowDonate)
+final campShowDonateProvider = CampShowDonateProvider._();
+
+final class CampShowDonateProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  CampShowDonateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'campShowDonateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$campShowDonateHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return campShowDonate(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$campShowDonateHash() => r'39afbccca96c72e7dd647afb890fd3a0ee173a78';
+
 @ProviderFor(campWorld)
 final campWorldProvider = CampWorldProvider._();
 

@@ -88,6 +88,7 @@ class _CampViewState extends ConsumerState<CampView> {
   @override
   Widget build(BuildContext context) {
     final stages = ref.watch(curriculumStagesProvider);
+    final showDonate = ref.watch(campShowDonateProvider);
     final first = stages.value
         ?.expand((s) => s.superBlocks)
         .where((s) => s.isPublic)
@@ -145,7 +146,10 @@ class _CampViewState extends ConsumerState<CampView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: 16,
-                            children: [?featured, const _DonateCard()],
+                            children: [
+                              ?featured,
+                              if (showDonate) const _DonateCard(),
+                            ],
                           ),
                         ),
                         const Padding(

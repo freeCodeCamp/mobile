@@ -20,6 +20,11 @@ int campBlocks(Ref ref) =>
         0) ~/
     challengesPerBlock;
 
+// Donors aren't asked to donate again.
+@riverpod
+bool campShowDonate(Ref ref) =>
+    !(ref.watch(authProvider.select((s) => s.value?.isDonating)) ?? false);
+
 // The world is a bundled, immutable asset: parse it once per app run.
 @Riverpod(keepAlive: true, retry: noRetry)
 Future<CampWorld> campWorld(Ref ref) =>
