@@ -178,7 +178,7 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
                                   ..._sentences(fill.sentence),
                                   const SizedBox(height: 24),
                                 ],
-                              if (_results != null)
+                              if (showFill && _results != null)
                                 AnswerFeedback(
                                   correct: _allCorrect,
                                   html: [
