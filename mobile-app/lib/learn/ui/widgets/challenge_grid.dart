@@ -28,9 +28,13 @@ class ChallengeGrid extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final design = FccDesignColors.of(context);
     final remaining = challenges.where((c) => !completed.contains(c.id));
-    final next =
-        remaining.where((c) => c.id == currentChallengeId).firstOrNull ??
-        remaining.firstOrNull;
+    // Only a started block marks where you are, so several open blocks never
+    // each claim a current step.
+    final started = remaining.length < challenges.length;
+    final next = !started
+        ? null
+        : remaining.where((c) => c.id == currentChallengeId).firstOrNull ??
+              remaining.firstOrNull;
     final visibleCount = math.min(
       maxVisibleItems ?? challenges.length,
       challenges.length,

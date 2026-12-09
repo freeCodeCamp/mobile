@@ -487,6 +487,22 @@ void main() {
     },
   );
 
+  testWidgets('an unstarted block marks no current step', (tester) async {
+    await _pump(
+      tester,
+      const ModuleView(
+        superBlock: 'responsive-web-design',
+        module: 'module-0-0',
+      ),
+      user: _user({}),
+    );
+    expect(find.text('Start step 1'), findsOneWidget);
+    final first = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, '1'),
+    );
+    expect(first.style!.side!.resolve({})!.width, 1);
+  });
+
   testWidgets('CHAP-N1 saved later block expands its current challenge', (
     tester,
   ) async {

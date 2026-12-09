@@ -322,7 +322,7 @@ class BlockCard extends ConsumerWidget {
                                 challenge: challenge,
                                 index: index + 1,
                                 completed: completed.contains(challenge.id),
-                                active: challenge == next,
+                                active: done > 0 && challenge == next,
                               ),
                           ],
                         ),
