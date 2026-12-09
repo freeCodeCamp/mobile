@@ -249,6 +249,8 @@ class _CampHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final blocks = ref.watch(campBlocksProvider);
+    final progress = ref.watch(campBlockProgressProvider);
+    final left = challengesPerBlock - progress;
     final accent = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, _headerTop, 20, 0),
@@ -302,9 +304,10 @@ class _CampHeader extends ConsumerWidget {
                 child: CampCount(
                   icon: _blockIcon,
                   count: blocks,
-                  label: blocks == 1
-                      ? '1 building block'
-                      : '$blocks building blocks',
+                  progress: progress,
+                  label:
+                      '${blocks == 1 ? '1 building block' : '$blocks building blocks'}. '
+                      '${left == 1 ? '1 challenge' : '$left challenges'} until the next block.',
                 ),
               ),
             ),
@@ -326,10 +329,13 @@ class CampCount extends StatelessWidget {
     super.key,
     required this.icon,
     required this.count,
+    required this.progress,
     required this.label,
   });
   final String icon;
   final int count;
+  // Challenges completed toward the next block, out of challengesPerBlock.
+  final int progress;
   final String label;
 
   @override
@@ -338,7 +344,7 @@ class CampCount extends StatelessWidget {
     excludeSemantics: true,
     child: Container(
       height: 40,
-      padding: const EdgeInsets.fromLTRB(10, 0, 14, 0),
+      padding: const EdgeInsets.fromLTRB(4, 0, 14, 0),
       decoration: BoxDecoration(
         color: _chip,
         borderRadius: BorderRadius.circular(20),
@@ -347,13 +353,23 @@ class CampCount extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
         children: [
-          SvgPicture.string(
-            icon,
-            width: 26,
-            height: 26,
-            colorFilter: ColorFilter.mode(
-              Theme.of(context).colorScheme.primary,
-              BlendMode.srcIn,
+          CustomPaint(
+            painter: _ProgressRing(
+              done: progress,
+              doneColor: Theme.of(context).colorScheme.primary,
+              todoColor: Colors.white.withValues(alpha: .22),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: SvgPicture.string(
+                icon,
+                width: 18,
+                height: 18,
+                colorFilter: ColorFilter.mode(
+                  Theme.of(context).colorScheme.primary,
+                  BlendMode.srcIn,
+                ),
+              ),
             ),
           ),
           Text(
@@ -368,6 +384,47 @@ class CampCount extends StatelessWidget {
       ),
     ),
   );
+}
+
+// One dash per challenge in a block, filled clockwise from the top.
+class _ProgressRing extends CustomPainter {
+  const _ProgressRing({
+    required this.done,
+    required this.doneColor,
+    required this.todoColor,
+  });
+  final int done;
+  final Color doneColor;
+  final Color todoColor;
+
+  static const _stroke = 2.6;
+  // Share of each dash's slot left as a gap.
+  static const _gap = .3;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(_stroke / 2);
+    const slot = 2 * math.pi / challengesPerBlock;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = _stroke
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < challengesPerBlock; i++) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2 + slot * (i + _gap / 2),
+        slot * (1 - _gap),
+        false,
+        paint..color = i < done ? doneColor : todoColor,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ProgressRing old) =>
+      old.done != done ||
+      old.doneColor != doneColor ||
+      old.todoColor != todoColor;
 }
 
 class CampInfoDialog extends StatelessWidget {
@@ -421,7 +478,8 @@ class CampInfoDialog extends StatelessWidget {
             _blockIcon,
             'Building blocks',
             'You earn one block for every $challengesPerBlock challenges you '
-                'complete. Blocks expand your camp.',
+                'complete. Blocks expand your camp, and the ring around the block '
+                'fills up as you get closer to the next one.',
           ),
         ],
       ),

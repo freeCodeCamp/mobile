@@ -13,12 +13,20 @@ const challengesPerBlock = 10;
 const campStreakDays = 0;
 
 @riverpod
+int campCompleted(Ref ref) =>
+    ref.watch(
+      authProvider.select((s) => s.value?.completedChallenges.length),
+    ) ??
+    0;
+
+@riverpod
 int campBlocks(Ref ref) =>
-    (ref.watch(
-          authProvider.select((s) => s.value?.completedChallenges.length),
-        ) ??
-        0) ~/
-    challengesPerBlock;
+    ref.watch(campCompletedProvider) ~/ challengesPerBlock;
+
+// Challenges completed toward the next block.
+@riverpod
+int campBlockProgress(Ref ref) =>
+    ref.watch(campCompletedProvider) % challengesPerBlock;
 
 // Donors aren't asked to donate again.
 @riverpod

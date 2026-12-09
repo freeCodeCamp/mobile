@@ -9,6 +9,46 @@ part of 'camp_viewmodel.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(campCompleted)
+final campCompletedProvider = CampCompletedProvider._();
+
+final class CampCompletedProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  CampCompletedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'campCompletedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$campCompletedHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return campCompleted(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$campCompletedHash() => r'c93b465eb68d5dfb5828c7949ad8c31728fc4c48';
+
 @ProviderFor(campBlocks)
 final campBlocksProvider = CampBlocksProvider._();
 
@@ -47,7 +87,47 @@ final class CampBlocksProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$campBlocksHash() => r'047e88c648cbfa35b105f41f1d9fc1234eb047de';
+String _$campBlocksHash() => r'64025f9065081c9a7f55765c8e3d63eccd4ba593';
+
+@ProviderFor(campBlockProgress)
+final campBlockProgressProvider = CampBlockProgressProvider._();
+
+final class CampBlockProgressProvider extends $FunctionalProvider<int, int, int>
+    with $Provider<int> {
+  CampBlockProgressProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'campBlockProgressProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$campBlockProgressHash();
+
+  @$internal
+  @override
+  $ProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int create(Ref ref) {
+    return campBlockProgress(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$campBlockProgressHash() => r'3e35c44b270f2cd0e3897187f58efd7ac5be8332';
 
 @ProviderFor(campShowDonate)
 final campShowDonateProvider = CampShowDonateProvider._();
