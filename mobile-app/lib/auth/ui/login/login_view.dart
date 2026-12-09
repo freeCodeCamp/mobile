@@ -30,6 +30,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
         openInCustomTab('https://www.freecodecamp.org/news/privacy-policy');
 
   String _lastOtp = '';
+  // The email form stays hidden until asked for, so nobody thinks they must
+  // fill it in as well as signing in with a provider.
+  bool _emailOpen = false;
 
   @override
   void initState() {
@@ -213,8 +216,8 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         ] else ...[
                           for (final provider in const [
                             ('Google', 'google-oauth2', 'google'),
-                            ('GitHub', 'github', 'github'),
                             ('Apple', 'apple', 'apple'),
+                            ('GitHub', 'github', 'github'),
                           ]) ...[
                             _ProviderButton(
                               label: 'Continue with ${provider.$1}',
@@ -235,84 +238,101 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
                                   ),
-                                  child: Text(
-                                    'or use your email',
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontSize: 13,
-                                      color: colors.onSurfaceVariant,
-                                    ),
-                                  ),
+                                  child: _emailOpen
+                                      ? Text(
+                                          'or use email',
+                                          textAlign: TextAlign.center,
+                                          style: theme.textTheme.bodyMedium
+                                              ?.copyWith(
+                                                fontSize: 13,
+                                                color: colors.onSurfaceVariant,
+                                              ),
+                                        )
+                                      : TextButton(
+                                          onPressed: state.isLoading
+                                              ? null
+                                              : () => setState(
+                                                  () => _emailOpen = true,
+                                                ),
+                                          child: const Text('or use email'),
+                                        ),
                                 ),
                                 const Expanded(child: Divider()),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text('Email', style: theme.textTheme.labelLarge),
-                          const SizedBox(height: 8),
-                          TextField(
-                            enabled: !state.isLoading,
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.email],
-                            autocorrect: false,
-                            decoration: const InputDecoration(
-                              hintText: 'you@example.com',
+                          if (_emailOpen) ...[
+                            const SizedBox(height: 8),
+                            Text('Email', style: theme.textTheme.labelLarge),
+                            const SizedBox(height: 8),
+                            TextField(
+                              autofocus: true,
+                              enabled: !state.isLoading,
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.done,
+                              autofillHints: const [AutofillHints.email],
+                              autocorrect: false,
+                              decoration: const InputDecoration(
+                                hintText: 'you@example.com',
+                              ),
+                              onSubmitted: (_) {
+                                if (_emailPattern.hasMatch(
+                                  _emailController.text.trim(),
+                                )) {
+                                  _sendOtp();
+                                }
+                              },
                             ),
-                            onSubmitted: (_) {
-                              if (_emailPattern.hasMatch(
-                                _emailController.text.trim(),
-                              )) {
-                                _sendOtp();
-                              }
+                          ],
+                        ],
+                        if (state.showOtpField || _emailOpen) ...[
+                          const SizedBox(height: 16),
+                          ListenableBuilder(
+                            listenable: Listenable.merge([
+                              _emailController,
+                              _otpController,
+                            ]),
+                            builder: (context, _) {
+                              final canSubmit =
+                                  !state.isLoading &&
+                                  (state.showOtpField
+                                      ? _otpPattern.hasMatch(
+                                          _otpController.text,
+                                        )
+                                      : _emailPattern.hasMatch(
+                                          _emailController.text.trim(),
+                                        ));
+                              return SizedBox(
+                                width: double.infinity,
+                                child: FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(52),
+                                  ),
+                                  onPressed: canSubmit
+                                      ? state.showOtpField
+                                            ? _verifyOtp
+                                            : _sendOtp
+                                      : null,
+                                  child: state.isLoading
+                                      ? SizedBox.square(
+                                          dimension: 22,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: colors.onSurface,
+                                            semanticsLabel: 'Please wait',
+                                          ),
+                                        )
+                                      : Text(
+                                          state.showOtpField
+                                              ? 'Sign in'
+                                              : 'Email me a sign-in code',
+                                        ),
+                                ),
+                              );
                             },
                           ),
                         ],
-                        const SizedBox(height: 16),
-                        ListenableBuilder(
-                          listenable: Listenable.merge([
-                            _emailController,
-                            _otpController,
-                          ]),
-                          builder: (context, _) {
-                            final canSubmit =
-                                !state.isLoading &&
-                                (state.showOtpField
-                                    ? _otpPattern.hasMatch(_otpController.text)
-                                    : _emailPattern.hasMatch(
-                                        _emailController.text.trim(),
-                                      ));
-                            return SizedBox(
-                              width: double.infinity,
-                              child: FilledButton(
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(52),
-                                ),
-                                onPressed: canSubmit
-                                    ? state.showOtpField
-                                          ? _verifyOtp
-                                          : _sendOtp
-                                    : null,
-                                child: state.isLoading
-                                    ? SizedBox.square(
-                                        dimension: 22,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: colors.onSurface,
-                                          semanticsLabel: 'Please wait',
-                                        ),
-                                      )
-                                    : Text(
-                                        state.showOtpField
-                                            ? 'Sign in'
-                                            : 'Email me a sign-in code',
-                                      ),
-                              ),
-                            );
-                          },
-                        ),
                         const SizedBox(height: 20),
                         if (state.showOtpField)
                           Center(

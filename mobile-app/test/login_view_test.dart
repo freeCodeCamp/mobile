@@ -41,6 +41,10 @@ Future<void> _showRejectedCode(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
 
+  // The email form only appears once asked for.
+  expect(find.byType(TextField), findsNothing);
+  await tester.tap(find.text('or use email'));
+  await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField), 'learner@example.com');
   await tester.pump();
   await tester.tap(find.byType(FilledButton));

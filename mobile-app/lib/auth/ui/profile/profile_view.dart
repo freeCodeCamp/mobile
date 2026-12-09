@@ -414,7 +414,7 @@ class _ProfileBody extends ConsumerWidget {
     bool shown(bool flag) => !preview || flag;
     bool isPrivate(bool flag) => markPrivate && !flag;
     final statistics = [
-      (user.points, 'Points'),
+      (user.points, 'Experience Points'),
       (streak.current, 'Current streak'),
       (streak.longest, 'Longest streak'),
     ];
@@ -929,7 +929,7 @@ class _Heatmap extends StatelessWidget {
                             );
                             final points = days[date] ?? 0;
                             final label =
-                                '$points ${points == 1 ? 'point' : 'points'} on ${Jiffy.parseFromDateTime(date).yMMMd}';
+                                '$points experience ${points == 1 ? 'point' : 'points'} on ${Jiffy.parseFromDateTime(date).yMMMd}';
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 4),
                               child: date.isAfter(today)

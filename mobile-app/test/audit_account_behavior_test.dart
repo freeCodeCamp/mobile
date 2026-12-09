@@ -23,7 +23,9 @@ import 'package:freecodecamp/routing/settings.dart' as settings_routes;
 import 'package:freecodecamp/services/app_preferences_service.dart';
 import 'package:freecodecamp/services/audio_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
+import 'package:freecodecamp/settings/controllers/local_data_controller.dart';
 import 'package:freecodecamp/settings/models/app_preferences_model.dart';
+import 'package:freecodecamp/settings/ui/data_and_account/data_and_account_view.dart';
 import 'package:freecodecamp/settings/ui/settings/delete_account/delete_account_view.dart';
 import 'package:freecodecamp/settings/ui/settings/settings_view.dart';
 import 'package:freecodecamp/settings/ui/settings/settings_viewmodel.dart';
@@ -344,7 +346,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await _pumpScreen(tester, const LoginView(), _MemoryAuth.guest());
-      final label = find.text('or use your email');
+      // The email form stays hidden until "or use email" is tapped.
+      expect(find.text('Email'), findsNothing);
+      expect(find.text('Email me a sign-in code'), findsNothing);
+      await tester.tap(find.text('or use email'));
+      await tester.pumpAndSettle();
+      final label = find.text('or use email');
       final row = find.ancestor(of: label, matching: find.byType(Row)).first;
       final rules = find.descendant(of: row, matching: find.byType(Divider));
       expect(
@@ -360,7 +367,7 @@ void main() {
         FontWeight.w700,
       );
       final buttons = [
-        for (final name in ['Google', 'GitHub', 'Apple'])
+        for (final name in ['Google', 'Apple', 'GitHub'])
           find.ancestor(
             of: find.text('Continue with $name'),
             matching: find.byType(OutlinedButton),
@@ -523,12 +530,16 @@ void main() {
     expect(find.byType(AppNavigationFooter), findsNothing);
   });
 
-  testWidgets('should list About you as Name, Stated location, About', (
+  testWidgets('should list About you as Name, where you are based, About', (
     tester,
   ) async {
     await _pumpScreen(tester, const ProfileVisibilityView(), _MemoryAuth());
     final top = [
-      for (final label in ['Name', 'Stated location', 'About'])
+      for (final label in [
+        'Name',
+        "Where you said you're based (we don't track your location)",
+        'About',
+      ])
         tester.getTopLeft(_switch(label)).dy,
     ];
     expect(top, orderedEquals([...top]..sort()));
@@ -573,6 +584,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ProfileVisibilityView), findsOneWidget);
     expect(auth._saves, 0);
+  });
+
+  testWidgets('keeps destructive actions a tap away from Settings', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      const SettingsView(),
+      _MemoryAuth(),
+      realAccountRoutes: true,
+    );
+    final list = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Data and account'),
+      180,
+      scrollable: list,
+    );
+    expect(find.text('Reset app data'), findsNothing);
+    expect(find.text('Delete account'), findsNothing);
+    // The reminder sits below Privacy and Storage.
+    expect(
+      tester.getRect(find.text('Daily learning reminder')).top,
+      greaterThan(tester.getRect(find.text('Downloads')).top),
+    );
+    await tester.ensureVisible(find.text('Data and account'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Data and account'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DataAndAccountView), findsOneWidget);
+    expect(find.text('Reset app data'), findsOneWidget);
+    expect(find.text('Delete account'), findsOneWidget);
   });
 
   testWidgets('should fit account forms and settings in 360dp at 1.3 scale', (
