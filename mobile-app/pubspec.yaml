@@ -29,7 +29,7 @@ dependencies:
   flutter_secure_storage: 11.2.0
   flutter_svg: 2.3.2
   freezed_annotation: 3.1.0
-  go_router: 18.1.2
+  go_router: 18.1.5
   graphql: 5.2.4
   html: 0.15.6
   jiffy: 6.4.5
@@ -59,7 +59,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   freezed: 4.0.3
-  go_router_builder: 4.5.3
+  go_router_builder: 4.5.4
   integration_test:
     sdk: flutter
   json_serializable: 6.15.2
