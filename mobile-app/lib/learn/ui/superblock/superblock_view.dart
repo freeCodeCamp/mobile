@@ -394,17 +394,16 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: complete ? design.success : colors.primaryContainer,
+              color: complete ? design.successContainer : design.neutralTile,
               borderRadius: BorderRadius.circular(14),
-              border: expanded
-                  ? Border.all(color: colors.primary, width: 1.5)
+              border: complete
+                  ? Border.all(color: design.successBorder)
+                  : expanded
+                  ? Border.all(color: colors.onSurface, width: 1.5)
                   : null,
             ),
             child: complete
-                ? Icon(
-                    Icons.check,
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                  )
+                ? Icon(Icons.check, color: design.onSuccessContainer)
                 : Text(
                     '$number',
                     style: TextStyle(
@@ -443,7 +442,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                               ? FontWeight.w700
                               : FontWeight.w400,
                           color: complete
-                              ? design.success
+                              ? design.onSuccessContainer
                               : colors.onSurfaceVariant,
                         ),
                       ),
@@ -460,8 +459,8 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: moduleComplete(module)
-                                  ? design.success
-                                  : design.accentLine,
+                                  ? design.successBorder
+                                  : colors.outlineVariant,
                             ),
                           ),
                       ],
@@ -480,7 +479,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                     bottom: 28,
                     child: Container(
                       width: _railWidth,
-                      color: design.accentLine,
+                      color: colors.outlineVariant,
                     ),
                   ),
                 Column(
@@ -545,11 +544,13 @@ class _ModuleButton extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: active ? colors.primaryContainer : Colors.transparent,
+        color: active
+            ? FccDesignColors.of(context).neutralTile
+            : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: active ? colors.primary : Colors.transparent,
+            color: active ? colors.onSurface : Colors.transparent,
             width: active ? 1.5 : 1,
           ),
         ),
@@ -582,6 +583,7 @@ class _ModuleButton extends ConsumerWidget {
                 LearnStatus(
                   complete: complete,
                   active: active,
+                  activeColor: colors.onSurface,
                   module: true,
                   icon: module.moduleType == ModuleType.certProject
                       ? Icons.flag_outlined
@@ -615,11 +617,7 @@ class _ModuleButton extends ConsumerWidget {
                       ],
                       if (active) ...[
                         const SizedBox(height: 6),
-                        LearnProgress(
-                          done: done,
-                          total: challenges.length,
-                          backgroundColor: colors.primaryContainer,
-                        ),
+                        LearnProgress(done: done, total: challenges.length),
                       ],
                     ],
                   ),

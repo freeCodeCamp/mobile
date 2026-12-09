@@ -200,7 +200,9 @@ class _ResizablePanelState extends State<ResizablePanel> {
                       Icon(
                         Icons.menu_book_outlined,
                         size: 18,
-                        color: colors.primary,
+                        color: expanded
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -230,7 +232,9 @@ class _ResizablePanelState extends State<ResizablePanel> {
                         expanded
                             ? Icons.keyboard_arrow_up
                             : Icons.keyboard_arrow_down,
-                        color: colors.primary,
+                        color: expanded
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
                         size: 18,
                       ),
                     ],

@@ -29,7 +29,7 @@ class ToolButton extends StatelessWidget {
           FccTheme.surfaceButtonStyle(
             context,
             fill: Colors.transparent,
-            foreground: active ? colors.primary : colors.onSurfaceVariant,
+            foreground: active ? colors.onSurface : colors.onSurfaceVariant,
           ).copyWith(
             padding: const WidgetStatePropertyAll(
               EdgeInsets.symmetric(horizontal: 10, vertical: 8),

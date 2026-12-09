@@ -479,7 +479,7 @@ void main() {
       final otherTile = tester.widget<TextButton>(
         find.widgetWithText(TextButton, '2'),
       );
-      expect(currentTile.style!.side!.resolve({})!.width, 2);
+      expect(currentTile.style!.side!.resolve({})!.width, 1.5);
       expect(otherTile.style!.side!.resolve({})!.width, 1);
       await tester.tap(find.text('Continue step 5'));
       await tester.pumpAndSettle();
@@ -597,8 +597,9 @@ void main() {
       find.byType(ExpansionTile).first,
     );
     final tile = firstTile.leading! as Container;
-    expect((tile.decoration as BoxDecoration).color, const Color(0xff7fe075));
-    expect((tile.child! as Icon).color, const Color(0xff161b18));
+    // Done is the muted success tile, quieter than the current block.
+    expect((tile.decoration as BoxDecoration).color, const Color(0xff143a11));
+    expect((tile.child! as Icon).color, const Color(0xff7fe075));
     expect(
       tester.getRect(find.text('Done')).top,
       greaterThan(tester.getRect(find.text('HTML')).bottom),
@@ -724,7 +725,7 @@ void main() {
       expect(tester.widget<Icon>(find.byIcon(Icons.circle)).size, 10);
       expect(
         tester.widget<Icon>(find.byIcon(Icons.check)).color,
-        const Color(0xff161b18),
+        const Color(0xff7fe075),
       );
     },
   );

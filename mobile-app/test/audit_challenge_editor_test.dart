@@ -204,7 +204,7 @@ void main() {
             widget is Container &&
             widget.decoration is BoxDecoration &&
             (widget.decoration! as BoxDecoration).color ==
-                const Color(0xff79d96f) &&
+                const Color(0xfff9f8f5) &&
             widget.constraints?.maxWidth == 26,
       ),
     );

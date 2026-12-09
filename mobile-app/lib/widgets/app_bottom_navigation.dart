@@ -142,7 +142,9 @@ class AppNavigationItem extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
         child: Material(
-          color: selected ? colors.primaryContainer : Colors.transparent,
+          color: selected
+              ? FccDesignColors.of(context).navContainer
+              : Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: selected

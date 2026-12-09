@@ -135,9 +135,6 @@ class _LessonViewState extends ConsumerState<LessonView> {
     final index = widget.block.challenges.indexWhere(
       (c) => c.id == challenge.id,
     );
-    final lectureColor = Color(
-      Theme.of(context).brightness == Brightness.dark ? 0xFF8EC5FF : 0xFF1F6FD1,
-    );
     final readingContent = <Widget>[
       if (!languageTask) ...[
         Text(
@@ -233,7 +230,6 @@ class _LessonViewState extends ConsumerState<LessonView> {
                             height: 6,
                             spacing: 6,
                             currentColor: colors.secondary,
-                            answeredColor: colors.primary,
                           ),
                         ),
                       ),
@@ -243,7 +239,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
                       listenable: _scroll,
                       builder: (context, _) => LinearProgressIndicator(
                         value: _readProgress,
-                        color: lectureColor,
+                        color: FccDesignColors.of(context).progress,
                         minHeight: 3,
                       ),
                     ),
@@ -358,7 +354,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
                     style: _buttonStyle(context, secondary: true).merge(
                       FccTheme.surfaceButtonStyle(
                         context,
-                        fill: colors.primaryContainer,
+                        fill: FccDesignColors.of(context).neutralTile,
                         pressed: colors.surfaceContainer,
                         foreground: FccDesignColors.of(context).accentText,
                       ),

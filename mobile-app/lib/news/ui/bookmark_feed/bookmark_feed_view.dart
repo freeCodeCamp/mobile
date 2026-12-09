@@ -153,7 +153,7 @@ class _SavedTutorialState extends ConsumerState<_SavedTutorial> {
               tooltip: 'Remove saved article',
               onPressed: _removing ? null : _remove,
               icon: const Icon(Icons.bookmark_rounded),
-              color: colors.primary,
+              color: colors.onSurface,
             ),
           ],
         ),

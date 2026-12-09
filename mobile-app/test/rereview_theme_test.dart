@@ -337,9 +337,10 @@ void main() {
           .first,
     );
     final shape = selected.shape! as RoundedRectangleBorder;
-    expect(selected.color, const Color(0xff163418));
+    // Selected tabs use the neutral selection style, not green.
+    expect(selected.color, const Color(0xff282f2b));
     expect(shape.borderRadius, BorderRadius.circular(8));
-    expect(shape.side, const BorderSide(color: Color(0xff79d96f), width: 1.5));
+    expect(shape.side, const BorderSide(color: Color(0xfff9f8f5), width: 1.5));
     expect(
       renderedStyle(tester, find.text('JavaScript')).fontWeight,
       FontWeight.w700,

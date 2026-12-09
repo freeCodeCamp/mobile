@@ -214,7 +214,7 @@ class _PreviewBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.primaryContainer,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FccDesignColors.of(context).heatmapLow),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
         children: [
@@ -251,13 +251,12 @@ class _PrivacyBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final accent = FccDesignColors.of(context).accentText;
-    final heatmapLow = FccDesignColors.of(context).heatmapLow;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.primaryContainer,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: heatmapLow),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -267,7 +266,7 @@ class _PrivacyBanner extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: heatmapLow,
+                backgroundColor: colors.surfaceContainer,
                 child: Icon(Icons.lock_outline, color: accent, size: 18),
               ),
               const SizedBox(width: 12),

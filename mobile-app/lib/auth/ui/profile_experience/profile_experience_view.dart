@@ -236,7 +236,7 @@ class _MonthYearField extends StatelessWidget {
       enabledBorder: border,
       focusedBorder: border.copyWith(
         borderSide: BorderSide(
-          color: errorText == null ? colors.primary : colors.error,
+          color: errorText == null ? colors.onSurface : colors.error,
           width: 2,
         ),
       ),

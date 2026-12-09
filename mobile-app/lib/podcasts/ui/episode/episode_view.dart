@@ -69,7 +69,7 @@ class _PodcastEpisodeViewState extends State<PodcastEpisodeView> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: colors.primary.withValues(alpha: .13),
+                      color: colors.shadow.withValues(alpha: .3),
                       blurRadius: 24,
                       offset: const Offset(0, 12),
                     ),
@@ -79,7 +79,7 @@ class _PodcastEpisodeViewState extends State<PodcastEpisodeView> {
                   podcast: widget.podcast,
                   size: artworkSize,
                   radius: 20,
-                  borderColor: FccDesignColors.of(context).artworkBorder,
+                  borderColor: colors.outlineVariant,
                 ),
               ),
             ),
@@ -228,8 +228,8 @@ class _ScrubberState extends ConsumerState<_Scrubber> {
             data: SliderTheme.of(context).copyWith(
               trackHeight: 6,
               thumbShape: const PodcastSeekThumb(),
-              thumbColor: colors.primary,
-              disabledThumbColor: colors.primary,
+              thumbColor: FccDesignColors.of(context).progress,
+              disabledThumbColor: FccDesignColors.of(context).progress,
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
               inactiveTrackColor: colors.outlineVariant,
             ),
@@ -420,7 +420,7 @@ class _Controls extends ConsumerWidget {
                               ),
                               side: BorderSide(
                                 color: speed == option
-                                    ? FccDesignColors.of(context).accentText
+                                    ? colors.onSurface
                                     : colors.outline,
                                 width: speed == option ? 1.5 : 1,
                               ),

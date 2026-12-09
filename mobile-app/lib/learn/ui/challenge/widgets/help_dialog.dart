@@ -429,7 +429,11 @@ class _Attachment extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 3),
     child: Row(
       children: [
-        Icon(Icons.check, size: 18, color: FccDesignColors.of(context).success),
+        Icon(
+          Icons.check,
+          size: 18,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
         const SizedBox(width: 8),
         Expanded(child: Text(text)),
       ],
@@ -468,7 +472,7 @@ class _Statement extends StatelessWidget {
                 height: 26,
                 decoration: BoxDecoration(
                   color: value
-                      ? Theme.of(context).colorScheme.primary
+                      ? Theme.of(context).colorScheme.onSurface
                       : Colors.transparent,
                   border: Border.all(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -480,7 +484,7 @@ class _Statement extends StatelessWidget {
                     ? Icon(
                         Icons.check,
                         size: 18,
-                        color: Theme.of(context).colorScheme.onPrimary,
+                        color: Theme.of(context).colorScheme.surface,
                       )
                     : null,
               ),

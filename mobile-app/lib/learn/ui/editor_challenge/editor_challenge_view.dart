@@ -607,7 +607,7 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                         border: Border(
                           top: BorderSide(
                             color: state.file == file
-                                ? colors.primary
+                                ? colors.onSurface
                                 : Colors.transparent,
                             width: 2,
                           ),
@@ -624,7 +624,7 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                               color: switch (file.ext) {
                                 Ext.css => design.lecture,
                                 Ext.js => design.javascriptMarker,
-                                _ => colors.primary,
+                                _ => design.quiz,
                               },
                               borderRadius: BorderRadius.circular(2),
                             ),
@@ -643,7 +643,11 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                           ),
                           if (_modifiedFiles.contains(file.fileName)) ...[
                             const SizedBox(width: 7),
-                            Icon(Icons.circle, size: 6, color: colors.primary),
+                            Icon(
+                              Icons.circle,
+                              size: 6,
+                              color: colors.onSurfaceVariant,
+                            ),
                           ],
                         ],
                       ),

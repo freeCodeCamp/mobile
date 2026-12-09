@@ -36,6 +36,8 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     required this.onDangerContainer,
     required this.accentLine,
     required this.neutralTile,
+    required this.progress,
+    required this.navContainer,
   });
 
   final Color success;
@@ -70,9 +72,13 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
   final Color dangerBorder;
   final Color onDangerContainer;
   final Color accentLine;
+  // Fill of the neutral selection style; its border and label are onSurface.
   final Color neutralTile;
-
-  Color get artworkBorder => accentLine;
+  // Progress through content: reading position and progress bars.
+  final Color progress;
+  // Green is kept for navigation, the Camp hero, the current position and
+  // success. The selected tab's pill is the one green container.
+  final Color navContainer;
 
   LinearGradient get heroGradient => LinearGradient(
     begin: const Alignment(-0.34, -0.94),
@@ -120,6 +126,8 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     Color? onDangerContainer,
     Color? accentLine,
     Color? neutralTile,
+    Color? progress,
+    Color? navContainer,
   }) => FccDesignColors(
     success: success ?? this.success,
     successContainer: successContainer ?? this.successContainer,
@@ -154,6 +162,8 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     onDangerContainer: onDangerContainer ?? this.onDangerContainer,
     accentLine: accentLine ?? this.accentLine,
     neutralTile: neutralTile ?? this.neutralTile,
+    progress: progress ?? this.progress,
+    navContainer: navContainer ?? this.navContainer,
   );
 
   @override
@@ -221,6 +231,8 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
       )!,
       accentLine: Color.lerp(accentLine, other.accentLine, t)!,
       neutralTile: Color.lerp(neutralTile, other.neutralTile, t)!,
+      progress: Color.lerp(progress, other.progress, t)!,
+      navContainer: Color.lerp(navContainer, other.navContainer, t)!,
     );
   }
 }
@@ -414,16 +426,14 @@ class FccTheme {
     const accent = Color(0xFF79D96F);
     const accentText = foreground;
     const tint = Color(0xFF163418);
+    // Fill of the neutral selection style.
+    const neutralTile = Color(0xFF282F2B);
     const yellow = Color(0xFFFFC83D);
-    final disabledAccent = Color.alphaBlend(
-      accent.withValues(alpha: 0.45),
-      surface,
-    );
     const colors = ColorScheme(
       brightness: Brightness.dark,
       primary: accent,
       onPrimary: background,
-      primaryContainer: tint,
+      primaryContainer: neutralTile,
       onPrimaryContainer: foreground,
       secondary: yellow,
       onSecondary: background,
@@ -439,7 +449,7 @@ class FccTheme {
       outline: controlEdge,
       outlineVariant: line,
       surfaceContainerLowest: background,
-      surfaceContainerLow: tint,
+      surfaceContainerLow: neutralTile,
       surfaceContainer: raised,
       surfaceContainerHigh: raised,
       surfaceContainerHighest: line,
@@ -593,12 +603,12 @@ class FccTheme {
         style: _buttonStyle(
           colors,
           foreground: accentText,
-          pressed: tint,
+          pressed: raised,
           outlined: true,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: _buttonStyle(colors, foreground: accentText, pressed: tint),
+        style: _buttonStyle(colors, foreground: accentText, pressed: raised),
       ),
       iconButtonTheme: IconButtonThemeData(
         style:
@@ -622,7 +632,7 @@ class FccTheme {
           (states) => states.contains(WidgetState.disabled)
               ? raised
               : states.contains(WidgetState.selected)
-              ? tint
+              ? neutralTile
               : Colors.transparent,
         ),
         side: WidgetStateBorderSide.resolveWith(
@@ -630,7 +640,7 @@ class FccTheme {
               ? BorderSide.none
               : BorderSide(
                   color: states.contains(WidgetState.selected)
-                      ? accent
+                      ? foreground
                       : controlEdge,
                   width: 1.5,
                 ),
@@ -644,8 +654,11 @@ class FccTheme {
           fontSize: 14,
           fontWeight: FontWeight.w700,
           color: WidgetStateColor.resolveWith(
-            (states) =>
-                states.contains(WidgetState.disabled) ? controlEdge : muted,
+            (states) => states.contains(WidgetState.disabled)
+                ? controlEdge
+                : states.contains(WidgetState.selected)
+                ? foreground
+                : muted,
           ),
         ),
         secondaryLabelStyle: TextStyle(
@@ -665,16 +678,16 @@ class FccTheme {
         trackColor: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           if (states.contains(WidgetState.disabled)) {
-            return selected ? disabledAccent : raised;
+            return selected ? controlEdge : raised;
           }
-          return selected ? accent : raised;
+          return selected ? foreground : raised;
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           if (states.contains(WidgetState.disabled)) {
-            return selected ? disabledAccent : line;
+            return selected ? controlEdge : line;
           }
-          return selected ? accent : controlEdge;
+          return selected ? foreground : controlEdge;
         }),
         trackOutlineWidth: const WidgetStatePropertyAll(1),
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -726,7 +739,7 @@ class FccTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: accent, width: 2),
+          borderSide: BorderSide(color: foreground, width: 2),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -796,9 +809,9 @@ class FccTheme {
         linearMinHeight: 6,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: accent,
-        selectionColor: accent.withValues(alpha: 0.25),
-        selectionHandleColor: accent,
+        cursorColor: foreground,
+        selectionColor: foreground.withValues(alpha: 0.25),
+        selectionHandleColor: foreground,
       ),
       extensions: [
         const FccDesignColors(
@@ -834,7 +847,9 @@ class FccTheme {
           dangerBorder: Color(0xFF880B09),
           onDangerContainer: Color(0xFFFFAEA2),
           accentLine: Color(0xFF0A4F15),
-          neutralTile: Color(0xFF282F2B),
+          neutralTile: neutralTile,
+          progress: accent,
+          navContainer: tint,
         ),
       ],
     );

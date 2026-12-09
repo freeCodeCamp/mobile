@@ -197,7 +197,7 @@ class _Progress extends StatelessWidget {
 
     return LinearProgressIndicator(
       backgroundColor: colors.outlineVariant,
-      color: colors.primary,
+      color: FccDesignColors.of(context).progress,
       value: totalMs == 0 ? 0 : (positionMs / totalMs).clamp(0.0, 1.0),
       minHeight: 6,
       borderRadius: BorderRadius.circular(8),

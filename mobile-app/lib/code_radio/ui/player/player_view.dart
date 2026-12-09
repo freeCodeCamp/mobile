@@ -35,7 +35,7 @@ class CodeRadioPlayerView extends ConsumerWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF186A23), Color(0xFF0A4F15), Color(0xFF002B03)],
+              colors: [Color(0xFF353C38), Color(0xFF212824), Color(0xFF161B18)],
             ),
           ),
           child: SafeArea(

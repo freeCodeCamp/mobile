@@ -300,7 +300,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                                         dimension: 22,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: colors.primary,
+                                          color: colors.onSurface,
                                           semanticsLabel: 'Please wait',
                                         ),
                                       )
@@ -429,7 +429,7 @@ class _CodeInputState extends State<_CodeInput> {
                                   ? colors.error
                                   : _focusNode.hasFocus &&
                                         i == widget.controller.text.length
-                                  ? colors.primary
+                                  ? colors.onSurface
                                   : colors.outline,
                             ),
                           ),

@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/controllers/scene_controller.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/services/audio_service.dart';
@@ -105,7 +106,7 @@ class SceneControls extends ConsumerWidget {
                                 backgroundColor: fullscreen
                                     ? Colors.white24
                                     : colors.outlineVariant,
-                                color: colors.primary,
+                                color: FccDesignColors.of(context).progress,
                                 value: !active || total == 0
                                     ? 0
                                     : (current.inMilliseconds / total).clamp(

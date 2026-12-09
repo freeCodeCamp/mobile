@@ -340,13 +340,12 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
       true => design.successContainer,
       false => design.dangerContainer,
     };
-    final border = UnderlineInputBorder(
+    final colors = Theme.of(context).colorScheme;
+    // Unchecked blanks are neutral; green only marks a correct answer.
+    UnderlineInputBorder border([Color? unchecked]) => UnderlineInputBorder(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
       borderSide: switch (result) {
-        null => BorderSide(
-          width: 3,
-          color: Theme.of(context).colorScheme.primary,
-        ),
+        null => BorderSide(width: 3, color: unchecked ?? colors.outline),
         true => BorderSide(
           width: 3,
           color: FccDesignColors.of(context).success,
@@ -381,6 +380,7 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
               ? TextInputAction.done
               : TextInputAction.next,
           cursorHeight: 22,
+          cursorColor: colors.onSurface,
           autocorrect: false,
           smartQuotesType: SmartQuotesType.disabled,
           spellCheckConfiguration: const SpellCheckConfiguration.disabled(),
@@ -394,8 +394,8 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
             hintText: '…',
             isCollapsed: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-            enabledBorder: border,
-            focusedBorder: border,
+            enabledBorder: border(),
+            focusedBorder: border(colors.onSurface),
           ),
         ),
       ),

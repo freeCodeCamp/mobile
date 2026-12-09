@@ -235,14 +235,14 @@ void main() {
           )
           .first,
     );
-    expect(material.color, const Color(0xff163418));
+    expect(material.color, const Color(0xff282f2b));
     expect(
       (material.shape as RoundedRectangleBorder).borderRadius,
       BorderRadius.circular(8),
     );
     expect(
       (material.shape as RoundedRectangleBorder).side,
-      const BorderSide(color: Color(0xff79d96f), width: 1.5),
+      const BorderSide(color: Color(0xfff9f8f5), width: 1.5),
     );
     expect(tester.takeException(), isNull);
   });

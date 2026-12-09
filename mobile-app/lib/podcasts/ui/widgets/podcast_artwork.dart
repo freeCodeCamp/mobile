@@ -39,7 +39,7 @@ class PodcastArtwork extends ConsumerWidget {
         child: Icon(
           Icons.podcasts_rounded,
           size: size * .4,
-          color: colors.primary,
+          color: colors.onSurfaceVariant,
         ),
       ),
     );

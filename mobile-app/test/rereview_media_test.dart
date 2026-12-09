@@ -690,9 +690,9 @@ void main() {
       expect(artwork.radius, 20);
       expect(
         artwork.borderColor,
-        FccDesignColors.of(
+        Theme.of(
           tester.element(find.byType(PodcastArtwork)),
-        ).artworkBorder,
+        ).colorScheme.outlineVariant,
       );
       expect(
         tester.getSize(find.byType(EpisodePlayButton)),

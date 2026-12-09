@@ -168,11 +168,12 @@ class BlockCard extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
+          // The current block's green ring shows only while it's collapsed.
           side: BorderSide(
-            color: done > 0 && !complete
+            color: inProgress && !expanded
                 ? colors.primary
                 : colors.outlineVariant,
-            width: done > 0 && !complete ? 2 : 1,
+            width: inProgress && !expanded ? 2 : 1,
           ),
         ),
         child: Column(
@@ -366,10 +367,15 @@ class _ChallengeTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: active ? colors.primaryContainer : colors.surface,
+        color: active
+            ? FccDesignColors.of(context).neutralTile
+            : colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: active ? colors.primary : colors.outline),
+          side: BorderSide(
+            color: active ? colors.onSurface : colors.outline,
+            width: active ? 1.5 : 1,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

@@ -316,10 +316,7 @@ void main() {
       final colors = FccDesignColors.of(
         tester.element(find.byType(NewsOfflineBanner)),
       );
-      expect(
-        (banner.decoration! as BoxDecoration).color,
-        colors.successContainer,
-      );
+      expect((banner.decoration! as BoxDecoration).color, colors.infoContainer);
       expect(tester.takeException(), isNull);
     },
   );
