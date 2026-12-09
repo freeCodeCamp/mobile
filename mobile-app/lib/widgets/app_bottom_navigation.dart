@@ -12,13 +12,16 @@ import 'package:freecodecamp/widgets/mini_player.dart';
 
 enum AppDestination { learn, tutorials, camp, listen, account }
 
-const _tentOutline =
-    '<svg viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z M9 20l3-5.5 3 5.5" '
-    'fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" '
-    'stroke-linejoin="round"/></svg>';
+// A teepee: crossed poles, a door and the ground line. Selected, its body is
+// filled around the door.
+const _teepeeLines =
+    '<path d="M5.5 20L13.5 4 M18.5 20L10.5 4 M3 20h18 M9 20l3-5.5 3 5.5" '
+    'fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" '
+    'stroke-linejoin="round"/>';
+const _tentOutline = '<svg viewBox="0 0 24 24">$_teepeeLines</svg>';
 const _tentFilled =
     '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" '
-    'd="M12 3L1.8 20.8h20.4z M12 14.2l-3.4 6.6h6.8z" fill="#000"/></svg>';
+    'd="M12 7L5.5 20h13z M12 14.5L9 20h6z" fill="#000"/>$_teepeeLines</svg>';
 
 class AppBottomNavigation extends StatelessWidget {
   const AppBottomNavigation({
