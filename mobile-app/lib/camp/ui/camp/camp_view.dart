@@ -479,7 +479,8 @@ class CampInfoDialog extends StatelessWidget {
             'Building blocks',
             'You earn one block for every $challengesPerBlock challenges you '
                 'complete. Blocks expand your camp, and the ring around the block '
-                'fills up as you get closer to the next one.',
+                'fills up as you get closer to the next one. Sign in required '
+                'to save progress.',
           ),
         ],
       ),
