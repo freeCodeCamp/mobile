@@ -38,6 +38,10 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     required this.neutralTile,
     required this.progress,
     required this.navContainer,
+    required this.nav,
+    required this.heroAccent,
+    required this.current,
+    required this.selection,
   });
 
   final Color success;
@@ -79,6 +83,14 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
   // Green is kept for navigation, the Camp hero, the current position and
   // success. The selected tab's pill is the one green container.
   final Color navContainer;
+  // The selected tab's icon and label.
+  final Color nav;
+  // Accents in the Camp hero: its header icons.
+  final Color heroAccent;
+  // The learner's current position: the current block's ring and dot.
+  final Color current;
+  // Border and label of the neutral selection style, on neutralTile.
+  final Color selection;
 
   LinearGradient get heroGradient => LinearGradient(
     begin: const Alignment(-0.34, -0.94),
@@ -128,6 +140,10 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     Color? neutralTile,
     Color? progress,
     Color? navContainer,
+    Color? nav,
+    Color? heroAccent,
+    Color? current,
+    Color? selection,
   }) => FccDesignColors(
     success: success ?? this.success,
     successContainer: successContainer ?? this.successContainer,
@@ -164,6 +180,10 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     neutralTile: neutralTile ?? this.neutralTile,
     progress: progress ?? this.progress,
     navContainer: navContainer ?? this.navContainer,
+    nav: nav ?? this.nav,
+    heroAccent: heroAccent ?? this.heroAccent,
+    current: current ?? this.current,
+    selection: selection ?? this.selection,
   );
 
   @override
@@ -233,6 +253,10 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
       neutralTile: Color.lerp(neutralTile, other.neutralTile, t)!,
       progress: Color.lerp(progress, other.progress, t)!,
       navContainer: Color.lerp(navContainer, other.navContainer, t)!,
+      nav: Color.lerp(nav, other.nav, t)!,
+      heroAccent: Color.lerp(heroAccent, other.heroAccent, t)!,
+      current: Color.lerp(current, other.current, t)!,
+      selection: Color.lerp(selection, other.selection, t)!,
     );
   }
 }
@@ -431,7 +455,10 @@ class FccTheme {
     const yellow = Color(0xFFFFC83D);
     const colors = ColorScheme(
       brightness: Brightness.dark,
-      primary: accent,
+      // Green is only for navigation, the Camp hero, the current position and
+      // success, each through its own FccDesignColors token. The primary
+      // colour is neutral so Material defaults never turn green.
+      primary: foreground,
       onPrimary: background,
       primaryContainer: neutralTile,
       onPrimaryContainer: foreground,
@@ -850,6 +877,10 @@ class FccTheme {
           neutralTile: neutralTile,
           progress: accent,
           navContainer: tint,
+          nav: accent,
+          heroAccent: accent,
+          current: accent,
+          selection: foreground,
         ),
       ],
     );

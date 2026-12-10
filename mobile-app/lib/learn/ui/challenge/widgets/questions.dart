@@ -72,7 +72,7 @@ class Questions extends StatelessWidget {
     // and red only show once checked.
     final accent = checked
         ? (isCorrect ? FccDesignColors.of(context).success : colors.error)
-        : colors.onSurface;
+        : FccDesignColors.of(context).selection;
     final background = isSelected
         ? (checked
               ? accent.withValues(alpha: .09)

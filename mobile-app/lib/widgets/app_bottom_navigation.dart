@@ -132,7 +132,9 @@ class AppNavigationItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final foreground = selected ? colors.primary : colors.onSurfaceVariant;
+    final foreground = selected
+        ? FccDesignColors.of(context).nav
+        : colors.onSurfaceVariant;
     return Semantics(
       container: true,
       button: true,

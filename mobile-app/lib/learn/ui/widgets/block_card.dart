@@ -171,7 +171,7 @@ class BlockCard extends ConsumerWidget {
           // The current block's green ring shows only while it's collapsed.
           side: BorderSide(
             color: inProgress && !expanded
-                ? colors.primary
+                ? FccDesignColors.of(context).current
                 : colors.outlineVariant,
             width: inProgress && !expanded ? 2 : 1,
           ),
@@ -373,7 +373,9 @@ class _ChallengeTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: active ? colors.onSurface : colors.outline,
+            color: active
+                ? FccDesignColors.of(context).selection
+                : colors.outline,
             width: active ? 1.5 : 1,
           ),
         ),

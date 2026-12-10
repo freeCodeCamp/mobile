@@ -93,7 +93,7 @@ class LearnStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final design = FccDesignColors.of(context);
-    final current = activeColor ?? colors.primary;
+    final current = activeColor ?? design.current;
     final size = large ? 28.0 : 26.0;
     return Container(
       width: size,

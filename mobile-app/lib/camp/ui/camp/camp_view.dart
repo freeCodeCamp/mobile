@@ -258,7 +258,7 @@ class _CampHeader extends ConsumerWidget {
     final blocks = ref.watch(campBlocksProvider);
     final progress = ref.watch(campBlockProgressProvider);
     final left = challengesPerBlock - progress;
-    final accent = Theme.of(context).colorScheme.primary;
+    final accent = FccDesignColors.of(context).heroAccent;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, _headerTop, 20, 0),
       child: SizedBox(
@@ -363,7 +363,7 @@ class CampCount extends StatelessWidget {
           CustomPaint(
             painter: _ProgressRing(
               done: progress,
-              doneColor: Theme.of(context).colorScheme.primary,
+              doneColor: FccDesignColors.of(context).progress,
               todoColor: Colors.white.withValues(alpha: .22),
             ),
             child: Padding(
@@ -373,7 +373,7 @@ class CampCount extends StatelessWidget {
                 width: 18,
                 height: 18,
                 colorFilter: ColorFilter.mode(
-                  Theme.of(context).colorScheme.primary,
+                  FccDesignColors.of(context).heroAccent,
                   BlendMode.srcIn,
                 ),
               ),
@@ -449,7 +449,7 @@ class CampInfoDialog extends StatelessWidget {
           width: 26,
           height: 26,
           colorFilter: ColorFilter.mode(
-            Theme.of(context).colorScheme.primary,
+            FccDesignColors.of(context).heroAccent,
             BlendMode.srcIn,
           ),
         ),

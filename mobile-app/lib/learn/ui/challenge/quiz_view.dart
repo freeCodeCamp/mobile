@@ -129,9 +129,9 @@ class _QuizViewState extends ConsumerState<QuizView> {
                                   : null,
                               side: i == quiz.current
                                   ? BorderSide(
-                                      color: Theme.of(
+                                      color: FccDesignColors.of(
                                         context,
-                                      ).colorScheme.onSurface,
+                                      ).selection,
                                       width: 1.5,
                                     )
                                   : quiz.selected[i] != null

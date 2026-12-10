@@ -393,7 +393,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
               border: complete
                   ? Border.all(color: design.successBorder)
                   : active
-                  ? Border.all(color: colors.onSurface, width: 1.5)
+                  ? Border.all(color: design.selection, width: 1.5)
                   : null,
             ),
             child: complete
@@ -546,7 +546,9 @@ class _ModuleButton extends ConsumerWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
-            color: active ? colors.onSurface : Colors.transparent,
+            color: active
+                ? FccDesignColors.of(context).selection
+                : Colors.transparent,
             width: active ? 1.5 : 1,
           ),
         ),
@@ -579,7 +581,7 @@ class _ModuleButton extends ConsumerWidget {
                 LearnStatus(
                   complete: complete,
                   active: active,
-                  activeColor: colors.onSurface,
+                  activeColor: FccDesignColors.of(context).selection,
                   module: true,
                   icon: module.moduleType == ModuleType.certProject
                       ? Icons.flag_outlined

@@ -140,7 +140,7 @@ class ChallengeGrid extends StatelessWidget {
                                 ? BorderSide(color: design.successBorder)
                                 : BorderSide(
                                     color: active
-                                        ? colors.onSurface
+                                        ? design.selection
                                         : colors.outlineVariant,
                                     width: active ? 1.5 : 1,
                                   ),

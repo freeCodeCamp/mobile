@@ -58,7 +58,9 @@ class SegmentedTabs<T> extends StatelessWidget {
                     : () {
                         if (tab.value != selected) onSelected!(tab.value);
                       },
-                accent: selectedBorderColor ?? colors.onSurface,
+                accent:
+                    selectedBorderColor ??
+                    FccDesignColors.of(context).selection,
                 selectedBackground:
                     selectedBackgroundColor ?? colors.primaryContainer,
                 selectedForeground: selectedForegroundColor ?? colors.onSurface,
