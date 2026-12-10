@@ -206,12 +206,12 @@ class _BlockProgress extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 2, child: Text(block.name, style: style)),
+            // The name takes the free space, so the count lines up with the
+            // end of the progress bar.
+            Expanded(child: Text(block.name, style: style)),
             if (blockUnitCount(block, done: done) case final count?) ...[
               const SizedBox(width: 12),
-              Flexible(
-                child: Text(count, textAlign: TextAlign.right, style: style),
-              ),
+              Text(count, textAlign: TextAlign.right, style: style),
             ],
           ],
         ),

@@ -358,4 +358,44 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('the step count lines up with the end of the progress bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authProvider.overrideWith(() => _TestAuth(null))],
+        child: MaterialApp(
+          theme: FccTheme.theme,
+          home: const Scaffold(
+            body: PassPanel(
+              challenge: _challenge,
+              block: Block(
+                superBlock: 'test-course',
+                dashedName: 'test-block',
+                name: 'Test block',
+                layout: BlockLayout.challengeGrid,
+                label: BlockLabel.workshop,
+                description: [],
+                challenges: [
+                  ChallengeOrder(id: 'audit-example', title: 'Step 1'),
+                  ChallengeOrder(id: 'next', title: 'Step 2'),
+                ],
+              ),
+              onReviewCode: _noop,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final count = find.textContaining('of 2 steps');
+    expect(count, findsOneWidget);
+    expect(
+      tester.getRect(count).right,
+      closeTo(tester.getRect(find.byType(LinearProgressIndicator)).right, .01),
+    );
+  });
 }
+
+void _noop() {}
