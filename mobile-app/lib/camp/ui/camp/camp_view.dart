@@ -502,6 +502,13 @@ class CampInfoDialog extends StatelessWidget {
   }
 }
 
+// Cards over the camp are slightly see-through, so the blurred camp shows.
+LinearGradient _overCamp(LinearGradient g) => LinearGradient(
+  begin: g.begin,
+  end: g.end,
+  colors: [for (final c in g.colors) c.withValues(alpha: .85)],
+);
+
 class _FeaturedCard extends ConsumerWidget {
   const _FeaturedCard({required this.course});
   final SuperBlockSummary course;
@@ -544,7 +551,7 @@ class _FeaturedCard extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
-        gradient: design.heroGradient,
+        gradient: _overCamp(design.heroGradient),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -658,7 +665,7 @@ class FirstVisitHero extends StatelessWidget {
     final design = FccDesignColors.of(context);
     return Container(
       decoration: BoxDecoration(
-        gradient: design.heroGradient,
+        gradient: _overCamp(design.heroGradient),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -813,7 +820,7 @@ class _FeaturedLoading extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
       decoration: BoxDecoration(
-        gradient: design.heroGradient,
+        gradient: _overCamp(design.heroGradient),
         borderRadius: BorderRadius.circular(16),
       ),
       child: DefaultTextStyle.merge(
