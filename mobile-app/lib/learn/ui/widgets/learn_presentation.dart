@@ -83,7 +83,6 @@ class LearnStatus extends StatelessWidget {
   });
   final bool complete;
   final bool active;
-  // The current block's ring is green; other current markers pass a neutral.
   final Color? activeColor;
   final bool module;
   final bool large;

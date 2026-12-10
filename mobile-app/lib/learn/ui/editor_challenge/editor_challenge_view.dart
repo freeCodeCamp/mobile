@@ -808,9 +808,8 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                     ],
                   ),
           ),
-          // The sheet's fill is close to the editor's, so an edge separates
-          // them. It's drawn over the content, which has its own fill, and
-          // its bottom side is clipped off: the toolbar has its own rule.
+          // Over the content, which has its own fill; the bottom side is
+          // clipped off because the toolbar has its own rule.
           Positioned(
             left: 0,
             right: 0,

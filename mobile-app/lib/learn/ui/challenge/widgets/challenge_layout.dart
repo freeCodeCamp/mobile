@@ -101,7 +101,6 @@ class QuestionProgress extends StatelessWidget {
                   height: height,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(height / 2),
-                    // Answered isn't correct: only results are green.
                     color: i == current
                         ? currentColor ?? colors.onSurface
                         : answered[i]

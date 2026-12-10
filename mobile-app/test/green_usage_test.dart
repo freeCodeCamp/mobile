@@ -2,11 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-// Green is only for navigation, the Camp hero, the current position, progress
-// and success, each through its own FccDesignColors token (nav, heroAccent,
-// current, progress, success). The theme's primary colour is neutral, so code
-// asking for it, or for a green value directly, is reaching for the wrong
-// thing.
+// Green comes only from FccDesignColors tokens; the primary colour is neutral.
 void main() {
   final usesPrimary = RegExp(r'\b(colorScheme|colors)\s*\.\s*primary\b');
   final greenLiteral = RegExp(

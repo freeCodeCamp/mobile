@@ -28,8 +28,7 @@ class ChallengeGrid extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final design = FccDesignColors.of(context);
     final remaining = challenges.where((c) => !completed.contains(c.id));
-    // Only a started block marks where you are, so several open blocks never
-    // each claim a current step.
+    // Only a started block marks a current step.
     final started = remaining.length < challenges.length;
     final next = !started
         ? null

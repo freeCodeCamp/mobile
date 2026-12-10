@@ -12,8 +12,7 @@ import 'package:freecodecamp/widgets/mini_player.dart';
 
 enum AppDestination { learn, tutorials, camp, listen, account }
 
-// A teepee: crossed poles, a door and the ground line. Selected, its body is
-// filled around the door.
+// A teepee; selected, its body is filled around the door.
 const _teepeeLines =
     '<path d="M5.5 20L13.5 4 M18.5 20L10.5 4 M3 20h18 M9 20l3-5.5 3 5.5" '
     'fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" '

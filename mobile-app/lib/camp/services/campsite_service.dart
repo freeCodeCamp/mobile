@@ -44,7 +44,7 @@ class CampsiteService {
         bounds = bounds == Rect.zero ? r : bounds.expandToInclude(r);
 
     final draws = <CampDraw>[];
-    // The column after the revealed ones shows as a ghost, if any is left.
+    // The next column shows as a ghost.
     final columns = world.columns.where((c) => c.unlock <= blocks + 1).iterator;
     final items = world.items.where((i) => i.unlock <= blocks).iterator;
     var hasColumn = columns.moveNext();
@@ -65,8 +65,7 @@ class CampsiteService {
           continue;
         }
         include(c.bounds);
-        // All columns share a base, so a neighbor in front that is at least
-        // as tall hides that whole side face.
+        // A front neighbor at least as tall hides the whole face.
         draws.add(
           CampColumnDraw(
             c,
@@ -87,9 +86,8 @@ class CampsiteService {
     return CampScene(world: world, layers: _layers(draws), bounds: bounds);
   }
 
-  // Splits the draws into cached static layers and animated layers, keeping
-  // the painter's order. An animated item that nothing later overlaps moves to
-  // one final layer, so it doesn't split the static drawing around it.
+  // Keeps painter's order. Animated items nothing overlaps move to one final
+  // layer, so they don't split the static drawing.
   List<CampLayer> _layers(List<CampDraw> draws) {
     final overlay = <CampDraw>[];
     final inPlace = <CampDraw>[];

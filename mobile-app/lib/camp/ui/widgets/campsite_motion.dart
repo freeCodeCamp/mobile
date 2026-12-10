@@ -4,8 +4,8 @@ import 'package:flutter/animation.dart';
 import 'package:freecodecamp/camp/models/campsite_model.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
 
-// The design's CSS animations at one moment in time. Timing functions apply
-// per keyframe segment, as in CSS.
+// The design's CSS animations at one moment; easing applies per keyframe
+// segment, as in CSS.
 class CampFrame implements CampMotion {
   const CampFrame(this.seconds);
 

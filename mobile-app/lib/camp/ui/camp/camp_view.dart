@@ -38,7 +38,6 @@ const _chip = Color(0x14FFFFFF);
 const _pink = Color(0xFFFFAABC);
 const _onDonate = Color(0xFF5B0928);
 
-// Header layout, shared by the backdrop and the space the cards leave for it.
 const _headerTop = 8.0;
 const _headerHeight = 52.0;
 // The scene is drawn this far up under the header.
@@ -137,8 +136,7 @@ class _CampViewState extends ConsumerState<CampView> {
                     padding: EdgeInsets.only(
                       top: backdropHeight - _sceneLift - _cardOverlap,
                     ),
-                    // At least a screen tall below the status bar, so the
-                    // cards can scroll up over the whole camp.
+                    // Tall enough for the cards to cover the whole camp.
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         minHeight: constraints.maxHeight - safeTop,
@@ -176,8 +174,7 @@ class _CampViewState extends ConsumerState<CampView> {
   }
 }
 
-// Holds the camp still while the page scrolls, so the cards slide over it,
-// and blurs it as they do.
+// Keeps the camp still and blurs it as the cards scroll over.
 class _CampBackdrop extends StatelessWidget {
   const _CampBackdrop({required this.offset, required this.child});
 
@@ -341,7 +338,6 @@ class CampCount extends StatelessWidget {
   });
   final String icon;
   final int count;
-  // Challenges completed toward the next block, out of challengesPerBlock.
   final int progress;
   final String label;
 
@@ -405,7 +401,6 @@ class _ProgressRing extends CustomPainter {
   final Color todoColor;
 
   static const _stroke = 2.6;
-  // Share of each dash's slot left as a gap.
   static const _gap = .3;
 
   @override
@@ -502,7 +497,7 @@ class CampInfoDialog extends StatelessWidget {
   }
 }
 
-// Cards over the camp are slightly see-through, so the blurred camp shows.
+// Slightly see-through, so the blurred camp shows.
 LinearGradient _overCamp(LinearGradient g) => LinearGradient(
   begin: g.begin,
   end: g.end,

@@ -3,28 +3,21 @@ import 'dart:ui';
 import 'package:freecodecamp/camp/models/campsite_model.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
 
-// Marks the column the next block reveals, from the design's
-// magical-ghost-block.svg: a teal glow above a see-through column whose sides
-// fade out downwards, dashed edges, a glowing rim on top, and glowing motes
-// rising off it. Drawn in the design's units around the column's top center
-// and scaled to the column; the sides run the real column's full height.
+// The next block's marker, from magical-ghost-block.svg, in the design's
+// units around the column top.
 const _teal = Color(0xFF29F4D6);
 const _haloTeal = Color(0xFF20F5D4);
 const _rim = Color(0xFF62FFE5);
-// The fills are a deeper teal than the glow, so the glow and motes stay
-// visible even in front of other blocks. The left side is lit, like the
-// camp's blocks.
+// Deeper than the glow, so the glow and motes show over other blocks.
 const _litFill = Color(0xFF0E6B60);
 const _shadeFill = Color(0xFF094A42);
 
-// Side faces run from the top corners to this far below them in the design,
-// and the edge gradient fades out over this share of their length.
 const _designFace = 201.0;
 const _edgeFade = 170 / _designFace;
 
 Color _alpha(Color c, double a) => c.withValues(alpha: a);
 
-// Everything but the motes, recorded once per ghost.
+// Everything but the motes, recorded once.
 Picture ghostPicture(CampGhostDraw ghost) {
   final recorder = PictureRecorder();
   final canvas = Canvas(recorder);
@@ -34,7 +27,6 @@ Picture ghostPicture(CampGhostDraw ghost) {
     ..scale(CampGhostDraw.scaleX, CampGhostDraw.scaleY);
   _paintHalo(canvas);
 
-  // The real column's sides, from its top corners to its base.
   final c = ghost.column;
   final faceEnd = (c.rise + CampColumn.baseDepth - 14) / CampGhostDraw.scaleY;
   Paint face(Color color) => Paint()
@@ -125,10 +117,8 @@ Picture ghostPicture(CampGhostDraw ghost) {
   return recorder.endRecording();
 }
 
-// The design's halo, made taller: an ellipse from 29 below the block's top
-// center to well above where the motes fade out, filled with a radial
-// gradient stretched 1.5 times vertically about its bounding box as in the
-// design. That leaves the gradient's center near the block's top.
+// The design's halo, made taller than the motes rise. Its radial gradient is
+// stretched 1.5x vertically, as in the SVG.
 const _haloTop = -290.0;
 const _haloBottom = 29.0;
 
@@ -164,8 +154,7 @@ void _paintHalo(Canvas canvas) {
     ..restore();
 }
 
-// Rising motes: rest position, square size and the animation that lifts and
-// fades it.
+// Rest position, square size and animation.
 const _motes = [
   (
     Offset(-22, -1),
@@ -204,7 +193,7 @@ const _motes = [
   ),
 ];
 
-// At rest the motes are hidden, as in the design before it animates.
+// Hidden at rest, as in the design.
 void paintGhostMotes(Canvas canvas, CampGhostDraw ghost, CampMotion? motion) {
   if (motion == null) return;
   final center = ghost.center;
@@ -220,8 +209,7 @@ void paintGhostMotes(Canvas canvas, CampGhostDraw ghost, CampMotion? motion) {
       ..translate(at.dx, at.dy);
     final opacity = motion.apply(canvas, animation);
     if (opacity > 0) {
-      // The halo's radius is 1.65 times the square's size; its gradient is
-      // drawn on a unit circle scaled up to it.
+      // Halo radius is 1.65x the square, as in the design.
       final radius = size * 1.65;
       canvas
         ..save()

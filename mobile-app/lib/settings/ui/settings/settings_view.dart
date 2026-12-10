@@ -39,7 +39,7 @@ class SettingsView extends ConsumerWidget {
     final version = ref.watch(appVersionProvider);
     final busy = ref.watch(settingsProvider.select((s) => s.busy));
     final colors = Theme.of(context).colorScheme;
-    // Destructive actions sit a tap away, on their own screen.
+    // Destructive actions live on their own screen.
     final dataAndAccount = SettingsTile(
       title: 'Data and account',
       subtitle: auth.isLoggedIn
@@ -108,8 +108,7 @@ class SettingsView extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      // Lower down, so the reminder isn't switched off on
-                      // reflex.
+                      // Low, so the reminder isn't switched off on reflex.
                       SettingsGroup(
                         title: 'Learning',
                         children: [

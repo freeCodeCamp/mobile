@@ -24,7 +24,6 @@ int campCompleted(Ref ref) =>
 int campBlocks(Ref ref) =>
     ref.watch(campCompletedProvider) ~/ challengesPerBlock;
 
-// Challenges completed toward the next block.
 @riverpod
 int campBlockProgress(Ref ref) =>
     ref.watch(campCompletedProvider) % challengesPerBlock;
@@ -34,7 +33,7 @@ int campBlockProgress(Ref ref) =>
 bool campShowDonate(Ref ref) =>
     !(ref.watch(authProvider.select((s) => s.value?.isDonating)) ?? false);
 
-// The world is a bundled, immutable asset: parse it once per app run.
+// Parsed once per app run.
 @Riverpod(keepAlive: true, retry: noRetry)
 Future<CampWorld> campWorld(Ref ref) =>
     ref.watch(campsiteServiceProvider).loadWorld();

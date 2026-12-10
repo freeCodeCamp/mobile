@@ -30,8 +30,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
         openInCustomTab('https://www.freecodecamp.org/news/privacy-policy');
 
   String _lastOtp = '';
-  // The email form stays hidden until asked for, so nobody thinks they must
-  // fill it in as well as signing in with a provider.
+  // Hidden until asked for, so nobody thinks they must do both.
   bool _emailOpen = false;
 
   @override

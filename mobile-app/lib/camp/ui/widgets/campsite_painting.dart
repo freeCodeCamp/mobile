@@ -6,11 +6,10 @@ import 'package:freecodecamp/camp/models/campsite_model.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_ghost.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_terrain.dart';
 
-// Paths are built once per shape and reused for every frame and layer.
+// Built once per shape, reused every frame.
 final _paths = Expando<Path>('campsite paths');
 
-// One step of a static layer, in painter order: a terrain mesh, a column's
-// surface details, or an item.
+// One step of a layer, in painter order.
 sealed class _Step {}
 
 final class _MeshStep extends _Step {
@@ -31,8 +30,7 @@ final class _NodesStep extends _Step {
   final double scale;
 }
 
-// The drawing steps for one layer, built on first paint and kept until the
-// scene changes.
+// Built on first paint, kept until the scene changes.
 class CampLayerPainting {
   CampLayerPainting(this.world, this.layer);
 
@@ -106,13 +104,11 @@ class CampLayerPainting {
   }
 }
 
-// Applies an animation's state for the current frame. Without one, animated
-// nodes draw at rest.
+// Without a motion, animated nodes draw at rest.
 abstract interface class CampMotion {
-  // Transforms the canvas for the node and returns its opacity factor.
+  // Transforms the canvas and returns an opacity factor.
   double apply(Canvas canvas, CampAnimation animation);
 
-  // Dash offset for flowing water lines.
   double dashOffset(CampAnimation animation, double restOffset);
 }
 
@@ -216,8 +212,8 @@ void _paintDashed(
   }
 }
 
-// The design's dashed lines are all straight segments, so dashes are measured
-// directly instead of through path metrics every frame.
+// Dashed lines are straight, so dashes are measured directly rather than
+// through path metrics every frame.
 void forEachDash(
   List<double> p,
   List<double> dash,
@@ -226,8 +222,7 @@ void forEachDash(
 ) {
   final pattern = dash.fold(0.0, (a, b) => a + b);
   if (pattern <= 0) return;
-  // As in SVG, the subpath starts `offset` into the dash pattern, so an
-  // offset going negative moves the dashes forward along the line.
+  // As in SVG: a decreasing offset moves dashes forward along the line.
   var phase = offset % pattern;
   for (var i = 0; i + 3 < p.length; i += 2) {
     final a = Offset(p[i], p[i + 1]);

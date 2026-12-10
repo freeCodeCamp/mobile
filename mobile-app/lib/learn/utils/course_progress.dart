@@ -8,8 +8,7 @@ bool isChapterLocked(Chapter chapter) =>
         !(dotenv.isInitialized &&
             dotenv.getBool('DEVELOPMENT_MODE', fallback: false)));
 
-// The blocks a course's progress counts, as its page's progress bar does:
-// no exams, nothing locked, coming soon or temporarily unavailable.
+// Counted as the course page's progress bar counts.
 List<Block> courseBlocks(SuperBlock superBlock) => [
   ...switch (superBlock) {
     BlockSuperBlock(:final blocks) => blocks.where(
@@ -27,8 +26,7 @@ List<Block> courseBlocks(SuperBlock superBlock) => [
   }.where((b) => !b.isDisabledByOverride),
 ];
 
-// Whole percent of the course completed, or null before any progress. Any
-// progress shows as at least 1%, and 100% only once everything is done.
+// Null before any progress; otherwise at least 1%, and 100% only when done.
 int? coursePercent(SuperBlock superBlock, Set<String> completed) {
   final challenges = courseBlocks(
     superBlock,

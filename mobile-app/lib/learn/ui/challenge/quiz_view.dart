@@ -114,8 +114,7 @@ class _QuizViewState extends ConsumerState<QuizView> {
                         SizedBox(
                           width: 52,
                           height: 48,
-                          // Answered cells are filled and neutral, the current
-                          // one is outlined; green waits for the results.
+                          // Neutral until the results; green waits for those.
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               padding: EdgeInsets.zero,

@@ -305,8 +305,7 @@ class _ResizablePanelState extends State<ResizablePanel> {
   }
 }
 
-// Fades the bottom of the body while there is more to scroll, so it's clear
-// the instructions continue.
+// Fades the bottom while there is more to scroll.
 class _ScrollFade extends StatefulWidget {
   const _ScrollFade({required this.color, required this.child});
   final Color color;

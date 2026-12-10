@@ -482,8 +482,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                       _ModuleButton(
                         superBlock: superBlock,
                         module: module,
-                        // Only the course's current chapter marks a module,
-                        // so expanding another chapter doesn't add a second.
+                        // Only the course's current chapter marks a module.
                         active: active && module == current,
                       ),
                   ],

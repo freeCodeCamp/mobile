@@ -9,8 +9,7 @@ import 'package:freecodecamp/camp/ui/widgets/campsite_motion.dart';
 import 'package:freecodecamp/camp/ui/widgets/campsite_painting.dart';
 import 'package:freecodecamp/widgets/error_retry.dart';
 
-// Smallest stretch of world the camera shows, so a camp of a few columns
-// isn't blown up to fill the scene.
+// So a tiny camp isn't blown up to fill the scene.
 const _minimumView = Size(300, 234);
 const _padding = 1.08;
 
@@ -65,7 +64,6 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene>
     }
   }
 
-  // The ticker only runs while something animated is showing.
   void _syncTicker() {
     final run = _wantsMotion && !(widget.paused?.value ?? false);
     if (run && !_ticker.isActive) {
@@ -138,8 +136,6 @@ class _CampsiteSceneState extends ConsumerState<CampsiteScene>
 class CampCamera {
   const CampCamera(this.scale, this.offset);
 
-  // Centers the bounds in the view, scaled to fit, never closer than the
-  // minimum view.
   factory CampCamera.fit(Rect bounds, Size size) {
     if (size.isEmpty || bounds.isEmpty) return const CampCamera(1, Offset.zero);
     final width = math.max(bounds.width * _padding, _minimumView.width);
@@ -193,8 +189,7 @@ class _LayerPainter extends CustomPainter {
       old.clock != clock;
 }
 
-// Stars sit in the sky behind the camp, independent of the camera, so they
-// stay put as the camp grows.
+// Independent of the camera, so stars stay put as the camp grows.
 class _StarsPainter extends CustomPainter {
   _StarsPainter(this.world);
 
@@ -207,8 +202,7 @@ class _StarsPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final paint = Paint();
     for (final star in world.stars) {
-      // Positions follow the sky; radii stay in logical pixels so stars
-      // don't shrink to nothing.
+      // Radii stay in logical pixels so stars don't vanish.
       canvas.drawCircle(
         center + (star.center - box.center) * scale,
         star.radius,

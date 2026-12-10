@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 
-// Returns from a challenge's questions or exercise to its lesson. Shared so
-// every challenge type shows the same secondary action.
+// Shared so every challenge type shows the same Lesson button.
 class LessonButton extends StatelessWidget {
   const LessonButton({super.key, required this.onPressed});
   final VoidCallback? onPressed;

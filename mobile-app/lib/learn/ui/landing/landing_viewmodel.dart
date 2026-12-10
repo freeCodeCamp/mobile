@@ -12,8 +12,7 @@ part 'landing_viewmodel.g.dart';
 Future<MotivationalQuote> motivationalQuote(Ref ref) =>
     ref.watch(learnQuoteServiceProvider).getRandomQuote();
 
-// Percent of a course completed, or null without progress. The course is
-// only loaded once the learner has completed something.
+// Null without progress, so courses only load once there is some.
 @Riverpod(retry: noRetry)
 Future<int?> coursePercentage(Ref ref, String dashedName) async {
   final completed = ref.watch(

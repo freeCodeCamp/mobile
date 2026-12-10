@@ -3,13 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:freecodecamp/camp/models/campsite_model.dart';
 
-// Builds terrain columns into one triangle mesh per run, so a run of columns
-// costs a single draw call instead of three paths and two gradients each.
-//
-// Side faces fade to transparent like the design's gradient: solid until 15%
-// of the way down (base-relative y 6 to 48), then linear to transparent. Each
-// face is split at that stop, and because the gradient is vertical and linear
-// on each piece, per-vertex colors reproduce it exactly.
+// One triangle mesh per run of columns: a single draw call. Side faces are
+// split at the design gradient's 15% stop, so per-vertex colors reproduce it.
 class CampTerrainMesh {
   CampTerrainMesh(this._world);
 
@@ -59,8 +54,6 @@ class CampTerrainMesh {
     );
   }
 
-  // top and bottom hold the face's two upper and two lower corners, left to
-  // right; the face's vertical edges are at x0 and x1.
   void _face(
     int material,
     List<ui.Color> palette, {
@@ -89,7 +82,6 @@ class CampTerrainMesh {
     );
   }
 
-  // Corners in order around the quad.
   void _quad(List<double> p, List<int> c) {
     _positions.addAll([p[0], p[1], p[2], p[3], p[4], p[5]]);
     _positions.addAll([p[0], p[1], p[4], p[5], p[6], p[7]]);

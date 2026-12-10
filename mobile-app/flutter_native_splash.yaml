@@ -1,11 +1,9 @@
 # Regenerate with: dart run flutter_native_splash:create
-# The splash matches the app background, with the white logo centred.
 flutter_native_splash:
   color: "#161B18"
   image: assets/splash/logo.png
 
-  # Android 12+ draws the logo inside a circle; android12.png keeps it within
-  # the visible area.
+  # Padded to fit inside Android 12's icon circle.
   android_12:
     image: assets/splash/android12.png
     color: "#161B18"
@@ -15,7 +13,7 @@ flutter_native_splash:
   ios: true
   web: false
 
-  # The iOS project has one Info.plist per build configuration.
+  # One Info.plist per build configuration.
   info_plist_files:
     - ios/Runner/Info-Debug.plist
     - ios/Runner/Info-Profile.plist

@@ -76,20 +76,18 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
   final Color dangerBorder;
   final Color onDangerContainer;
   final Color accentLine;
-  // Fill of the neutral selection style; its border and label are onSurface.
+  // Neutral selection fill.
   final Color neutralTile;
-  // Progress through content: reading position and progress bars.
+  // Reading position and progress bars.
   final Color progress;
-  // Green is kept for navigation, the Camp hero, the current position and
-  // success. The selected tab's pill is the one green container.
+  // The selected tab's pill.
   final Color navContainer;
-  // The selected tab's icon and label.
   final Color nav;
-  // Accents in the Camp hero: its header icons.
+  // Camp header icons.
   final Color heroAccent;
-  // The learner's current position: the current block's ring and dot.
+  // The current block's ring and dot.
   final Color current;
-  // Border and label of the neutral selection style, on neutralTile.
+  // Neutral selection border and label.
   final Color selection;
 
   LinearGradient get heroGradient => LinearGradient(
@@ -450,14 +448,12 @@ class FccTheme {
     const accent = Color(0xFF79D96F);
     const accentText = foreground;
     const tint = Color(0xFF163418);
-    // Fill of the neutral selection style.
     const neutralTile = Color(0xFF282F2B);
     const yellow = Color(0xFFFFC83D);
     const colors = ColorScheme(
       brightness: Brightness.dark,
-      // Green is only for navigation, the Camp hero, the current position and
-      // success, each through its own FccDesignColors token. The primary
-      // colour is neutral so Material defaults never turn green.
+      // Neutral, so Material defaults never turn green; green comes only
+      // from FccDesignColors tokens.
       primary: foreground,
       onPrimary: background,
       primaryContainer: neutralTile,

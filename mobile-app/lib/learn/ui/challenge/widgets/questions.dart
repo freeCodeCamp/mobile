@@ -68,8 +68,7 @@ class Questions extends StatelessWidget {
     final isSelected = selected[question] == index;
     final isCorrect = questions[question].solution == index;
     final checked = validated && isSelected;
-    // Selected but unchecked answers use the neutral selection style; green
-    // and red only show once checked.
+    // Neutral until checked, then green or red.
     final accent = checked
         ? (isCorrect ? FccDesignColors.of(context).success : colors.error)
         : FccDesignColors.of(context).selection;

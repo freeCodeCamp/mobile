@@ -1,16 +1,6 @@
-// Converts the Campsite V56 Flutter export into the compact asset the app
-// bundles (assets/camp/campsite.json).
-//
-//   dart run tool/campsite/build_campsite.dart <path to campsite_flutter_v56>
-//
-// The export is the designer's source of truth; this script only reshapes it:
-// - columns become compact rows, since their projection follows from x, y and
-//   height, and both side faces always share one material;
-// - the reveal order starts from the tent's four columns, then the column
-//   beside the tent's door, then the fire's column in front of that, then
-//   grows outward;
-// - every record gets the block count that reveals it, so the app never has
-//   to resolve dependencies or sort at runtime.
+// Converts the designer's Campsite V56 export into assets/camp/campsite.json,
+// with each record's reveal block count precomputed.
+//   dart run tool/campsite/build_campsite.dart <campsite_flutter_v56 dir>
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -56,8 +46,7 @@ void main(List<String> args) {
 
   final rank = _revealOrder(columns, at, byId);
 
-  // The fire stands on one column: the one revealed second, in front of the
-  // first block.
+  // The fire sits on the second block.
   final fire = byId[_fireId]!;
   final fireColumn = rank.entries.firstWhere((e) => e.value == 2).key;
   final fx = columns[fireColumn]!['x'] as int;
@@ -74,8 +63,7 @@ void main(List<String> args) {
         b + (i.isEven ? shift.$1 : shift.$2),
     ];
 
-  // The tent is shrunk about its anchor, the middle of its plot, so more
-  // grass shows around it.
+  // Shrunk about its anchor so more grass shows.
   final tentRecord = byId[_tentId]!;
   final tentAnchor = (tentRecord['anchor'] as List).cast<num>();
   tentRecord
@@ -148,8 +136,6 @@ void main(List<String> args) {
     'version': 1,
     'source':
         'campsite v${world['terrainVersion']} schema ${world['schemaVersion']}',
-    // Challenges per block live in the app (camp_viewmodel.dart); every
-    // record already carries the block count that reveals it.
     'tops': topColors,
     'sides': [
       for (final m in materialNames)
@@ -196,8 +182,7 @@ Map<int, int> _revealOrder(
 ) {
   final tent = (byId[_tentId]!['requires'] as List).cast<int>();
   final rank = {for (final id in tent) id: 0};
-  // The tent's door faces +y, so "in front" is the next row in +y, on the
-  // column under the door side of the tent.
+  // The tent's door faces +y.
   final front = tent
       .map((id) => columns[id]!)
       .reduce(
@@ -208,9 +193,8 @@ Map<int, int> _revealOrder(
             ? b
             : a,
       );
-  // The first block goes beside the tent's door corner, sticking out past the
-  // tent so its marker shows against the sky; the fire's block goes in front
-  // of the first, clear of the tent.
+  // The first block sticks out past the tent so its marker shows against the
+  // sky; the fire goes in front of it, clear of the tent.
   final step1 = at[((front['x'] as int) - 1, (front['y'] as int) + 1)]!;
   final step2 = at[(step1['x'] as int, (step1['y'] as int) + 1)]!;
   rank[step1['columnId'] as int] = 1;

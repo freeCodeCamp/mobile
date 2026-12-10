@@ -2,9 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
-// Plain immutable classes rather than Freezed: the world holds thousands of
-// records, and Freezed's deep equality would compare them all on every
-// provider update. Identity equality is what the scene needs.
+// Not Freezed: deep equality over thousands of records on every provider
+// update would be slow, and the scene only needs identity.
 
 enum CampItemKind {
   vegetation,
@@ -218,17 +217,15 @@ final class CampItemDraw extends CampDraw {
   bool get animated => item.animated;
 }
 
-// Marks the column the next block reveals, in that column's draw slot so the
-// camp in front of it still covers it.
+// The next block's marker, drawn in its column's slot so terrain in front
+// still covers it.
 final class CampGhostDraw extends CampDraw {
   const CampGhostDraw(this.column, {required this.left, required this.right});
   final CampColumn column;
-  // Side faces, culled like the column's own.
   final bool left;
   final bool right;
 
-  // The ghost is the design's unlock marker, drawn in its own units around
-  // the column's top center and scaled to the column.
+  // From the design's units, centred on the column top.
   static const scaleX = CampColumn.halfWidth / 63;
   static const scaleY = CampColumn.halfHeight / 31;
 
@@ -276,8 +273,7 @@ final class CampScene {
   });
   final CampWorld world;
   final List<CampLayer> layers;
-  // Everything the current progress reveals, whatever the streak, so the
-  // framing doesn't move when plants appear.
+  // Ignores the streak, so growing plants never reframe the camp.
   final Rect bounds;
 
   bool get animated => layers.any((l) => l is CampAnimatedLayer);
