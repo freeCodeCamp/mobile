@@ -689,6 +689,13 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        // The sheet's fill is close to the editor's, so an edge separates
+        // them. The toolbar below already has its own top rule.
+        border: Border(
+          top: BorderSide(color: colors.outline),
+          left: BorderSide(color: colors.outline),
+          right: BorderSide(color: colors.outline),
+        ),
         boxShadow: [
           BoxShadow(
             color: colors.shadow.withValues(alpha: .15),

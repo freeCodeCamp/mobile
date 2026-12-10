@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:html/parser.dart' show parseFragment;
 
@@ -322,7 +323,16 @@ class _ScrollFadeState extends State<_ScrollFade> {
   bool _update(ScrollMetrics metrics) {
     if (metrics.axis != Axis.vertical) return false;
     final more = metrics.extentAfter > 1;
-    if (more != _more) setState(() => _more = more);
+    if (more == _more) return false;
+    // Scroll metrics can change during layout, so rebuild after the frame.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _more = more);
+      });
+    } else {
+      setState(() => _more = more);
+    }
     return false;
   }
 
