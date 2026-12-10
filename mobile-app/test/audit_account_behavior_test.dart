@@ -535,14 +535,11 @@ void main() {
   ) async {
     await _pumpScreen(tester, const ProfileVisibilityView(), _MemoryAuth());
     final top = [
-      for (final label in [
-        'Name',
-        "Where you said you're based (we don't track your location)",
-        'About',
-      ])
+      for (final label in ['Name', "Where you said you're based", 'About'])
         tester.getTopLeft(_switch(label)).dy,
     ];
     expect(top, orderedEquals([...top]..sort()));
+    expect(find.text("We don't track your location"), findsOneWidget);
   });
 
   testWidgets('should disable repeated changes while saving', (tester) async {

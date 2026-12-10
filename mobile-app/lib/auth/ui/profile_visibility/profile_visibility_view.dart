@@ -321,8 +321,8 @@ final List<_VisibilityGroup> _visibilityGroups = [
         update: (p, v) => p.copyWith(showName: v),
       ),
       (
-        label: "Where you said you're based (we don't track your location)",
-        subtitle: null,
+        label: "Where you said you're based",
+        subtitle: "We don't track your location",
         value: (p) => p.showLocation,
         update: (p, v) => p.copyWith(showLocation: v),
       ),
