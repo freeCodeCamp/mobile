@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/constants/curriculum.dart';
@@ -12,6 +11,7 @@ import 'package:freecodecamp/learn/ui/widgets/block_card.dart';
 import 'package:freecodecamp/learn/ui/widgets/exam_card.dart';
 import 'package:freecodecamp/learn/ui/widgets/learn_presentation.dart';
 import 'package:freecodecamp/learn/ui/widgets/learning_website.dart';
+import 'package:freecodecamp/learn/utils/course_progress.dart';
 import 'package:freecodecamp/learn/utils/learning_action.dart';
 import 'package:freecodecamp/routing/learn.dart';
 import 'package:freecodecamp/services/auth_service.dart';
@@ -126,12 +126,6 @@ class _SuperBlockViewState extends ConsumerState<SuperBlockView> {
   }
 }
 
-bool _locked(Chapter chapter) =>
-    chapter.comingSoon ||
-    (devOnlyChapters.contains(chapter.dashedName) &&
-        !(dotenv.isInitialized &&
-            dotenv.getBool('DEVELOPMENT_MODE', fallback: false)));
-
 class _Chapters extends ConsumerWidget {
   const _Chapters({
     required this.title,
@@ -155,7 +149,7 @@ class _Chapters extends ConsumerWidget {
         (s) => {...?s.value?.completedChallenges.map((c) => c.id)},
       ),
     );
-    final available = chapters.where((c) => !_locked(c));
+    final available = chapters.where((c) => !isChapterLocked(c));
     final blocks = available
         .expand((c) => c.modules.where((m) => !m.comingSoon))
         .expand((m) => m.blocks)
@@ -192,7 +186,7 @@ class _Chapters extends ConsumerWidget {
             chapter: chapter,
             number: index + 1,
             active: chapter == active,
-            isLocked: _locked(chapter),
+            isLocked: isChapterLocked(chapter),
           ),
         for (final exam in exams)
           if (exam.examBlock case final examBlock?)
@@ -200,7 +194,7 @@ class _Chapters extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 16),
               child: ExamCard(
                 title: 'Certification Exam',
-                locked: _locked(exam),
+                locked: isChapterLocked(exam),
                 onOpen: () => openLearningWebsite(
                   context,
                   superBlock,

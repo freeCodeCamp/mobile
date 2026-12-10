@@ -4,6 +4,7 @@ import 'package:freecodecamp/learn/constants/curriculum.dart';
 import 'package:freecodecamp/learn/controllers/curriculum_controller.dart';
 import 'package:freecodecamp/learn/models/curriculum_model.dart';
 import 'package:freecodecamp/learn/services/curriculum_service.dart';
+import 'package:freecodecamp/learn/ui/landing/landing_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/landing/superblock_button.dart';
 import 'package:freecodecamp/learn/ui/widgets/learning_website.dart';
 import 'package:freecodecamp/routing/learn.dart';
@@ -87,21 +88,36 @@ class LearnLandingView extends ConsumerWidget {
           children: [
             for (final (index, superBlock) in stage.superBlocks.indexed) ...[
               if (index != 0) const Divider(),
-              SuperBlockButton(
-                key: ValueKey(superBlock.dashedName),
-                title: superBlock.title,
-                iconAsset:
-                    superBlockIcons[superBlock.dashedName] ??
-                    defaultSuperBlockIcon,
-                isEnabled: superBlock.isPublic,
-                subtitle: superBlock.isDisabledByOverride
-                    ? 'Temporarily unavailable'
-                    : !superBlock.isPublic
-                    ? 'Opens freecodecamp.org'
-                    : null,
-                isExternal:
-                    !superBlock.isPublic && !superBlock.isDisabledByOverride,
-                onPressed: () => _openSuperBlock(context, superBlock),
+              Consumer(
+                builder: (context, ref, _) {
+                  final percent =
+                      superBlock.isPublic && !superBlock.isDisabledByOverride
+                      ? ref
+                            .watch(
+                              coursePercentageProvider(superBlock.dashedName),
+                            )
+                            .value
+                      : null;
+                  return SuperBlockButton(
+                    key: ValueKey(superBlock.dashedName),
+                    title: superBlock.title,
+                    iconAsset:
+                        superBlockIcons[superBlock.dashedName] ??
+                        defaultSuperBlockIcon,
+                    isEnabled: superBlock.isPublic,
+                    subtitle: superBlock.isDisabledByOverride
+                        ? 'Temporarily unavailable'
+                        : !superBlock.isPublic
+                        ? 'Opens freecodecamp.org'
+                        : percent == null
+                        ? null
+                        : '$percent% complete',
+                    isExternal:
+                        !superBlock.isPublic &&
+                        !superBlock.isDisabledByOverride,
+                    onPressed: () => _openSuperBlock(context, superBlock),
+                  );
+                },
               ),
             ],
           ],
