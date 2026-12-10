@@ -1,12 +1,15 @@
-# flutter pub run flutter_launcher_icons
+# Regenerate with: dart run flutter_launcher_icons
+# Sources: icon.png is the full icon (logo on the brand green), logo.png is
+# the white logo alone for Android's adaptive icon foreground.
 flutter_launcher_icons:
   image_path: "assets/icon/icon.png"
 
   # Android
   android: true
   min_sdk_android: 24
-  adaptive_icon_background: "#0a0a23"
-  adaptive_icon_foreground: "assets/icon/icon.png"
+  adaptive_icon_background: "#006400"
+  adaptive_icon_foreground: "assets/icon/logo.png"
 
   # iOS
   ios: true
+  remove_alpha_ios: true
