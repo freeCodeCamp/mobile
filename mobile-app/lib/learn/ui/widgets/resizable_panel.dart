@@ -266,7 +266,10 @@ class _ResizablePanelState extends State<ResizablePanel> {
                             minHeight: customHeight == null ? 0 : bodyHeight,
                             maxHeight: bodyHeight,
                           ),
-                          child: widget.child,
+                          child: _ScrollFade(
+                            color: fcc.editorHighlight,
+                            child: widget.child,
+                          ),
                         ),
                         _dragRegion(
                           bodyHeight,
@@ -299,4 +302,61 @@ class _ResizablePanelState extends State<ResizablePanel> {
       ),
     );
   }
+}
+
+// Fades the bottom of the body while there is more to scroll, so it's clear
+// the instructions continue.
+class _ScrollFade extends StatefulWidget {
+  const _ScrollFade({required this.color, required this.child});
+  final Color color;
+  final Widget child;
+
+  @override
+  State<_ScrollFade> createState() => _ScrollFadeState();
+}
+
+class _ScrollFadeState extends State<_ScrollFade> {
+  static const _height = 40.0;
+  bool _more = false;
+
+  bool _update(ScrollMetrics metrics) {
+    if (metrics.axis != Axis.vertical) return false;
+    final more = metrics.extentAfter > 1;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _update(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => n.depth == 0 && _update(n.metrics),
+          child: widget.child,
+        ),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: _height,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 150),
+            opacity: _more ? 1 : 0,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [widget.color.withValues(alpha: 0), widget.color],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }
