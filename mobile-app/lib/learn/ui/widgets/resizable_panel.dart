@@ -317,7 +317,7 @@ class _ScrollFade extends StatefulWidget {
 }
 
 class _ScrollFadeState extends State<_ScrollFade> {
-  static const _height = 40.0;
+  static const _height = 20.0;
   bool _more = false;
 
   bool _update(ScrollMetrics metrics) {
