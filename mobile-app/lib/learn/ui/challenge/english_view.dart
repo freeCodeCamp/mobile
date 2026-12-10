@@ -10,6 +10,7 @@ import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_layout.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/complete_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/description_panel.dart';
+import 'package:freecodecamp/learn/ui/challenge/widgets/lesson_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/parsed_html.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/transcript_sheet.dart';
 import 'package:freecodecamp/learn/ui/widgets/learn_presentation.dart';
@@ -238,12 +239,7 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: ChallengeButton(
-                      label: 'Lesson',
-                      secondary: true,
-                      style: _buttonStyle,
-                      onPressed: () => _showExercise(false),
-                    ),
+                    child: LessonButton(onPressed: () => _showExercise(false)),
                   ),
                   const SizedBox(width: 8),
                   Expanded(flex: 2, child: _primaryButton(challenge, dialogue)),
