@@ -143,7 +143,6 @@ class CampsiteService {
     final stars = json['stars'] as Map<String, dynamic>;
     final box = _floats(stars['box'] as List);
     return CampWorld(
-      challengesPerBlock: json['challengesPerBlock'] as int,
       columns: [
         for (final r in json['columns'] as List)
           CampColumn(

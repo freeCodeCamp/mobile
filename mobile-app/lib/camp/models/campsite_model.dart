@@ -166,7 +166,6 @@ final class CampStar {
 @immutable
 final class CampWorld {
   const CampWorld({
-    required this.challengesPerBlock,
     required this.columns,
     required this.items,
     required this.leftSides,
@@ -174,7 +173,6 @@ final class CampWorld {
     required this.starBox,
     required this.stars,
   });
-  final int challengesPerBlock;
   // Both sorted by draw order.
   final List<CampColumn> columns;
   final List<CampItem> items;

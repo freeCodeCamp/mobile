@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'camp_viewmodel.g.dart';
 
+// The one place that sets how many challenges earn a block.
 const challengesPerBlock = 10;
 
 // Streaks aren't built yet, so no plants grow in the camp until they are.

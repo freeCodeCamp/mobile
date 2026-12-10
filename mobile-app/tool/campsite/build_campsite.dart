@@ -148,7 +148,8 @@ void main(List<String> args) {
     'version': 1,
     'source':
         'campsite v${world['terrainVersion']} schema ${world['schemaVersion']}',
-    'challengesPerBlock': world['challengesPerColumn'],
+    // Challenges per block live in the app (camp_viewmodel.dart); every
+    // record already carries the block count that reveals it.
     'tops': topColors,
     'sides': [
       for (final m in materialNames)
