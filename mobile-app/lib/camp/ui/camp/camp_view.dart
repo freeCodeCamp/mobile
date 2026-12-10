@@ -501,7 +501,7 @@ class CampInfoDialog extends StatelessWidget {
 LinearGradient _overCamp(LinearGradient g) => LinearGradient(
   begin: g.begin,
   end: g.end,
-  colors: [for (final c in g.colors) c.withValues(alpha: .85)],
+  colors: [for (final c in g.colors) c.withValues(alpha: .72)],
 );
 
 class _FeaturedCard extends ConsumerWidget {
