@@ -692,9 +692,9 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
         // The sheet's fill is close to the editor's, so an edge separates
         // them. The toolbar below already has its own top rule.
         border: Border(
-          top: BorderSide(color: colors.outline),
-          left: BorderSide(color: colors.outline),
-          right: BorderSide(color: colors.outline),
+          top: BorderSide(color: colors.outlineVariant),
+          left: BorderSide(color: colors.outlineVariant),
+          right: BorderSide(color: colors.outlineVariant),
         ),
         boxShadow: [
           BoxShadow(
