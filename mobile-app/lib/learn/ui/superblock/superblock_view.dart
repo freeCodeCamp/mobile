@@ -398,7 +398,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
               borderRadius: BorderRadius.circular(14),
               border: complete
                   ? Border.all(color: design.successBorder)
-                  : expanded
+                  : active
                   ? Border.all(color: colors.onSurface, width: 1.5)
                   : null,
             ),
@@ -488,7 +488,9 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                       _ModuleButton(
                         superBlock: superBlock,
                         module: module,
-                        active: module == current,
+                        // Only the course's current chapter marks a module,
+                        // so expanding another chapter doesn't add a second.
+                        active: active && module == current,
                       ),
                   ],
                 ),

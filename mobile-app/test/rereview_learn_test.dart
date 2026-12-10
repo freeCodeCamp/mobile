@@ -487,6 +487,19 @@ void main() {
     },
   );
 
+  testWidgets('only the course\'s current module is marked', (tester) async {
+    await _pump(
+      tester,
+      const SuperBlockView(dashedName: 'responsive-web-design'),
+      user: _user({'step-0'}),
+    );
+    expect(find.byIcon(Icons.circle), findsOneWidget);
+    await tester.tap(find.text('Computers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Module 1-0'), findsOneWidget);
+    expect(find.byIcon(Icons.circle), findsOneWidget);
+  });
+
   testWidgets('an unstarted block marks no current step', (tester) async {
     await _pump(
       tester,
