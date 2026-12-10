@@ -137,26 +137,33 @@ class _CampViewState extends ConsumerState<CampView> {
                     padding: EdgeInsets.only(
                       top: backdropHeight - _sceneLift - _cardOverlap,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // No bottom padding: DailyChallengeCard has its own top margin.
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 16,
-                            children: [
-                              ?featured,
-                              if (showDonate) const _DonateCard(),
-                            ],
+                    // At least a screen tall below the status bar, so the
+                    // cards can scroll up over the whole camp.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight - safeTop,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // No bottom padding: DailyChallengeCard has its own top margin.
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              spacing: 16,
+                              children: [
+                                ?featured,
+                                if (showDonate) const _DonateCard(),
+                              ],
+                            ),
                           ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
-                          child: DailyChallengeCard(),
-                        ),
-                      ],
+                          const Padding(
+                            padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                            child: DailyChallengeCard(),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
