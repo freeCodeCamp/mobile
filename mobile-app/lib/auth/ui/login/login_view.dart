@@ -220,47 +220,57 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           ]) ...[
                             _ProviderButton(
                               label: 'Continue with ${provider.$1}',
-                              logo: 'assets/images/${provider.$3}-logo.png',
-                              monochrome: provider.$3 != 'google',
+                              icon: Image.asset(
+                                'assets/images/${provider.$3}-logo.png',
+                                cacheWidth: 96,
+                                height: 22,
+                                width: 22,
+                                color: provider.$3 == 'google'
+                                    ? null
+                                    : colors.onSurface,
+                              ),
                               onPressed: state.isLoading
                                   ? null
                                   : () => _loginWithProvider(provider.$2),
                             ),
                             const SizedBox(height: 10),
                           ],
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Row(
-                              children: [
-                                const Expanded(child: Divider()),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
+                          if (!_emailOpen)
+                            _ProviderButton(
+                              label: 'Continue with email',
+                              icon: Icon(
+                                Icons.mail_outline,
+                                size: 22,
+                                color: colors.onSurface,
+                              ),
+                              onPressed: state.isLoading
+                                  ? null
+                                  : () => setState(() => _emailOpen = true),
+                            )
+                          else ...[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Row(
+                                children: [
+                                  const Expanded(child: Divider()),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      'or use email',
+                                      textAlign: TextAlign.center,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            fontSize: 13,
+                                            color: colors.onSurfaceVariant,
+                                          ),
+                                    ),
                                   ),
-                                  child: _emailOpen
-                                      ? Text(
-                                          'or use email',
-                                          textAlign: TextAlign.center,
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                                fontSize: 13,
-                                                color: colors.onSurfaceVariant,
-                                              ),
-                                        )
-                                      : TextButton(
-                                          onPressed: state.isLoading
-                                              ? null
-                                              : () => setState(
-                                                  () => _emailOpen = true,
-                                                ),
-                                          child: const Text('or use email'),
-                                        ),
-                                ),
-                                const Expanded(child: Divider()),
-                              ],
+                                  const Expanded(child: Divider()),
+                                ],
+                              ),
                             ),
-                          ),
-                          if (_emailOpen) ...[
                             const SizedBox(height: 8),
                             Text('Email', style: theme.textTheme.labelLarge),
                             const SizedBox(height: 8),
@@ -506,14 +516,12 @@ class _CodeInputState extends State<_CodeInput> {
 class _ProviderButton extends StatelessWidget {
   const _ProviderButton({
     required this.label,
-    required this.logo,
-    required this.monochrome,
+    required this.icon,
     required this.onPressed,
   });
 
   final String label;
-  final String logo;
-  final bool monochrome;
+  final Widget icon;
   final VoidCallback? onPressed;
 
   @override
@@ -529,13 +537,7 @@ class _ProviderButton extends StatelessWidget {
         minimumSize: const Size.fromHeight(52),
       ),
       onPressed: onPressed,
-      icon: Image.asset(
-        logo,
-        cacheWidth: 96,
-        height: 22,
-        width: 22,
-        color: monochrome ? Theme.of(context).colorScheme.onSurface : null,
-      ),
+      icon: icon,
       label: Text(label),
     ),
   );
