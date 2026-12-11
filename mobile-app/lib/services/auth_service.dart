@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:freecodecamp/auth/models/user_model.dart';
 import 'package:freecodecamp/auth/services/profile_service.dart';
 import 'package:freecodecamp/auth/services/session_service.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/utils/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -28,14 +31,21 @@ class AuthNotifier extends _$AuthNotifier {
 
   AuthSessionService get _session => ref.read(authSessionServiceProvider);
 
+  // NOTE: Read before the await, because ref can't be used once the provider is disposed.
+  AnalyticsService get _analytics => ref.read(analyticsProvider);
+
   Future<void> loginWithProvider(String connection) async {
+    final analytics = _analytics;
     final user = await _session.loginWithProvider(connection);
     if (ref.mounted) state = AsyncData(user);
+    unawaited(analytics.login(LoginMethod.fromConnection(connection)));
   }
 
   Future<void> loginWithEmailOtp(String email, String otp) async {
+    final analytics = _analytics;
     final user = await _session.loginWithEmailOtp(email, otp);
     if (ref.mounted) state = AsyncData(user);
+    unawaited(analytics.login(LoginMethod.email));
   }
 
   Future<void> refresh() async {
@@ -57,8 +67,10 @@ class AuthNotifier extends _$AuthNotifier {
   }
 
   Future<void> signOut() async {
+    final analytics = _analytics;
     await _session.logout();
     if (ref.mounted) state = const AsyncData(null);
+    unawaited(analytics.logout());
   }
 
   Future<ProfileSaveResult> saveProfile({
@@ -83,7 +95,9 @@ class AuthNotifier extends _$AuthNotifier {
   }
 
   Future<void> deleteAccount() async {
+    final analytics = _analytics;
     await _session.deleteAccount();
     if (ref.mounted) state = const AsyncData(null);
+    unawaited(analytics.accountDeleted());
   }
 }

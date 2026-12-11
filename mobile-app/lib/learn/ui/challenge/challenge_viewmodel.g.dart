@@ -147,7 +147,7 @@ final class ChallengeSubmitNotifierProvider
 }
 
 String _$challengeSubmitNotifierHash() =>
-    r'431660cf2174b2738d3a2f81ace663e32545be49';
+    r'4b31c13f5337be8b4fbf9b3607fa61e684b8923e';
 
 final class ChallengeSubmitNotifierFamily extends $Family
     with

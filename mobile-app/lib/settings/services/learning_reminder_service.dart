@@ -100,7 +100,7 @@ class LearningReminderService {
           iOS: DarwinNotificationDetails(),
         ),
         androidScheduleMode: AndroidScheduleMode.inexact,
-        payload: 'learning_reminder',
+        payload: NotificationKind.learningReminder.payload,
       );
     }
   }

@@ -11,6 +11,7 @@ import 'package:freecodecamp/learn/models/location_model.dart';
 import 'package:freecodecamp/learn/services/code_service.dart';
 import 'package:freecodecamp/learn/services/curriculum_service.dart';
 import 'package:freecodecamp/learn/services/daily_challenge_service.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
 import 'package:freecodecamp/utils/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -74,9 +75,14 @@ class ChallengeSubmitNotifier extends _$ChallengeSubmitNotifier {
   AsyncValue<void> build(String challengeId) => const AsyncData(null);
 
   Future<bool> submit(Challenge challenge, {String? solution}) async {
-    if (!ref.read(authProvider).isLoggedIn) return true;
-
     final isDaily = const {28, 29}.contains(challenge.challengeType);
+    final analytics = ref.read(analyticsProvider);
+    // NOTE: Signed-out users complete challenges too; only the save is skipped.
+    if (!ref.read(authProvider).isLoggedIn) {
+      _logCompleted(analytics, challenge, isDaily: isDaily);
+      return true;
+    }
+
     state = const AsyncLoading();
     final link = ref.keepAlive();
     try {
@@ -97,6 +103,7 @@ class ChallengeSubmitNotifier extends _$ChallengeSubmitNotifier {
           .read(authProvider.notifier)
           .refresh()
           .catchError((Object e) => log('submit: profile refresh failed: $e'));
+      _logCompleted(analytics, challenge, isDaily: isDaily);
       if (ref.mounted) state = const AsyncData(null);
       return true;
     } catch (e, stack) {
@@ -105,6 +112,26 @@ class ChallengeSubmitNotifier extends _$ChallengeSubmitNotifier {
     } finally {
       link.close();
     }
+  }
+
+  void _logCompleted(
+    AnalyticsService analytics,
+    Challenge challenge, {
+    required bool isDaily,
+  }) {
+    unawaited(
+      isDaily
+          ? analytics.dailyChallengeCompleted(
+              challengeId: challenge.id,
+              language: challenge.challengeType == 29 ? 'python' : 'javascript',
+            )
+          : analytics.challengeCompleted(
+              challengeId: challenge.id,
+              superBlock: challenge.superBlock,
+              block: challenge.block,
+              challengeType: challenge.challengeType,
+            ),
+    );
   }
 }
 

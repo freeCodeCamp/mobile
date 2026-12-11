@@ -101,7 +101,7 @@ final class EditorChallengeNotifierProvider
 }
 
 String _$editorChallengeNotifierHash() =>
-    r'704d72f18e04ac00c0efa5d2533ee23dbc94db0b';
+    r'4bdb16977ba432a9f0df327ac00bc0c84ab584f9';
 
 final class EditorChallengeNotifierFamily extends $Family
     with
