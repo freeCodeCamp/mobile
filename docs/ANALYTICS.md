@@ -33,11 +33,11 @@ Logged by the router listener in `main.dart` on every navigation. Automatic scre
 | Event | When | Parameters | Logged in |
 |---|---|---|---|
 | `challenge_tests_run` | Tests finish running in the editor | `challenge_id`, `superblock`, `block`, `challenge_type`, `passed`, `failed_tests` | `editor_challenge_viewmodel.dart` |
-| `challenge_completed` | A curriculum challenge is completed (signed in: after it is saved) | `challenge_id`, `superblock`, `block`, `challenge_type` | `challenge_viewmodel.dart` |
-| `daily_challenge_completed` | A daily coding challenge is completed | `challenge_id`, `language` (`javascript`, `python`) | `challenge_viewmodel.dart` |
+| `challenge_completed` | A curriculum challenge is submitted as complete, including again (signed in: after it is saved) | `challenge_id`, `superblock`, `block`, `challenge_type`, `repeat` (signed in only: it was already completed) | `challenge_viewmodel.dart` |
+| `daily_challenge_completed` | A daily coding challenge is submitted as complete, including again | `challenge_id`, `language` (`javascript`, `python`), `repeat` (signed in only: already completed in this language) | `challenge_viewmodel.dart` |
 | `code_reset` | The camper resets their code | `challenge_id`, `superblock`, `block`, `challenge_type` | `editor_challenge_viewmodel.dart` |
 | `help_requested` | The forum post for "Ask for Help" is opened | `challenge_id`, `superblock`, `block`, `challenge_type` | `help_dialog.dart` |
-| `quiz_submitted` | A complete quiz is graded (each attempt) | `challenge_id`, `superblock`, `block`, `passed`, `correct`, `total` | `quiz_viewmodel.dart` |
+| `quiz_submitted` | A complete quiz is graded (each attempt) | `challenge_id`, `superblock`, `block`, `challenge_type`, `passed`, `correct`, `total` | `quiz_viewmodel.dart` |
 | `camp_resume_tapped` | The Camp card's start or continue button is tapped | `returning`, `target` (`challenge`, `superblock`), `superblock`, `block`, `challenge_id` (the last two only for `challenge`) | `camp/ui/camp/resume_viewmodel.dart` |
 | `learning_reminder_set` | The learning reminder is turned on or off in Settings and the change is saved | `enabled` | `settings_viewmodel.dart` |
 | `login` | Sign-in succeeds | `method` (`google`, `github`, `apple`, `email`) | `auth_service.dart` |

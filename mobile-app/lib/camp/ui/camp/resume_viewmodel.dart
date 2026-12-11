@@ -58,7 +58,6 @@ class LearningResumeNotifier extends _$LearningResumeNotifier {
     return result;
   }
 
-  // NOTE: The card opens the next challenge, or the course when there is none.
   void logTap({required bool returning, required String superBlock}) {
     final next = state.value;
     unawaited(

@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freecodecamp/auth/models/user_model.dart';
 import 'package:freecodecamp/learn/controllers/curriculum_controller.dart';
 import 'package:freecodecamp/learn/controllers/location_controller.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
@@ -77,11 +78,14 @@ class ChallengeSubmitNotifier extends _$ChallengeSubmitNotifier {
   Future<bool> submit(Challenge challenge, {String? solution}) async {
     final isDaily = const {28, 29}.contains(challenge.challengeType);
     final analytics = ref.read(analyticsProvider);
+    final user = ref.read(authProvider).value;
     // NOTE: Signed-out users complete challenges too; only the save is skipped.
-    if (!ref.read(authProvider).isLoggedIn) {
+    if (user == null) {
       _logCompleted(analytics, challenge, isDaily: isDaily);
       return true;
     }
+    // NOTE: Read before the save, which adds this challenge to the user.
+    final repeat = _completedBefore(user, challenge, isDaily: isDaily);
 
     state = const AsyncLoading();
     final link = ref.keepAlive();
@@ -103,7 +107,7 @@ class ChallengeSubmitNotifier extends _$ChallengeSubmitNotifier {
           .read(authProvider.notifier)
           .refresh()
           .catchError((Object e) => log('submit: profile refresh failed: $e'));
-      _logCompleted(analytics, challenge, isDaily: isDaily);
+      _logCompleted(analytics, challenge, isDaily: isDaily, repeat: repeat);
       if (ref.mounted) state = const AsyncData(null);
       return true;
     } catch (e, stack) {
@@ -118,22 +122,28 @@ class ChallengeSubmitNotifier extends _$ChallengeSubmitNotifier {
     AnalyticsService analytics,
     Challenge challenge, {
     required bool isDaily,
+    bool? repeat,
   }) {
     unawaited(
       isDaily
-          ? analytics.dailyChallengeCompleted(
-              challengeId: challenge.id,
-              language: challenge.challengeType == 29 ? 'python' : 'javascript',
-            )
-          : analytics.challengeCompleted(
-              challengeId: challenge.id,
-              superBlock: challenge.superBlock,
-              block: challenge.block,
-              challengeType: challenge.challengeType,
-            ),
+          ? analytics.dailyChallengeCompleted(challenge, repeat: repeat)
+          : analytics.challengeCompleted(challenge, repeat: repeat),
     );
   }
 }
+
+// NOTE: Dailies are recorded per language, so a daily repeats only in a language already completed.
+bool _completedBefore(
+  FccUserModel user,
+  Challenge challenge, {
+  required bool isDaily,
+}) => isDaily
+    ? user.completedDailyCodingChallenges.any(
+        (daily) =>
+            daily.id == challenge.id &&
+            daily.languages.contains(dailyChallengeLanguage(challenge)),
+      )
+    : user.completedChallenges.any((done) => done.id == challenge.id);
 
 // NOTE: English tasks are titled "Task N"; dialogue headers and single-challenge blocks get no title.
 String challengeTitle(Challenge challenge, Block block) {

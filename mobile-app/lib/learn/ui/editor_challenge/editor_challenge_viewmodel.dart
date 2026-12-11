@@ -185,14 +185,7 @@ class EditorChallengeNotifier extends _$EditorChallengeNotifier {
     final analytics = ref.read(analyticsProvider);
     try {
       await ref.read(learnCodeServiceProvider).reset(challenge);
-      unawaited(
-        analytics.codeReset(
-          challengeId: challenge.id,
-          superBlock: challenge.superBlock,
-          block: challenge.block,
-          challengeType: challenge.challengeType,
-        ),
-      );
+      unawaited(analytics.codeReset(challenge));
       if (!ref.mounted) return;
       state = EditorChallengeState(
         file: state.file,
@@ -276,10 +269,7 @@ class EditorChallengeNotifier extends _$EditorChallengeNotifier {
         ref
             .read(analyticsProvider)
             .challengeTestsRun(
-              challengeId: challenge.id,
-              superBlock: challenge.superBlock,
-              block: challenge.block,
-              challengeType: challenge.challengeType,
+              challenge,
               passed: passed,
               failedTests: results.where((result) => !result.pass).length,
             ),

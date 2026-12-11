@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/services/experiment_service.dart';
 import 'package:freecodecamp/services/notification_service.dart';
@@ -9,6 +10,24 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_analytics.dart';
+
+const _challenge = Challenge(
+  id: 'c1',
+  block: 'basic-html',
+  superBlock: 'responsive-web-design-v9',
+  title: 'Step 1',
+  dashedName: 'step-1',
+  challengeType: 0,
+);
+
+Challenge _daily(int challengeType) => Challenge(
+  id: 'd1',
+  block: 'daily-coding-challenge',
+  superBlock: 'daily-coding-challenge',
+  title: 'Daily',
+  dashedName: '',
+  challengeType: challengeType,
+);
 
 void main() {
   late FakeAnalyticsSink sink;
@@ -22,55 +41,26 @@ void main() {
 
   // NOTE: Calls every catalog method once, so the catalog tests below see every event.
   Future<void> logEveryEvent() async {
-    const challenge = (
-      challengeId: 'c1',
-      superBlock: 'responsive-web-design-v9',
-      block: 'basic-html',
-      challengeType: 0,
-    );
     await analytics.challengeTestsRun(
-      challengeId: 'c1',
-      superBlock: challenge.superBlock,
-      block: challenge.block,
-      challengeType: challenge.challengeType,
+      _challenge,
       passed: false,
       failedTests: 2,
     );
-    await analytics.challengeCompleted(
-      challengeId: 'c1',
-      superBlock: challenge.superBlock,
-      block: challenge.block,
-      challengeType: challenge.challengeType,
-    );
-    await analytics.dailyChallengeCompleted(
-      challengeId: 'd1',
-      language: 'python',
-    );
-    await analytics.codeReset(
-      challengeId: 'c1',
-      superBlock: challenge.superBlock,
-      block: challenge.block,
-      challengeType: challenge.challengeType,
-    );
-    await analytics.helpRequested(
-      challengeId: 'c1',
-      superBlock: challenge.superBlock,
-      block: challenge.block,
-      challengeType: challenge.challengeType,
-    );
+    await analytics.challengeCompleted(_challenge, repeat: false);
+    await analytics.dailyChallengeCompleted(_daily(29));
+    await analytics.codeReset(_challenge);
+    await analytics.helpRequested(_challenge);
     await analytics.quizSubmitted(
-      challengeId: 'q1',
-      superBlock: challenge.superBlock,
-      block: 'quiz-basic-html',
+      _challenge,
       passed: true,
       correct: 18,
       total: 20,
     );
     await analytics.campResumeTapped(
       returning: true,
-      superBlock: challenge.superBlock,
-      block: challenge.block,
-      challengeId: 'c1',
+      superBlock: _challenge.superBlock,
+      block: _challenge.block,
+      challengeId: _challenge.id,
     );
     await analytics.learningReminderSet(enabled: true);
     await analytics.login(LoginMethod.github);
@@ -150,10 +140,7 @@ void main() {
       'challenge_tests_run carries the challenge context and result',
       () async {
         await analytics.challengeTestsRun(
-          challengeId: 'c1',
-          superBlock: 'javascript-v9',
-          block: 'lab-palindrome',
-          challengeType: 1,
+          _challenge,
           passed: true,
           failedTests: 0,
         );
@@ -162,9 +149,9 @@ void main() {
             'challenge_tests_run',
             {
               'challenge_id': 'c1',
-              'superblock': 'javascript-v9',
-              'block': 'lab-palindrome',
-              'challenge_type': 1,
+              'superblock': 'responsive-web-design-v9',
+              'block': 'basic-html',
+              'challenge_type': 0,
               'passed': 'true',
               'failed_tests': 0,
             },
@@ -173,11 +160,53 @@ void main() {
       },
     );
 
+    test(
+      'challenge_completed records repeat, and leaves it out when unknown',
+      () async {
+        await analytics.challengeCompleted(_challenge, repeat: true);
+        await analytics.challengeCompleted(_challenge);
+        expect(sink.logged, [
+          [
+            'challenge_completed',
+            {
+              'challenge_id': 'c1',
+              'superblock': 'responsive-web-design-v9',
+              'block': 'basic-html',
+              'challenge_type': 0,
+              'repeat': 'true',
+            },
+          ],
+          [
+            'challenge_completed',
+            {
+              'challenge_id': 'c1',
+              'superblock': 'responsive-web-design-v9',
+              'block': 'basic-html',
+              'challenge_type': 0,
+            },
+          ],
+        ]);
+      },
+    );
+
+    test('daily_challenge_completed derives the language', () async {
+      await analytics.dailyChallengeCompleted(_daily(28), repeat: false);
+      await analytics.dailyChallengeCompleted(_daily(29));
+      expect(sink.logged, [
+        [
+          'daily_challenge_completed',
+          {'challenge_id': 'd1', 'language': 'javascript', 'repeat': 'false'},
+        ],
+        [
+          'daily_challenge_completed',
+          {'challenge_id': 'd1', 'language': 'python'},
+        ],
+      ]);
+    });
+
     test('quiz_submitted carries the score', () async {
       await analytics.quizSubmitted(
-        challengeId: 'q1',
-        superBlock: 'responsive-web-design-v9',
-        block: 'quiz-basic-html',
+        _challenge,
         passed: false,
         correct: 12,
         total: 20,
@@ -186,9 +215,10 @@ void main() {
         [
           'quiz_submitted',
           {
-            'challenge_id': 'q1',
+            'challenge_id': 'c1',
             'superblock': 'responsive-web-design-v9',
-            'block': 'quiz-basic-html',
+            'block': 'basic-html',
+            'challenge_type': 0,
             'passed': 'false',
             'correct': 12,
             'total': 20,

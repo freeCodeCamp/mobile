@@ -32,6 +32,9 @@ NotificationService notificationService(Ref ref) {
 }
 
 class NotificationService {
+  NotificationService({@visibleForTesting DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+
   static const _channelId = 'fcc-notif-channel';
   static const _channelName = 'podcast-episodes';
 
@@ -39,10 +42,12 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   final Random _random = Random();
   final _opened = StreamController<NotificationKind?>.broadcast();
-  // NOTE: Android can deliver one tap both to the callback and to the launch details, when the activity is recreated from Recents and the tap arrives as its new intent. These keep it to one report.
+  // NOTE: Android can deliver one tap both to the callback and to the launch details, when the activity is recreated from Recents and the tap arrives as its new intent. These keep it to one report. Reminder ids repeat daily, so only a tap right after launch counts as the duplicate.
+  static const _duplicateWindow = Duration(seconds: 10);
+  final DateTime Function() _now;
   final _tappedBeforeLaunchCheck = <int?>{};
   bool _launchChecked = false;
-  int? _launchId;
+  ({int? id, DateTime at})? _launch;
 
   Future<void>? _initialisation;
 
@@ -58,18 +63,18 @@ class NotificationService {
   void handleTap(NotificationResponse response) {
     if (!_launchChecked) {
       _tappedBeforeLaunchCheck.add(response.id);
-    } else if (_launchId != null) {
-      final duplicate = response.id == _launchId;
-      _launchId = null;
-      if (duplicate) return;
+    } else if (_launch case final launch?) {
+      _launch = null;
+      if (response.id == launch.id &&
+          _now().difference(launch.at) < _duplicateWindow) {
+        return;
+      }
     }
     _opened.add(NotificationKind.fromPayload(response.payload));
   }
 
-  // NOTE: Taps while the app is running. A tap that launches the app arrives through launchedFrom instead.
   Stream<NotificationKind?> get opened => _opened.stream;
 
-  // NOTE: Null when the app wasn't launched from a notification.
   Future<({NotificationKind? kind})?> launchedFrom() async {
     await _ensureInitialised();
     return resolveLaunch(await _plugin.getNotificationAppLaunchDetails());
@@ -85,7 +90,7 @@ class NotificationService {
     final response = details?.notificationResponse;
     if (details == null || !details.didNotificationLaunchApp) return null;
     if (tapped.contains(response?.id)) return null;
-    _launchId = response?.id;
+    _launch = (id: response?.id, at: _now());
     return (kind: NotificationKind.fromPayload(response?.payload));
   }
 

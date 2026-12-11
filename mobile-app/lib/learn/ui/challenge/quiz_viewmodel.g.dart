@@ -58,7 +58,7 @@ final class QuizNotifierProvider
   }
 }
 
-String _$quizNotifierHash() => r'b4545cfe893ce614f2a4a9d2f1090fa9bd6daa51';
+String _$quizNotifierHash() => r'f21621cf377bdebb5c2d9779aa66e3d4a5f7195e';
 
 final class QuizNotifierFamily extends $Family
     with

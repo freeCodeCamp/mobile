@@ -18,9 +18,11 @@ NotificationAppLaunchDetails _launchedBy(NotificationResponse? response) =>
 void main() {
   late NotificationService service;
   late List<NotificationKind?> opened;
+  late DateTime now;
 
   setUp(() {
-    service = NotificationService();
+    now = DateTime(2026, 12, 11, 9);
+    service = NotificationService(now: () => now);
     opened = [];
     service.opened.listen(opened.add);
   });
@@ -77,6 +79,19 @@ void main() {
       NotificationKind.learningReminder,
     ]);
   });
+
+  test(
+    'the next day\'s reminder, which reuses the launch id, is reported',
+    () async {
+      final today = _tap(1843001, NotificationKind.learningReminder);
+      service.resolveLaunch(_launchedBy(today));
+      now = now.add(const Duration(days: 1));
+      service.handleTap(today);
+      await pumpEventQueue();
+
+      expect(opened, [NotificationKind.learningReminder]);
+    },
+  );
 
   test('an app opened normally reports no launch', () {
     expect(service.resolveLaunch(_launchedBy(null)), isNull);

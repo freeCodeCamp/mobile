@@ -48,14 +48,10 @@ Future<void> showHelpDialog(
   if (opened != true || !context.mounted) return;
 
   unawaited(
-    ProviderScope.containerOf(context, listen: false)
-        .read(analyticsProvider)
-        .helpRequested(
-          challengeId: challenge.id,
-          superBlock: challenge.superBlock,
-          block: challenge.block,
-          challengeType: challenge.challengeType,
-        ),
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(analyticsProvider).helpRequested(challenge),
   );
 }
 

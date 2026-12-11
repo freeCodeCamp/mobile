@@ -1,4 +1,5 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/services/notification_service.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -61,7 +62,6 @@ enum LoginMethod {
   };
 }
 
-// NOTE: path is what GA shows as the page; route is the template, for grouping.
 typedef ScreenView = ({String path, String route});
 
 // NOTE: An unmatched location has no matches, and router.state throws on it.
@@ -84,7 +84,10 @@ String challengeWebPath({
   required String slug,
 }) => '/learn/$superBlock/$block/$slug';
 
-// NOTE: Firebase limits, see docs/ANALYTICS.md.
+// NOTE: Values match what the daily challenge API stores, and are analytics values; don't rename them.
+String dailyChallengeLanguage(Challenge challenge) =>
+    challenge.challengeType == 29 ? 'python' : 'javascript';
+
 const maxNameLength = 40;
 const maxUserPropertyNameLength = 24;
 const maxUserPropertyValueLength = 36;
@@ -166,83 +169,54 @@ class AnalyticsService {
     required String variant,
   }) => _log(eventName, {'variant': variant});
 
-  Future<void> challengeTestsRun({
-    required String challengeId,
-    required String superBlock,
-    required String block,
-    required int challengeType,
+  Future<void> challengeTestsRun(
+    Challenge challenge, {
     required bool passed,
     required int failedTests,
   }) => _log('challenge_tests_run', {
-    'challenge_id': challengeId,
-    'superblock': superBlock,
-    'block': block,
-    'challenge_type': challengeType,
+    ..._challengeParameters(challenge),
     'passed': passed,
     'failed_tests': failedTests,
   });
 
-  Future<void> challengeCompleted({
-    required String challengeId,
-    required String superBlock,
-    required String block,
-    required int challengeType,
-  }) => _log('challenge_completed', {
-    'challenge_id': challengeId,
-    'superblock': superBlock,
-    'block': block,
-    'challenge_type': challengeType,
-  });
+  // NOTE: repeat is null when signed out, because there is no completion record to check.
+  Future<void> challengeCompleted(Challenge challenge, {bool? repeat}) => _log(
+    'challenge_completed',
+    {..._challengeParameters(challenge), 'repeat': repeat},
+  );
 
-  Future<void> dailyChallengeCompleted({
-    required String challengeId,
-    required String language,
-  }) => _log('daily_challenge_completed', {
-    'challenge_id': challengeId,
-    'language': language,
-  });
+  Future<void> dailyChallengeCompleted(Challenge challenge, {bool? repeat}) =>
+      _log('daily_challenge_completed', {
+        'challenge_id': challenge.id,
+        'language': dailyChallengeLanguage(challenge),
+        'repeat': repeat,
+      });
 
-  Future<void> codeReset({
-    required String challengeId,
-    required String superBlock,
-    required String block,
-    required int challengeType,
-  }) => _log('code_reset', {
-    'challenge_id': challengeId,
-    'superblock': superBlock,
-    'block': block,
-    'challenge_type': challengeType,
-  });
+  Future<void> codeReset(Challenge challenge) =>
+      _log('code_reset', _challengeParameters(challenge));
 
-  Future<void> helpRequested({
-    required String challengeId,
-    required String superBlock,
-    required String block,
-    required int challengeType,
-  }) => _log('help_requested', {
-    'challenge_id': challengeId,
-    'superblock': superBlock,
-    'block': block,
-    'challenge_type': challengeType,
-  });
+  Future<void> helpRequested(Challenge challenge) =>
+      _log('help_requested', _challengeParameters(challenge));
 
-  Future<void> quizSubmitted({
-    required String challengeId,
-    required String superBlock,
-    required String block,
+  Future<void> quizSubmitted(
+    Challenge challenge, {
     required bool passed,
     required int correct,
     required int total,
   }) => _log('quiz_submitted', {
-    'challenge_id': challengeId,
-    'superblock': superBlock,
-    'block': block,
+    ..._challengeParameters(challenge),
     'passed': passed,
     'correct': correct,
     'total': total,
   });
 
-  // NOTE: challengeId is null when the card opens the course instead of a challenge.
+  Map<String, Object> _challengeParameters(Challenge challenge) => {
+    'challenge_id': challenge.id,
+    'superblock': challenge.superBlock,
+    'block': challenge.block,
+    'challenge_type': challenge.challengeType,
+  };
+
   Future<void> campResumeTapped({
     required bool returning,
     required String superBlock,

@@ -94,6 +94,7 @@ void main() {
           'challenge_id': 'quiz',
           'superblock': 'course',
           'block': 'block',
+          'challenge_type': 8,
           'passed': 'true',
           'correct': 9,
           'total': 10,

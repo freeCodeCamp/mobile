@@ -42,7 +42,6 @@ class ExperimentsNotifier extends _$ExperimentsNotifier {
 
   String variant(Experiment experiment) => state[experiment] ?? controlVariant;
 
-  // NOTE: Call where the user first sees the experiment. Logs once per app session.
   void logExposure(Experiment experiment) {
     if (!_exposed.add(experiment)) return;
 

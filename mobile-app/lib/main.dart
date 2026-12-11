@@ -130,14 +130,20 @@ class _MyAppState extends ConsumerState<MyApp> {
   Future<void> _scheduleReminders() async {
     // NOTE: Migrate before the permission request, so an existing grant marks an upgrade.
     await ref.read(appPreferencesProvider.notifier).migrateDailyReminder();
-    final granted = await ref
-        .read(notificationServiceProvider)
-        .requestPermission();
-    unawaited(
-      ref
-          .read(analyticsProvider)
-          .reportNotificationPermission(granted: granted),
+    final notifications = ref.read(notificationServiceProvider);
+    await notifications.requestPermission();
+    // NOTE: requestPermission also returns false when the request fails, which would be reported as a revoke.
+    final granted = await notifications.enabled().then<bool?>(
+      (enabled) => enabled,
+      onError: (Object _) => null,
     );
+    if (granted != null) {
+      unawaited(
+        ref
+            .read(analyticsProvider)
+            .reportNotificationPermission(granted: granted),
+      );
+    }
     await ref.read(settingsPreferencesServiceProvider).restoreDailyReminder();
   }
 

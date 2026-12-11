@@ -69,9 +69,7 @@ class QuizNotifier extends _$QuizNotifier {
       ref
           .read(analyticsProvider)
           .quizSubmitted(
-            challengeId: challenge.id,
-            superBlock: challenge.superBlock,
-            block: challenge.block,
+            challenge,
             passed: state.passed,
             correct: state.correct,
             total: state.questions.length,
