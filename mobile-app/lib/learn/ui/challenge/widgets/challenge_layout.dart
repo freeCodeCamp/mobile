@@ -102,9 +102,9 @@ class QuestionProgress extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(height / 2),
                     color: i == current
-                        ? currentColor ?? colors.primary
+                        ? currentColor ?? colors.onSurface
                         : answered[i]
-                        ? answeredColor ?? colors.primary.withValues(alpha: .45)
+                        ? answeredColor ?? colors.onSurfaceVariant
                         : colors.outlineVariant,
                   ),
                 ),

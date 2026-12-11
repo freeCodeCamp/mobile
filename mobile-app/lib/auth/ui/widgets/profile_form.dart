@@ -270,7 +270,7 @@ class ProfileFormField extends StatelessWidget {
               border: edge,
               enabledBorder: edge,
               focusedBorder: edge.copyWith(
-                borderSide: BorderSide(color: colors.primary, width: 2),
+                borderSide: BorderSide(color: colors.onSurface, width: 2),
               ),
               errorBorder: edge.copyWith(
                 borderSide: BorderSide(color: colors.error, width: 2),

@@ -7,12 +7,13 @@ class NewsOfflineBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final design = FccDesignColors.of(context);
-    final foreground = design.success;
+    // Reading a saved copy is information, not a success.
+    final foreground = design.onInfoContainer;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: design.successContainer,
-        border: Border.all(color: design.successBorder),
+        color: design.infoContainer,
+        border: Border.all(color: design.infoBorder),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

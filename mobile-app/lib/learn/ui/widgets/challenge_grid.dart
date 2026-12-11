@@ -28,9 +28,12 @@ class ChallengeGrid extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final design = FccDesignColors.of(context);
     final remaining = challenges.where((c) => !completed.contains(c.id));
-    final next =
-        remaining.where((c) => c.id == currentChallengeId).firstOrNull ??
-        remaining.firstOrNull;
+    // Only a started block marks a current step.
+    final started = remaining.length < challenges.length;
+    final next = !started
+        ? null
+        : remaining.where((c) => c.id == currentChallengeId).firstOrNull ??
+              remaining.firstOrNull;
     final visibleCount = math.min(
       maxVisibleItems ?? challenges.length,
       challenges.length,
@@ -117,7 +120,11 @@ class ChallengeGrid extends StatelessWidget {
                     style:
                         FccTheme.surfaceButtonStyle(
                           context,
-                          fill: done ? design.successContainer : colors.surface,
+                          fill: done
+                              ? design.successContainer
+                              : active
+                              ? design.neutralTile
+                              : colors.surface,
                           foreground: done
                               ? design.onSuccessContainer
                               : colors.onSurface,
@@ -129,17 +136,12 @@ class ChallengeGrid extends StatelessWidget {
                             (states) => states.contains(WidgetState.disabled)
                                 ? BorderSide.none
                                 : done
-                                ? BorderSide(
-                                    color: design.onSuccessContainer,
-                                    width: colors.brightness == Brightness.dark
-                                        ? 1.5
-                                        : 1,
-                                  )
+                                ? BorderSide(color: design.successBorder)
                                 : BorderSide(
                                     color: active
-                                        ? colors.primary
+                                        ? design.selection
                                         : colors.outlineVariant,
-                                    width: active ? 2 : 1,
+                                    width: active ? 1.5 : 1,
                                   ),
                           ),
                           shape: FccTheme.focusShape(context, radius: 8),
@@ -150,13 +152,13 @@ class ChallengeGrid extends StatelessWidget {
                             width: 24,
                             height: 24,
                             decoration: BoxDecoration(
-                              color: design.onSuccessContainer,
+                              color: design.successBorder,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.check,
                               size: 16,
-                              color: colors.surface,
+                              color: design.onSuccessContainer,
                             ),
                           )
                         : Text(

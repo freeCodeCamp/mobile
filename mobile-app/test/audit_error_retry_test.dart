@@ -9,7 +9,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: Scaffold(
           body: Center(
             child: ConstrainedBox(
@@ -42,7 +42,7 @@ void main() {
     var retries = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: Scaffold(
           body: ErrorRetry(
             message: 'Unable to search articles.',
@@ -82,7 +82,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: const Scaffold(
           body: ErrorRetry(message: 'No blocks available right now.'),
         ),
@@ -95,40 +95,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final theme in [FccTheme.themeDark, FccTheme.themeLight]) {
-    testWidgets(
-      '${theme.brightness.name} error card fits 360dp at 1.3 text scale',
-      (tester) async {
-        tester.view.physicalSize = const Size(360, 640);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: theme,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(1.3)),
-              child: child!,
-            ),
-            home: Scaffold(
-              body: ErrorRetry(
-                message: 'Unable to load Code Radio.\nPlease try again.',
-                onRetry: () {},
-              ),
-            ),
+  testWidgets('error card fits 360dp at 1.3 text scale', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: FccTheme.theme,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(1.3)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: ErrorRetry(
+            message: 'Unable to load Code Radio.\nPlease try again.',
+            onRetry: () {},
           ),
-        );
-
-        expect(tester.takeException(), isNull);
-        final cardRect = tester.getRect(find.byType(Card));
-        expect(cardRect.left, greaterThanOrEqualTo(0));
-        expect(cardRect.right, lessThanOrEqualTo(360));
-        expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
-      },
+        ),
+      ),
     );
-  }
+
+    expect(tester.takeException(), isNull);
+    final cardRect = tester.getRect(find.byType(Card));
+    expect(cardRect.left, greaterThanOrEqualTo(0));
+    expect(cardRect.right, lessThanOrEqualTo(360));
+    expect(find.byType(FilledButton).hitTestable(), findsOneWidget);
+  });
 
   testWidgets('retry stays reachable when the available height is short', (
     tester,
@@ -136,7 +131,7 @@ void main() {
     var retries = 0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: Scaffold(
           body: SizedBox(
             height: 100,
@@ -181,7 +176,7 @@ void main() {
     ]) {
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: Scaffold(body: content),
         ),
       );

@@ -9,7 +9,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeLight,
+        theme: FccTheme.theme,
         home: Scaffold(
           body: ExamCard(
             title: 'Certification Exam',

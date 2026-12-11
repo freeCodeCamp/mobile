@@ -321,8 +321,8 @@ final List<_VisibilityGroup> _visibilityGroups = [
         update: (p, v) => p.copyWith(showName: v),
       ),
       (
-        label: 'Stated location',
-        subtitle: null,
+        label: "Where you said you're based",
+        subtitle: "We don't track your location",
         value: (p) => p.showLocation,
         update: (p, v) => p.copyWith(showLocation: v),
       ),
@@ -338,7 +338,7 @@ final List<_VisibilityGroup> _visibilityGroups = [
     title: 'Progress',
     fields: [
       (
-        label: 'Points',
+        label: 'Experience Points',
         subtitle: null,
         value: (p) => p.showPoints,
         update: (p, v) => p.copyWith(showPoints: v),

@@ -441,7 +441,7 @@ class HTMLParser {
               child: Container(
                 decoration: BoxDecoration(
                   border: Border(
-                    left: BorderSide(color: colors.primary, width: 2),
+                    left: BorderSide(color: colors.outline, width: 2),
                   ),
                 ),
                 child: Padding(

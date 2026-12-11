@@ -45,7 +45,7 @@ class PodcastDownloadButton extends ConsumerWidget {
       DownloadRunning(:final progress) => SizedBox.square(
         dimension: size,
         child: CircularProgressIndicator(
-          color: colors.primary,
+          color: FccDesignColors.of(context).progress,
           strokeWidth: 2,
           value: progress,
           semanticsLabel: 'Downloading episode',

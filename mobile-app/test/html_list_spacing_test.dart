@@ -34,7 +34,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: const Scaffold(
             body: SingleChildScrollView(
               child: ParsedHtml(_html, outlinedInlineCode: true),
@@ -71,7 +71,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: const Scaffold(
             body: SingleChildScrollView(
               child: ParsedHtml(_nestedHtml, outlinedInlineCode: true),

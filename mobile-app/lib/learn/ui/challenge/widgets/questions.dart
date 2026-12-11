@@ -68,11 +68,14 @@ class Questions extends StatelessWidget {
     final isSelected = selected[question] == index;
     final isCorrect = questions[question].solution == index;
     final checked = validated && isSelected;
+    // Neutral until checked, then green or red.
     final accent = checked
         ? (isCorrect ? FccDesignColors.of(context).success : colors.error)
-        : colors.primary;
+        : FccDesignColors.of(context).selection;
     final background = isSelected
-        ? (checked ? accent.withValues(alpha: .09) : colors.primaryContainer)
+        ? (checked
+              ? accent.withValues(alpha: .09)
+              : FccDesignColors.of(context).neutralTile)
         : colors.surface;
     final badgeSize = (MediaQuery.textScalerOf(context).scale(16) * 1.2 + 12)
         .clamp(32.0, double.infinity);
@@ -88,7 +91,7 @@ class Questions extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(
               color: isSelected ? accent : colors.outline,
-              width: isSelected ? 2 : 1,
+              width: isSelected ? (checked ? 2 : 1.5) : 1,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -120,7 +123,7 @@ class Questions extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                               height: 1.2,
                               color: isSelected
-                                  ? colors.onPrimary
+                                  ? colors.surface
                                   : colors.onSurfaceVariant,
                             ),
                           ),

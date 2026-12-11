@@ -12,7 +12,7 @@ class DownloadsEmptyState extends StatelessWidget {
         Icon(
           Icons.download_rounded,
           size: 44,
-          color: Theme.of(context).colorScheme.primary,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
         const SizedBox(height: 14),
         const Text(

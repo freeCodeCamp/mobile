@@ -214,7 +214,7 @@ class _PreviewBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.primaryContainer,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FccDesignColors.of(context).heatmapLow),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Row(
         children: [
@@ -251,13 +251,12 @@ class _PrivacyBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final accent = FccDesignColors.of(context).accentText;
-    final heatmapLow = FccDesignColors.of(context).heatmapLow;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.primaryContainer,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: heatmapLow),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -267,7 +266,7 @@ class _PrivacyBanner extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: heatmapLow,
+                backgroundColor: colors.surfaceContainer,
                 child: Icon(Icons.lock_outline, color: accent, size: 18),
               ),
               const SizedBox(width: 12),
@@ -415,7 +414,7 @@ class _ProfileBody extends ConsumerWidget {
     bool shown(bool flag) => !preview || flag;
     bool isPrivate(bool flag) => markPrivate && !flag;
     final statistics = [
-      (user.points, 'Points'),
+      (user.points, 'Experience Points'),
       (streak.current, 'Current streak'),
       (streak.longest, 'Longest streak'),
     ];
@@ -930,7 +929,7 @@ class _Heatmap extends StatelessWidget {
                             );
                             final points = days[date] ?? 0;
                             final label =
-                                '$points ${points == 1 ? 'point' : 'points'} on ${Jiffy.parseFromDateTime(date).yMMMd}';
+                                '$points experience ${points == 1 ? 'point' : 'points'} on ${Jiffy.parseFromDateTime(date).yMMMd}';
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 4),
                               child: date.isAfter(today)

@@ -111,6 +111,7 @@ flutter:
   uses-material-design: true
   assets:
     - .env
+    - assets/camp/
     - assets/fonts/JetBrainsMono/OFL.txt
     - assets/icons/
     - assets/images/

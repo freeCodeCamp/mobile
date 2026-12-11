@@ -190,7 +190,9 @@ class _MonthCard extends StatelessWidget {
                                   : '$done of ${month.challenges.length} done',
                               style: TextStyle(
                                 color: allDone
-                                    ? FccDesignColors.of(context).success
+                                    ? FccDesignColors.of(
+                                        context,
+                                      ).onSuccessContainer
                                     : colors.onSurfaceVariant,
                                 fontSize: 13,
                               ),

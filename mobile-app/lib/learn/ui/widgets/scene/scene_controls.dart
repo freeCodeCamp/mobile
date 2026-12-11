@@ -22,12 +22,7 @@ class SceneControls extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = fullscreen
-        ? FccTheme.themeDark.colorScheme
-        : Theme.of(context).colorScheme;
-    final iconStyle = fullscreen
-        ? FccTheme.themeDark.iconButtonTheme.style
-        : null;
+    final colors = Theme.of(context).colorScheme;
     final handler = ref.watch(audioHandlerProvider);
     final notifier = ref.read(sceneProvider(scene, title).notifier);
     final sceneState = ref.watch(sceneProvider(scene, title));
@@ -71,7 +66,6 @@ class SceneControls extends ConsumerWidget {
                         : completed
                         ? 'Replay'
                         : (playing ? 'Pause' : 'Play'),
-                    style: iconStyle,
                     onPressed: sceneState.isLoading
                         ? null
                         : playing
@@ -112,7 +106,7 @@ class SceneControls extends ConsumerWidget {
                                 backgroundColor: fullscreen
                                     ? Colors.white24
                                     : colors.outlineVariant,
-                                color: colors.primary,
+                                color: FccDesignColors.of(context).progress,
                                 value: !active || total == 0
                                     ? 0
                                     : (current.inMilliseconds / total).clamp(
@@ -142,7 +136,6 @@ class SceneControls extends ConsumerWidget {
                   IconButton(
                     tooltip: showCaptions ? 'Hide captions' : 'Show captions',
                     isSelected: showCaptions,
-                    style: iconStyle,
                     onPressed: notifier.toggleCaptions,
                     icon: const Icon(Icons.closed_caption_outlined),
                     selectedIcon: const Icon(Icons.closed_caption),

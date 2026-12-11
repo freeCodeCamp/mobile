@@ -69,7 +69,7 @@ class NewsSearchField extends StatelessWidget {
           border: border,
           enabledBorder: border,
           focusedBorder: border.copyWith(
-            borderSide: BorderSide(color: colors.primary, width: 1.5),
+            borderSide: BorderSide(color: colors.onSurface, width: 1.5),
           ),
         ),
       );

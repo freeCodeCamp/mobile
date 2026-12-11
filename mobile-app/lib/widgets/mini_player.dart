@@ -204,7 +204,7 @@ class _MiniArtwork extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final fallback = Icon(
       isRadio ? Icons.radio_rounded : Icons.headphones_rounded,
-      color: colors.primary,
+      color: colors.onSurfaceVariant,
     );
 
     final imageUri = uri;
@@ -269,7 +269,7 @@ class _MiniProgress extends ConsumerWidget {
     return LinearProgressIndicator(
       value: value.clamp(0, 1),
       minHeight: 3,
-      color: colors.primary,
+      color: FccDesignColors.of(context).progress,
       backgroundColor: colors.outlineVariant,
       semanticsLabel: player.isRadio
           ? 'Live song progress'

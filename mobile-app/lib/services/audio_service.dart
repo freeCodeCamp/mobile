@@ -69,7 +69,7 @@ Future<AudioPlayerHandler> initAudioService() => AudioService.init(
     androidNotificationOngoing: true,
     androidStopForegroundOnPause: true,
     androidNotificationIcon: 'drawable/notification_icon',
-    notificationColor: FccTheme.themeLight.colorScheme.onSurface,
+    notificationColor: FccTheme.theme.extension<FccDesignColors>()!.hero,
   ),
 );
 

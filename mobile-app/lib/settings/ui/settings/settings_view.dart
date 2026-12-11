@@ -5,13 +5,13 @@ import 'package:freecodecamp/routing/auth.dart';
 import 'package:freecodecamp/routing/settings.dart';
 import 'package:freecodecamp/services/app_preferences_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
+import 'package:freecodecamp/settings/controllers/local_data_controller.dart';
 import 'package:freecodecamp/settings/ui/settings/settings_viewmodel.dart';
+import 'package:freecodecamp/settings/ui/widgets/settings_tiles.dart';
 import 'package:freecodecamp/utils/custom_tab.dart';
 import 'package:freecodecamp/utils/storage_format.dart';
-import 'package:freecodecamp/widgets/dialog/confirm_dialog.dart';
 import 'package:freecodecamp/widgets/error_retry.dart';
 import 'package:freecodecamp/widgets/fcc_switch.dart';
-import 'package:freecodecamp/widgets/segmented_tabs.dart';
 import 'package:go_router/go_router.dart';
 
 void _showMessage(BuildContext context, String? message) {
@@ -23,20 +23,6 @@ void _showMessage(BuildContext context, String? message) {
 
 class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
-
-  Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showConfirmDialog(
-      context,
-      title: 'Reset app data?',
-      description:
-          'Remove downloaded episodes, saved articles, listening history, settings and reminders from this device, and sign out. Your freeCodeCamp account and online learning progress will be kept.',
-      confirmLabel: 'Reset app data',
-      destructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-    final message = await ref.read(settingsProvider.notifier).resetLocalData();
-    if (context.mounted) _showMessage(context, message);
-  }
 
   Future<void> _confirmLogOut(BuildContext context, WidgetRef ref) async {
     if (ref.read(settingsProvider).busy) return;
@@ -53,6 +39,14 @@ class SettingsView extends ConsumerWidget {
     final version = ref.watch(appVersionProvider);
     final busy = ref.watch(settingsProvider.select((s) => s.busy));
     final colors = Theme.of(context).colorScheme;
+    // Destructive actions live on their own screen.
+    final dataAndAccount = SettingsTile(
+      title: 'Data and account',
+      subtitle: auth.isLoggedIn
+          ? 'Reset app data or delete your account'
+          : 'Reset app data on this device',
+      onTap: () => const SettingsDataRoute().push<void>(context),
+    );
     return PopScope(
       canPop: !busy,
       child: Stack(
@@ -77,22 +71,11 @@ class SettingsView extends ConsumerWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
                     children: [
-                      const _ThemeGroup(),
-                      _Group(
-                        title: 'Learning',
-                        children: [
-                          const _ReminderRow(),
-                          const _SettingsTile(
-                            title: 'Language',
-                            trailingLabel: 'English',
-                          ),
-                        ],
-                      ),
                       if (auth.value case final user?)
-                        _Group(
+                        SettingsGroup(
                           title: 'Privacy',
                           children: [
-                            _SettingsTile(
+                            SettingsTile(
                               title: 'Profile visibility',
                               subtitle:
                                   'Choose who sees your profile and what it shows',
@@ -104,10 +87,10 @@ class SettingsView extends ConsumerWidget {
                             ),
                           ],
                         ),
-                      _Group(
+                      SettingsGroup(
                         title: 'Storage',
                         children: [
-                          _SettingsTile(
+                          SettingsTile(
                             title: 'Downloads',
                             subtitle: storage.when(
                               data: (bytes) =>
@@ -123,25 +106,30 @@ class SettingsView extends ConsumerWidget {
                               }
                             },
                           ),
-                          _SettingsTile(
-                            title: 'Reset app data',
-                            subtitle: 'Clears all local data and progress',
-                            destructive: true,
-                            onTap: () => _confirmReset(context, ref),
+                        ],
+                      ),
+                      // Low, so the reminder isn't switched off on reflex.
+                      SettingsGroup(
+                        title: 'Learning',
+                        children: [
+                          const _ReminderRow(),
+                          const SettingsTile(
+                            title: 'Language',
+                            trailingLabel: 'English',
                           ),
                         ],
                       ),
-                      _Group(
+                      SettingsGroup(
                         title: 'About',
                         children: [
-                          _SettingsTile(
+                          SettingsTile(
                             title: 'Privacy Policy',
                             external: true,
                             onTap: () => openInCustomTab(
                               'https://www.freecodecamp.org/news/privacy-policy/',
                             ),
                           ),
-                          _SettingsTile(
+                          SettingsTile(
                             title: 'Terms of Service',
                             external: true,
                             onTap: () => openInCustomTab(
@@ -151,28 +139,23 @@ class SettingsView extends ConsumerWidget {
                         ],
                       ),
                       if (!auth.isLoading && !auth.hasError)
-                        _Group(
+                        SettingsGroup(
                           title: 'Account',
                           children: auth.isLoggedIn
                               ? [
-                                  _SettingsTile(
+                                  SettingsTile(
                                     title: 'Log out',
                                     onTap: () => _confirmLogOut(context, ref),
                                   ),
-                                  _SettingsTile(
-                                    title: 'Delete account',
-                                    destructive: true,
-                                    onTap: () =>
-                                        const SettingsDeleteAccountRoute()
-                                            .push<void>(context),
-                                  ),
+                                  dataAndAccount,
                                 ]
                               : [
-                                  _SettingsTile(
+                                  SettingsTile(
                                     title: 'Sign in',
                                     onTap: () =>
                                         const LoginRoute().push<void>(context),
                                   ),
+                                  dataAndAccount,
                                 ],
                         ),
                       version.when(
@@ -204,61 +187,6 @@ class SettingsView extends ConsumerWidget {
           ],
         ],
       ),
-    );
-  }
-}
-
-class _ThemeGroup extends ConsumerWidget {
-  const _ThemeGroup();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final preferences = ref.watch(appPreferencesProvider);
-    final busy = ref.watch(settingsProvider.select((s) => s.busy));
-    return _Group(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'Theme',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              if (preferences.isLoading)
-                const LinearProgressIndicator()
-              else if (preferences.hasError)
-                ErrorRetry(
-                  message: 'Could not load settings.',
-                  margin: EdgeInsets.zero,
-                  onRetry: () =>
-                      ref.read(appPreferencesProvider.notifier).retry(),
-                )
-              else
-                SegmentedTabs<ThemeMode>(
-                  tabs: const [
-                    (value: ThemeMode.system, label: 'System', icon: null),
-                    (value: ThemeMode.light, label: 'Light', icon: null),
-                    (value: ThemeMode.dark, label: 'Dark', icon: null),
-                  ],
-                  selected: preferences.requireValue.themeMode,
-                  onSelected: busy
-                      ? null
-                      : (mode) async {
-                          final message = await ref
-                              .read(settingsProvider.notifier)
-                              .setTheme(mode);
-                          if (context.mounted) _showMessage(context, message);
-                        },
-                ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }
@@ -338,105 +266,4 @@ class _SettingsSwitchRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Group extends StatelessWidget {
-  const _Group({this.title, required this.children});
-  final String? title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 22),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (title case final title?) ...[
-          Text(
-            title,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-        Card(
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (i, child) in children.indexed) ...[
-                if (i > 0) const Divider(),
-                child,
-              ],
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    required this.title,
-    this.onTap,
-    this.subtitle,
-    this.trailingLabel,
-    this.destructive = false,
-    this.external = false,
-  });
-  final String title;
-  final String? subtitle;
-  final String? trailingLabel;
-  final VoidCallback? onTap;
-  final bool destructive;
-  final bool external;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    minTileHeight: 76,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-    title: Text(
-      title,
-      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-        height: 1.35,
-        fontWeight: FontWeight.w700,
-        color: destructive ? Theme.of(context).colorScheme.error : null,
-      ),
-    ),
-    subtitle: subtitle == null
-        ? null
-        : Text(
-            subtitle!,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(fontSize: 13),
-          ),
-    trailing: trailingLabel == null && onTap == null
-        ? null
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (trailingLabel != null)
-                Text(
-                  trailingLabel!,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              if (onTap != null) ...[
-                if (trailingLabel != null) const SizedBox(width: 4),
-                Icon(
-                  external ? Icons.open_in_new : Icons.chevron_right,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ],
-            ],
-          ),
-    onTap: onTap,
-  );
 }

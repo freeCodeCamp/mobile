@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/news/ui/widgets/back_button.dart';
 import 'package:freecodecamp/news/ui/widgets/back_to_top_button.dart';
 import 'package:freecodecamp/widgets/html_handler/html_handler.dart';
@@ -159,7 +160,7 @@ class _NewsArticleReaderState extends State<NewsArticleReader> {
             builder: (_, value, _) => LinearProgressIndicator(
               value: value,
               minHeight: 4,
-              color: colors.primary,
+              color: FccDesignColors.of(context).progress,
               backgroundColor: colors.outlineVariant,
             ),
           ),
