@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/constants/curriculum.dart';
@@ -13,6 +12,7 @@ import 'package:freecodecamp/learn/ui/widgets/block_card.dart';
 import 'package:freecodecamp/learn/ui/widgets/exam_card.dart';
 import 'package:freecodecamp/learn/ui/widgets/learn_presentation.dart';
 import 'package:freecodecamp/learn/ui/widgets/learning_website.dart';
+import 'package:freecodecamp/learn/utils/course_progress.dart';
 import 'package:freecodecamp/learn/utils/learning_action.dart';
 import 'package:freecodecamp/routing/learn.dart';
 import 'package:freecodecamp/services/auth_service.dart';
@@ -127,12 +127,6 @@ class _SuperBlockViewState extends ConsumerState<SuperBlockView> {
   }
 }
 
-bool _locked(Chapter chapter) =>
-    chapter.comingSoon ||
-    (devOnlyChapters.contains(chapter.dashedName) &&
-        !(dotenv.isInitialized &&
-            dotenv.getBool('DEVELOPMENT_MODE', fallback: false)));
-
 class _Chapters extends ConsumerWidget {
   const _Chapters({
     required this.title,
@@ -152,7 +146,7 @@ class _Chapters extends ConsumerWidget {
         .where((c) => !hiddenExamChapters.contains(c.dashedName))
         .toList();
     final completed = ref.watch(completedChallengeIdsProvider);
-    final available = chapters.where((c) => !_locked(c));
+    final available = chapters.where((c) => !isChapterLocked(c));
     final blocks = available
         .expand((c) => c.modules.where((m) => !m.comingSoon))
         .expand((m) => m.blocks)
@@ -191,7 +185,7 @@ class _Chapters extends ConsumerWidget {
             chapter: chapter,
             number: index + 1,
             active: chapter == active,
-            isLocked: _locked(chapter),
+            isLocked: isChapterLocked(chapter),
           ),
         for (final exam in exams)
           if (exam.examBlock case final examBlock?)
@@ -199,7 +193,7 @@ class _Chapters extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 16),
               child: ExamCard(
                 title: 'Certification Exam',
-                locked: _locked(exam),
+                locked: isChapterLocked(exam),
                 onOpen: () => openLearningWebsite(
                   context,
                   superBlock,
@@ -235,7 +229,7 @@ class _CourseHero extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: FccDesignColors.of(context).hero,
+        gradient: FccDesignColors.of(context).heroGradient,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -389,17 +383,16 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
             height: 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: complete ? design.success : colors.primaryContainer,
+              color: complete ? design.successContainer : design.neutralTile,
               borderRadius: BorderRadius.circular(14),
-              border: expanded
-                  ? Border.all(color: design.accentText, width: 1.5)
+              border: complete
+                  ? Border.all(color: design.successBorder)
+                  : active
+                  ? Border.all(color: design.selection, width: 1.5)
                   : null,
             ),
             child: complete
-                ? Icon(
-                    Icons.check,
-                    color: Theme.of(context).scaffoldBackgroundColor,
-                  )
+                ? Icon(Icons.check, color: design.onSuccessContainer)
                 : Text(
                     '$number',
                     style: TextStyle(
@@ -438,7 +431,7 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                               ? FontWeight.w700
                               : FontWeight.w400,
                           color: complete
-                              ? design.success
+                              ? design.onSuccessContainer
                               : colors.onSurfaceVariant,
                         ),
                       ),
@@ -455,8 +448,8 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: moduleComplete(module)
-                                  ? design.success
-                                  : design.hero,
+                                  ? design.successBorder
+                                  : colors.outlineVariant,
                             ),
                           ),
                       ],
@@ -473,7 +466,10 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                         _moduleRowPadding + _moduleDotSize / 2 - _railWidth / 2,
                     top: 28,
                     bottom: 28,
-                    child: Container(width: _railWidth, color: design.hero),
+                    child: Container(
+                      width: _railWidth,
+                      color: colors.outlineVariant,
+                    ),
                   ),
                 Column(
                   children: [
@@ -481,7 +477,8 @@ class _ChapterCardState extends ConsumerState<_ChapterCard> {
                       _ModuleButton(
                         superBlock: superBlock,
                         module: module,
-                        active: module == current,
+                        // Only the course's current chapter marks a module.
+                        active: active && module == current,
                       ),
                   ],
                 ),
@@ -533,12 +530,14 @@ class _ModuleButton extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Material(
-        color: active ? colors.primaryContainer : Colors.transparent,
+        color: active
+            ? FccDesignColors.of(context).neutralTile
+            : Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
             color: active
-                ? FccDesignColors.of(context).accentText
+                ? FccDesignColors.of(context).selection
                 : Colors.transparent,
             width: active ? 1.5 : 1,
           ),
@@ -572,6 +571,7 @@ class _ModuleButton extends ConsumerWidget {
                 LearnStatus(
                   complete: complete,
                   active: active,
+                  activeColor: FccDesignColors.of(context).selection,
                   module: true,
                   icon: module.moduleType == ModuleType.certProject
                       ? Icons.flag_outlined
@@ -605,11 +605,7 @@ class _ModuleButton extends ConsumerWidget {
                       ],
                       if (active) ...[
                         const SizedBox(height: 6),
-                        LearnProgress(
-                          done: done,
-                          total: challenges.length,
-                          backgroundColor: colors.primaryContainer,
-                        ),
+                        LearnProgress(done: done, total: challenges.length),
                       ],
                     ],
                   ),

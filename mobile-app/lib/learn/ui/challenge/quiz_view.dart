@@ -114,9 +114,32 @@ class _QuizViewState extends ConsumerState<QuizView> {
                         SizedBox(
                           width: 52,
                           height: 48,
+                          // Neutral until the results; green waits for those.
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               padding: EdgeInsets.zero,
+                              foregroundColor: Theme.of(
+                                context,
+                              ).colorScheme.onSurface,
+                              backgroundColor: quiz.selected[i] != null
+                                  ? Theme.of(
+                                      context,
+                                    ).colorScheme.surfaceContainer
+                                  : null,
+                              side: i == quiz.current
+                                  ? BorderSide(
+                                      color: FccDesignColors.of(
+                                        context,
+                                      ).selection,
+                                      width: 1.5,
+                                    )
+                                  : quiz.selected[i] != null
+                                  ? BorderSide.none
+                                  : BorderSide(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.outline,
+                                    ),
                             ),
                             onPressed: () => Navigator.of(context).pop(i),
                             child: Semantics(
@@ -128,7 +151,7 @@ class _QuizViewState extends ConsumerState<QuizView> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   if (quiz.selected[i] != null) ...[
-                                    const Icon(Icons.check, size: 14),
+                                    const Icon(Icons.edit, size: 14),
                                     const SizedBox(width: 4),
                                   ],
                                   Text('${i + 1}'),
@@ -212,7 +235,6 @@ class _QuizViewState extends ConsumerState<QuizView> {
                     height: 6,
                     spacing: 3,
                     currentColor: colors.secondary,
-                    answeredColor: colors.primary,
                     current: quiz.current,
                     answered: quiz.selected.map((a) => a != null).toList(),
                   ),

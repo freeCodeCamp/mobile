@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/fcc_theme.dart';
@@ -15,6 +14,7 @@ import 'package:freecodecamp/learn/ui/challenge/widgets/complete_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/description_panel.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/example_editor.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/html_card.dart';
+import 'package:freecodecamp/learn/ui/challenge/widgets/lesson_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/parsed_html.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/questions.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/review_content.dart';
@@ -135,9 +135,6 @@ class _LessonViewState extends ConsumerState<LessonView> {
     final index = widget.block.challenges.indexWhere(
       (c) => c.id == challenge.id,
     );
-    final lectureColor = Color(
-      Theme.of(context).brightness == Brightness.dark ? 0xFF8EC5FF : 0xFF1F6FD1,
-    );
     final readingContent = <Widget>[
       if (!languageTask) ...[
         Text(
@@ -233,7 +230,6 @@ class _LessonViewState extends ConsumerState<LessonView> {
                             height: 6,
                             spacing: 6,
                             currentColor: colors.secondary,
-                            answeredColor: colors.primary,
                           ),
                         ),
                       ),
@@ -243,7 +239,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
                       listenable: _scroll,
                       builder: (context, _) => LinearProgressIndicator(
                         value: _readProgress,
-                        color: lectureColor,
+                        color: FccDesignColors.of(context).progress,
                         minHeight: 3,
                       ),
                     ),
@@ -352,19 +348,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
             else
               LayoutBuilder(
                 builder: (context, constraints) {
-                  final lesson = ChallengeButton(
-                    label: 'Lesson',
-                    leadingIcon: CupertinoIcons.book,
-                    style: _buttonStyle(context, secondary: true).merge(
-                      FccTheme.surfaceButtonStyle(
-                        context,
-                        fill: colors.primaryContainer,
-                        pressed: colors.surfaceContainer,
-                        foreground: FccDesignColors.of(context).accentText,
-                      ),
-                    ),
-                    onPressed: () => _show(null),
-                  );
+                  final lesson = LessonButton(onPressed: () => _show(null));
                   final checkAnswer = _passed
                       ? CompleteButton(
                           challenge: challenge,

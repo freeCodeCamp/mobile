@@ -49,7 +49,7 @@ class _NewsBookmarkPostViewState extends ConsumerState<NewsBookmarkPostView> {
       bookmarkButton: IconButton(
         tooltip: isBookmarked ? 'Remove saved article' : 'Save article',
         onPressed: _saving ? null : _toggle,
-        color: isBookmarked ? colors.primary : colors.onSurfaceVariant,
+        color: isBookmarked ? colors.onSurface : colors.onSurfaceVariant,
         icon: Icon(
           isBookmarked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
         ),

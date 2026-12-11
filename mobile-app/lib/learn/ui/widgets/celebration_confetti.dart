@@ -31,7 +31,7 @@ class _CelebrationConfettiState extends State<CelebrationConfetti>
     final colors = Theme.of(context).colorScheme;
     _confetti.colors = [
       colors.secondary,
-      colors.primary,
+      FccDesignColors.of(context).success,
       FccDesignColors.of(context).lecture,
       colors.error,
     ];

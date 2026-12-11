@@ -122,7 +122,7 @@ class NotificationService {
         channelDescription: 'Notifications about podcast episode downloads',
         priority: Priority.high,
         importance: Importance.max,
-        color: FccTheme.themeLight.colorScheme.onSurface,
+        color: FccTheme.theme.extension<FccDesignColors>()!.hero,
       ),
       iOS: const DarwinNotificationDetails(
         threadIdentifier: 'fcc-ios-notif-channel',

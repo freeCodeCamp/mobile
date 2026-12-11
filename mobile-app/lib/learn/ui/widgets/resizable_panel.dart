@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:html/parser.dart' show parseFragment;
 
@@ -200,7 +201,9 @@ class _ResizablePanelState extends State<ResizablePanel> {
                       Icon(
                         Icons.menu_book_outlined,
                         size: 18,
-                        color: colors.primary,
+                        color: expanded
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -230,7 +233,9 @@ class _ResizablePanelState extends State<ResizablePanel> {
                         expanded
                             ? Icons.keyboard_arrow_up
                             : Icons.keyboard_arrow_down,
-                        color: colors.primary,
+                        color: expanded
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
                         size: 18,
                       ),
                     ],
@@ -262,7 +267,10 @@ class _ResizablePanelState extends State<ResizablePanel> {
                             minHeight: customHeight == null ? 0 : bodyHeight,
                             maxHeight: bodyHeight,
                           ),
-                          child: widget.child,
+                          child: _ScrollFade(
+                            color: fcc.editorHighlight,
+                            child: widget.child,
+                          ),
                         ),
                         _dragRegion(
                           bodyHeight,
@@ -295,4 +303,69 @@ class _ResizablePanelState extends State<ResizablePanel> {
       ),
     );
   }
+}
+
+// Fades the bottom while there is more to scroll.
+class _ScrollFade extends StatefulWidget {
+  const _ScrollFade({required this.color, required this.child});
+  final Color color;
+  final Widget child;
+
+  @override
+  State<_ScrollFade> createState() => _ScrollFadeState();
+}
+
+class _ScrollFadeState extends State<_ScrollFade> {
+  static const _height = 20.0;
+  bool _more = false;
+
+  bool _update(ScrollMetrics metrics) {
+    if (metrics.axis != Axis.vertical) return false;
+    final more = metrics.extentAfter > 1;
+    if (more == _more) return false;
+    // Scroll metrics can change during layout, so rebuild after the frame.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _more = more);
+      });
+    } else {
+      setState(() => _more = more);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _update(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => n.depth == 0 && _update(n.metrics),
+          child: widget.child,
+        ),
+      ),
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: _height,
+        child: IgnorePointer(
+          child: AnimatedOpacity(
+            duration: const Duration(milliseconds: 150),
+            opacity: _more ? 1 : 0,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [widget.color.withValues(alpha: 0), widget.color],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
 }

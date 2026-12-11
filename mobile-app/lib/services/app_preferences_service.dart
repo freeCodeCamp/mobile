@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
 import 'package:freecodecamp/settings/models/app_preferences_model.dart';
 import 'package:freecodecamp/settings/services/preferences_service.dart';
 import 'package:freecodecamp/utils/riverpod.dart';
@@ -30,16 +29,6 @@ class AppPreferencesNotifier extends _$AppPreferencesNotifier {
       }
     } catch (error) {
       log('Daily learning reminder: could not migrate ($error)');
-    }
-  }
-
-  Future<void> setTheme(ThemeMode mode) async {
-    final current = await future;
-    final service = ref.read(settingsPreferencesServiceProvider);
-    await service.saveTheme(mode);
-    if (ref.mounted) {
-      final latest = state.value ?? current;
-      state = AsyncData(latest.copyWith(themeMode: mode));
     }
   }
 

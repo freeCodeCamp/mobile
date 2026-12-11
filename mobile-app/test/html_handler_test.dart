@@ -11,7 +11,7 @@ void main() {
   testWidgets('should draw a keycap box around kbd text', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: FccTheme.themeDark,
+        theme: FccTheme.theme,
         home: const Scaffold(
           body: SingleChildScrollView(
             child: ParsedHtml('<p>Press <kbd>Windows key</kbd> now.</p>'),
@@ -50,7 +50,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: FccTheme.themeDark,
+          theme: FccTheme.theme,
           home: Scaffold(
             body: SingleChildScrollView(
               child: ParsedHtml('<img src="$url" $dimensions><p>After</p>'),

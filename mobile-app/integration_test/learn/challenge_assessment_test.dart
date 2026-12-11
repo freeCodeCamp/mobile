@@ -62,7 +62,7 @@ Future<void> _mount(WidgetTester tester, Widget screen) async {
           LearnQuizService(random: Random(7)),
         ),
       ],
-      child: MaterialApp(theme: FccTheme.themeLight, home: screen),
+      child: MaterialApp(theme: FccTheme.theme, home: screen),
     ),
   );
   await _settle(tester);

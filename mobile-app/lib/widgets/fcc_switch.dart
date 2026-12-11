@@ -50,10 +50,10 @@ class _FccSwitchState extends State<FccSwitch> {
     final switchTheme = theme.switchTheme;
     // The off state keeps its own colors. The on state follows the switch theme.
     final trackColor = on
-        ? switchTheme.trackColor?.resolve(states) ?? colors.primary
+        ? switchTheme.trackColor?.resolve(states) ?? colors.onSurface
         : colors.surfaceContainer;
     final outlineColor = on
-        ? switchTheme.trackOutlineColor?.resolve(states) ?? colors.primary
+        ? switchTheme.trackOutlineColor?.resolve(states) ?? colors.onSurface
         : colors.outline;
     final thumbColor = on
         ? switchTheme.thumbColor?.resolve(states) ?? colors.onPrimary

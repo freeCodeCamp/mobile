@@ -607,7 +607,7 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                         border: Border(
                           top: BorderSide(
                             color: state.file == file
-                                ? colors.primary
+                                ? colors.onSurface
                                 : Colors.transparent,
                             width: 2,
                           ),
@@ -624,7 +624,7 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                               color: switch (file.ext) {
                                 Ext.css => design.lecture,
                                 Ext.js => design.javascriptMarker,
-                                _ => colors.primary,
+                                _ => design.quiz,
                               },
                               borderRadius: BorderRadius.circular(2),
                             ),
@@ -643,7 +643,11 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                           ),
                           if (_modifiedFiles.contains(file.fileName)) ...[
                             const SizedBox(width: 7),
-                            Icon(Icons.circle, size: 6, color: colors.primary),
+                            Icon(
+                              Icons.circle,
+                              size: 6,
+                              color: colors.onSurfaceVariant,
+                            ),
                           ],
                         ],
                       ),
@@ -694,112 +698,136 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: sheet == _EditorSheet.pass
-          ? PassPanel(
-              challenge: widget.challenge,
-              block: widget.block,
-              onReviewCode: () => _showSheet(null),
-            )
-          : Column(
-              children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onVerticalDragUpdate: (details) => setState(
-                    () => _panelHeight = (height - details.delta.dy).clamp(
-                      minHeight,
-                      maxHeight,
-                    ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: colors.outlineVariant,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 4),
-                  child: Row(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: sheet == _EditorSheet.pass
+                ? PassPanel(
+                    challenge: widget.challenge,
+                    block: widget.block,
+                    onReviewCode: () => _showSheet(null),
+                  )
+                : Column(
                     children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 10,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              title,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onVerticalDragUpdate: (details) => setState(
+                          () => _panelHeight = (height - details.delta.dy)
+                              .clamp(minHeight, maxHeight),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Center(
+                            child: Container(
+                              width: 36,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: colors.outlineVariant,
+                                borderRadius: BorderRadius.circular(2),
                               ),
                             ),
-                            if ((sheet == _EditorSheet.tests ||
-                                    sheet == _EditorSheet.pass) &&
-                                results != null)
-                              Text(
-                                '$passing of ${widget.challenge.tests.length} passing',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: resultColor,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16, right: 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Wrap(
+                                spacing: 10,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  if ((sheet == _EditorSheet.tests ||
+                                          sheet == _EditorSheet.pass) &&
+                                      results != null)
+                                    Text(
+                                      '$passing of ${widget.challenge.tests.length} passing',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: resultColor,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (sheet == _EditorSheet.preview)
+                              IconButton(
+                                tooltip: 'Expand preview',
+                                onPressed: _expandPreview,
+                                icon: const Icon(
+                                  Icons.open_in_full_rounded,
+                                  size: 20,
                                 ),
                               ),
+                            IconButton(
+                              tooltip: 'Hide panel',
+                              onPressed: () => _showSheet(null),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      if (sheet == _EditorSheet.preview)
-                        IconButton(
-                          tooltip: 'Expand preview',
-                          onPressed: _expandPreview,
-                          icon: const Icon(
-                            Icons.open_in_full_rounded,
-                            size: 20,
+                      Divider(height: 1, color: colors.outlineVariant),
+                      Expanded(
+                        child: switch (sheet) {
+                          _EditorSheet.tests => TestList(
+                            tests: widget.challenge.tests,
+                            results: results,
                           ),
-                        ),
-                      IconButton(
-                        tooltip: 'Hide panel',
-                        onPressed: () => _showSheet(null),
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                          _EditorSheet.pass => PassPanel(
+                            challenge: widget.challenge,
+                            block: widget.block,
+                            onReviewCode: () => _showSheet(null),
+                          ),
+                          _EditorSheet.preview => Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: ProjectPreview(
+                                load: () =>
+                                    ref.read(_provider.notifier).previewHtml(),
+                              ),
+                            ),
+                          ),
+                          _EditorSheet.console => ConsoleOutput(
+                            userConsole: state.userConsole,
+                          ),
+                        },
                       ),
                     ],
                   ),
+          ),
+          // Over the content, which has its own fill; the bottom side is
+          // clipped off because the toolbar has its own rule.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            bottom: -1,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
+                  border: Border.all(color: colors.outlineVariant),
                 ),
-                Divider(height: 1, color: colors.outlineVariant),
-                Expanded(
-                  child: switch (sheet) {
-                    _EditorSheet.tests => TestList(
-                      tests: widget.challenge.tests,
-                      results: results,
-                    ),
-                    _EditorSheet.pass => PassPanel(
-                      challenge: widget.challenge,
-                      block: widget.block,
-                      onReviewCode: () => _showSheet(null),
-                    ),
-                    _EditorSheet.preview => Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: ProjectPreview(
-                          load: () =>
-                              ref.read(_provider.notifier).previewHtml(),
-                        ),
-                      ),
-                    ),
-                    _EditorSheet.console => ConsoleOutput(
-                      userConsole: state.userConsole,
-                    ),
-                  },
-                ),
-              ],
+              ),
             ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -72,7 +72,7 @@ class _Caption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final overlay = FccTheme.themeDark;
+    final overlay = FccTheme.theme;
     return Container(
       color: Colors.black.withValues(alpha: 0.7),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

@@ -12,7 +12,7 @@ import 'package:freecodecamp/widgets/app_bottom_navigation.dart';
 import 'package:freecodecamp/widgets/error_retry.dart';
 import 'package:freecodecamp/widgets/listen_header.dart';
 
-const _radioSecondaryText = Color(0xFFE3DDFF);
+const _radioSecondaryText = Color(0xFFD4DDD8);
 const _radioYellow = Color(0xFFFFC83D);
 
 class CodeRadioPlayerView extends ConsumerWidget {
@@ -35,7 +35,7 @@ class CodeRadioPlayerView extends ConsumerWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF5148C8), Color(0xFF3E329C), Color(0xFF241B52)],
+              colors: [Color(0xFF353C38), Color(0xFF212824), Color(0xFF161B18)],
             ),
           ),
           child: SafeArea(
@@ -359,9 +359,9 @@ class _CodeRadioPlayPauseButtonState
         style:
             IconButton.styleFrom(
               backgroundColor: _radioYellow,
-              foregroundColor: const Color(0xFF241B52),
+              foregroundColor: const Color(0xFF161B18),
               disabledBackgroundColor: _radioYellow.withValues(alpha: .6),
-              disabledForegroundColor: const Color(0xFF241B52),
+              disabledForegroundColor: const Color(0xFF161B18),
               fixedSize: const Size.square(64),
             ).copyWith(
               backgroundColor: WidgetStateProperty.resolveWith((states) {

@@ -9,6 +9,7 @@ import 'package:freecodecamp/news/ui/news_shell.dart';
 import 'package:freecodecamp/news/ui/post/post_view.dart';
 import 'package:freecodecamp/news/ui/widgets/bookmark_button.dart';
 import 'package:freecodecamp/news/ui/widgets/post_tile.dart';
+import 'package:freecodecamp/widgets/app_bottom_navigation.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
@@ -41,7 +42,7 @@ void main() {
     await app.main();
 
     final articlesDestination = find.byWidgetPredicate(
-      (widget) => widget is NavigationDestination && widget.label == 'Articles',
+      (widget) => widget is AppNavigationItem && widget.label == 'Articles',
     );
     await pumpUntilFound(tester, articlesDestination.hitTestable());
     await binding.convertFlutterSurfaceToImage().timeout(

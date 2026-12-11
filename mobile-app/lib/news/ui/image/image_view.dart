@@ -152,8 +152,7 @@ class _NewsImageViewState extends State<NewsImageView> {
                         Text(
                           'Double-tap to zoom · Swipe down to close',
                           style: TextStyle(
-                            color:
-                                FccTheme.themeDark.colorScheme.onSurfaceVariant,
+                            color: FccTheme.theme.colorScheme.onSurfaceVariant,
                             height: 1.4,
                           ),
                         ),

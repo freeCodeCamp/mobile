@@ -64,7 +64,7 @@ class LearnProgress extends StatelessWidget {
     value: total == 0 ? 0 : done / total,
     minHeight: 6,
     borderRadius: BorderRadius.circular(8),
-    color: color ?? Theme.of(context).colorScheme.primary,
+    color: color ?? FccDesignColors.of(context).progress,
     backgroundColor:
         backgroundColor ?? Theme.of(context).colorScheme.outlineVariant,
     semanticsLabel: '$done of $total complete',
@@ -79,9 +79,11 @@ class LearnStatus extends StatelessWidget {
     this.module = false,
     this.large = false,
     this.icon,
+    this.activeColor,
   });
   final bool complete;
   final bool active;
+  final Color? activeColor;
   final bool module;
   final bool large;
   final IconData? icon;
@@ -89,19 +91,20 @@ class LearnStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final success = FccDesignColors.of(context).success;
+    final design = FccDesignColors.of(context);
+    final current = activeColor ?? design.current;
     final size = large ? 28.0 : 26.0;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: complete ? success : colors.surface,
+        color: complete ? design.successContainer : colors.surface,
         border: Border.all(
           color: complete
-              ? success
+              ? design.successBorder
               : active
-              ? colors.primary
+              ? current
               : colors.outline,
           width: module
               ? 3
@@ -114,10 +117,10 @@ class LearnStatus extends StatelessWidget {
           ? Icon(
               Icons.check,
               size: large ? 16 : 18,
-              color: Theme.of(context).scaffoldBackgroundColor,
+              color: design.onSuccessContainer,
             )
           : active
-          ? Icon(Icons.circle, size: large ? 10 : 8, color: colors.primary)
+          ? Icon(Icons.circle, size: large ? 10 : 8, color: current)
           : icon == null
           ? null
           : Icon(icon, size: 16, color: colors.onSurfaceVariant),

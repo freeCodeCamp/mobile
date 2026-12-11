@@ -20,7 +20,8 @@ class AssignmentTile extends StatelessWidget {
       value: value,
       onChanged: (_) => onToggle(),
       controlAffinity: ListTileControlAffinity.leading,
-      activeColor: Theme.of(context).colorScheme.primary,
+      activeColor: Theme.of(context).colorScheme.onSurface,
+      checkColor: Theme.of(context).colorScheme.surface,
       title: IgnorePointer(child: ParsedHtml(label, selectable: false)),
     ),
   );

@@ -14,18 +14,11 @@ Future<SettingsPreferencesRepository> settingsPreferencesRepository(
 class SettingsPreferencesRepository {
   SettingsPreferencesRepository(this._prefs);
 
-  static const _themeKey = 'app_theme_mode';
   static const _reminderKey = 'daily_learning_reminder_enabled';
 
   final SharedPreferences _prefs;
 
-  String? readTheme() => _prefs.getString(_themeKey);
-
   bool? readReminder() => _prefs.getBool(_reminderKey);
-
-  Future<void> writeTheme(String value) {
-    return _write(() => _prefs.setString(_themeKey, value), 'the theme');
-  }
 
   Future<void> writeReminder(bool value) {
     return _write(() => _prefs.setBool(_reminderKey, value), 'the reminder');

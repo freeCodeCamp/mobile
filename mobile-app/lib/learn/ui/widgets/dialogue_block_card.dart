@@ -322,14 +322,11 @@ class _WatchDialogue extends StatelessWidget {
     return Semantics(
       label: watched ? '${challenge.title}, completed' : null,
       child: Material(
-        color: watched ? design.successContainer : colors.primaryContainer,
+        color: watched ? design.successContainer : design.neutralTile,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: watched
-              ? BorderSide(
-                  color: design.onSuccessContainer,
-                  width: colors.brightness == Brightness.dark ? 1.5 : 1,
-                )
+              ? BorderSide(color: design.successBorder)
               : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
@@ -343,13 +340,13 @@ class _WatchDialogue extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: watched ? design.onSuccessContainer : colors.primary,
+                    color: watched ? design.successBorder : colors.onSurface,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     watched ? Icons.check : Icons.play_arrow,
                     size: 22,
-                    color: watched ? colors.surface : colors.onPrimary,
+                    color: watched ? design.onSuccessContainer : colors.surface,
                   ),
                 ),
                 const SizedBox(width: 12),

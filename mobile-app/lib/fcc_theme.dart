@@ -34,6 +34,14 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     required this.dangerContainer,
     required this.dangerBorder,
     required this.onDangerContainer,
+    required this.accentLine,
+    required this.neutralTile,
+    required this.progress,
+    required this.navContainer,
+    required this.nav,
+    required this.heroAccent,
+    required this.current,
+    required this.selection,
   });
 
   final Color success;
@@ -67,8 +75,28 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
   final Color dangerContainer;
   final Color dangerBorder;
   final Color onDangerContainer;
+  final Color accentLine;
+  // Neutral selection fill.
+  final Color neutralTile;
+  // Reading position and progress bars.
+  final Color progress;
+  // The selected tab's pill.
+  final Color navContainer;
+  final Color nav;
+  // Camp header icons.
+  final Color heroAccent;
+  // The current block's ring and dot.
+  final Color current;
+  // Neutral selection border and label.
+  final Color selection;
 
-  Color get artworkBorder => hero;
+  LinearGradient get heroGradient => LinearGradient(
+    begin: const Alignment(-0.34, -0.94),
+    end: const Alignment(0.34, 0.94),
+    colors: [hero, heroEnd],
+  );
+
+  static const heroEnd = Color(0xFF163418);
 
   static FccDesignColors of(BuildContext context) =>
       Theme.of(context).extension<FccDesignColors>()!;
@@ -106,6 +134,14 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     Color? dangerContainer,
     Color? dangerBorder,
     Color? onDangerContainer,
+    Color? accentLine,
+    Color? neutralTile,
+    Color? progress,
+    Color? navContainer,
+    Color? nav,
+    Color? heroAccent,
+    Color? current,
+    Color? selection,
   }) => FccDesignColors(
     success: success ?? this.success,
     successContainer: successContainer ?? this.successContainer,
@@ -138,6 +174,14 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
     dangerContainer: dangerContainer ?? this.dangerContainer,
     dangerBorder: dangerBorder ?? this.dangerBorder,
     onDangerContainer: onDangerContainer ?? this.onDangerContainer,
+    accentLine: accentLine ?? this.accentLine,
+    neutralTile: neutralTile ?? this.neutralTile,
+    progress: progress ?? this.progress,
+    navContainer: navContainer ?? this.navContainer,
+    nav: nav ?? this.nav,
+    heroAccent: heroAccent ?? this.heroAccent,
+    current: current ?? this.current,
+    selection: selection ?? this.selection,
   );
 
   @override
@@ -203,13 +247,20 @@ class FccDesignColors extends ThemeExtension<FccDesignColors> {
         other.onDangerContainer,
         t,
       )!,
+      accentLine: Color.lerp(accentLine, other.accentLine, t)!,
+      neutralTile: Color.lerp(neutralTile, other.neutralTile, t)!,
+      progress: Color.lerp(progress, other.progress, t)!,
+      navContainer: Color.lerp(navContainer, other.navContainer, t)!,
+      nav: Color.lerp(nav, other.nav, t)!,
+      heroAccent: Color.lerp(heroAccent, other.heroAccent, t)!,
+      current: Color.lerp(current, other.current, t)!,
+      selection: Color.lerp(selection, other.selection, t)!,
     );
   }
 }
 
 class FccTheme {
-  static final ThemeData themeLight = _build(Brightness.light);
-  static final ThemeData themeDark = _build(Brightness.dark);
+  static final ThemeData theme = _build();
 
   static WidgetStateProperty<OutlinedBorder?> focusShape(
     BuildContext context, {
@@ -385,55 +436,49 @@ class FccTheme {
     ),
   );
 
-  static ThemeData _build(Brightness brightness) {
-    final dark = brightness == Brightness.dark;
-    final background = Color(dark ? 0xFF1A1530 : 0xFFFFF8EC);
-    final surface = Color(dark ? 0xFF2B2140 : 0xFFFFFFFF);
-    final raised = Color(dark ? 0xFF3F3557 : 0xFFFFF1D6);
-    final line = Color(dark ? 0xFF4C4066 : 0xFFE5DBCA);
-    final controlEdge = Color(dark ? 0xFF7D709D : 0xFF9D9280);
-    final foreground = Color(dark ? 0xFFFFF8EC : 0xFF2B2140);
-    final muted = Color(dark ? 0xFFCABEEA : 0xFF5E5470);
-    final hint = Color(dark ? 0xFFCABEEA : 0xFF6F6582);
-    final accent = Color(dark ? 0xFF9EA1FE : 0xFF5B4BDB);
-    final accentText = Color(dark ? 0xFFBBBFFF : 0xFF5B4BDB);
-    final tint = Color(dark ? 0xFF29216C : 0xFFECE8FF);
+  static ThemeData _build() {
+    const background = Color(0xFF161B18);
+    const surface = Color(0xFF212824);
+    const raised = Color(0xFF353C38);
+    const line = Color(0xFF424845);
+    const controlEdge = Color(0xFF717974);
+    const foreground = Color(0xFFF9F8F5);
+    const muted = Color(0xFFBDC6C1);
+    const hint = muted;
+    const accent = Color(0xFF79D96F);
+    const accentText = foreground;
+    const tint = Color(0xFF163418);
+    const neutralTile = Color(0xFF282F2B);
     const yellow = Color(0xFFFFC83D);
-    final disabledAccent = Color.alphaBlend(
-      accent.withValues(alpha: 0.45),
-      surface,
-    );
-    final disabledThumb = Color.alphaBlend(
-      controlEdge.withValues(alpha: 0.6),
-      surface,
-    );
-    final colors = ColorScheme(
-      brightness: brightness,
-      primary: accent,
-      onPrimary: dark ? const Color(0xFF1A1530) : Colors.white,
-      primaryContainer: tint,
+    const colors = ColorScheme(
+      brightness: Brightness.dark,
+      // Neutral, so Material defaults never turn green; green comes only
+      // from FccDesignColors tokens.
+      primary: foreground,
+      onPrimary: background,
+      primaryContainer: neutralTile,
       onPrimaryContainer: foreground,
       secondary: yellow,
-      onSecondary: Color(dark ? 0xFF1A1530 : 0xFF2B2140),
+      onSecondary: background,
       secondaryContainer: raised,
       onSecondaryContainer: foreground,
-      tertiary: Color(dark ? 0xFFFFAABC : 0xFFC2185B),
-      onTertiary: dark ? const Color(0xFF1A1530) : Colors.white,
-      error: Color(dark ? 0xFFFFAEA2 : 0xFFD6245A),
-      onError: dark ? const Color(0xFF1A1530) : Colors.white,
+      tertiary: Color(0xFFFFAABC),
+      onTertiary: background,
+      error: Color(0xFFFFAEA2),
+      onError: background,
       surface: surface,
       onSurface: foreground,
       onSurfaceVariant: muted,
       outline: controlEdge,
       outlineVariant: line,
       surfaceContainerLowest: background,
-      surfaceContainerLow: tint,
+      surfaceContainerLow: neutralTile,
       surfaceContainer: raised,
       surfaceContainerHigh: raised,
       surfaceContainerHighest: line,
     );
     final base = ThemeData(
-      brightness: brightness,
+      brightness: Brightness.dark,
       colorScheme: colors,
       fontFamily: 'Lato',
       useMaterial3: true,
@@ -550,12 +595,12 @@ class FccTheme {
             fontFamily: 'Lato',
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: states.contains(WidgetState.selected) ? foreground : muted,
+            color: states.contains(WidgetState.selected) ? accent : muted,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? foreground : muted,
+            color: states.contains(WidgetState.selected) ? accent : muted,
           ),
         ),
       ),
@@ -564,7 +609,7 @@ class FccTheme {
           colors,
           foreground: colors.onSecondary,
           fill: yellow,
-          pressed: Color(dark ? 0xFFD7A401 : 0xFFD7A401),
+          pressed: const Color(0xFFD7A401),
           filled: true,
         ),
       ),
@@ -581,12 +626,12 @@ class FccTheme {
         style: _buttonStyle(
           colors,
           foreground: accentText,
-          pressed: tint,
+          pressed: raised,
           outlined: true,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: _buttonStyle(colors, foreground: accentText, pressed: tint),
+        style: _buttonStyle(colors, foreground: accentText, pressed: raised),
       ),
       iconButtonTheme: IconButtonThemeData(
         style:
@@ -610,7 +655,7 @@ class FccTheme {
           (states) => states.contains(WidgetState.disabled)
               ? raised
               : states.contains(WidgetState.selected)
-              ? tint
+              ? neutralTile
               : Colors.transparent,
         ),
         side: WidgetStateBorderSide.resolveWith(
@@ -618,9 +663,9 @@ class FccTheme {
               ? BorderSide.none
               : BorderSide(
                   color: states.contains(WidgetState.selected)
-                      ? accentText
+                      ? foreground
                       : controlEdge,
-                  width: states.contains(WidgetState.selected) ? 1.5 : 1,
+                  width: 1.5,
                 ),
         ),
         shape: const StadiumBorder(),
@@ -632,8 +677,11 @@ class FccTheme {
           fontSize: 14,
           fontWeight: FontWeight.w700,
           color: WidgetStateColor.resolveWith(
-            (states) =>
-                states.contains(WidgetState.disabled) ? controlEdge : muted,
+            (states) => states.contains(WidgetState.disabled)
+                ? controlEdge
+                : states.contains(WidgetState.selected)
+                ? foreground
+                : muted,
           ),
         ),
         secondaryLabelStyle: TextStyle(
@@ -653,24 +701,22 @@ class FccTheme {
         trackColor: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           if (states.contains(WidgetState.disabled)) {
-            return selected ? disabledAccent : raised;
+            return selected ? controlEdge : raised;
           }
-          return selected ? accent : raised;
+          return selected ? foreground : raised;
         }),
         trackOutlineColor: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           if (states.contains(WidgetState.disabled)) {
-            return selected ? disabledAccent : line;
+            return selected ? controlEdge : line;
           }
-          return selected ? accent : controlEdge;
+          return selected ? foreground : controlEdge;
         }),
         trackOutlineWidth: const WidgetStatePropertyAll(1),
         thumbColor: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           if (states.contains(WidgetState.disabled)) {
-            return selected
-                ? (dark ? muted : surface)
-                : (dark ? controlEdge : disabledThumb);
+            return selected ? muted : controlEdge;
           }
           return selected ? surface : muted;
         }),
@@ -716,7 +762,7 @@ class FccTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: accent, width: 2),
+          borderSide: BorderSide(color: foreground, width: 2),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -786,47 +832,51 @@ class FccTheme {
         linearMinHeight: 6,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: accent,
-        selectionColor: accent.withValues(alpha: 0.25),
-        selectionHandleColor: accent,
+        cursorColor: foreground,
+        selectionColor: foreground.withValues(alpha: 0.25),
+        selectionHandleColor: foreground,
       ),
       extensions: [
-        FccDesignColors(
-          success: Color(dark ? 0xFF8DDBA3 : 0xFF1E7F46),
-          successContainer: Color(dark ? 0xFF013B1B : 0xFFCBFBD7),
-          onSuccessContainer: Color(dark ? 0xFF8DDBA3 : 0xFF02743B),
+        const FccDesignColors(
+          success: Color(0xFF7FE075),
+          successContainer: Color(0xFF143A11),
+          onSuccessContainer: Color(0xFF7FE075),
           accentText: accentText,
-          hero: Color(dark ? 0xFF3E329C : 0xFF5B4BDB),
-          codeSurface: Color(dark ? 0xFF0F0B1F : 0xFFFFFFFF),
-          dangerFill: Color(dark ? 0xFFB02019 : 0xFFD6245A),
-          dangerPressed: Color(dark ? 0xFF880B09 : 0xFFC2185B),
-          dangerOutlinePressed: Color(dark ? 0xFF5F0705 : 0xFFFFE8F0),
-          donateContainer: Color(dark ? 0xFF5B0928 : 0xFFFFE8F0),
-          heatmapLow: dark
-              ? const Color(0xFF3E329C)
-              : Color.lerp(tint, accent, .3)!,
-          heatmapMid: dark
-              ? const Color(0xFF8381FF)
-              : Color.lerp(tint, accent, .65)!,
-          heatmapHigh: Color(dark ? 0xFFBBBFFF : 0xFF5B4BDB),
-          successBorder: Color(dark ? 0xFF03572B : 0xFF02743B),
-          heroForeground: const Color(0xFFFFF8EC),
-          primaryPressed: const Color(0xFFD7A401),
-          editorHighlight: Color(dark ? 0xFF29216C : 0xFFF6F6FE),
-          workshop: Color(dark ? 0xFFC8B0FF : 0xFF8B3FD9),
-          lab: Color(dark ? 0xFF5FD3D6 : 0xFF1E7F46),
-          lecture: Color(dark ? 0xFF8EC5FF : 0xFF1F6FD1),
-          quiz: Color(dark ? 0xFFFFAF85 : 0xFFB93D0A),
-          javascriptMarker: Color(dark ? 0xFFFFD978 : 0xFF5D4900),
-          attentionContainer: Color(dark ? 0xFF3E2D02 : 0xFFFFEBC0),
-          attentionBorder: Color(dark ? 0xFF5B4403 : 0xFFFCD889),
-          onAttentionContainer: Color(dark ? 0xFFFCD889 : 0xFF5B4403),
-          infoContainer: Color(dark ? 0xFF042F62 : 0xFFE2EEFE),
-          infoBorder: Color(dark ? 0xFF07458D : 0xFFC8DEFE),
-          onInfoContainer: Color(dark ? 0xFFA1C8FE : 0xFF185EB4),
-          dangerContainer: Color(dark ? 0xFF5F0705 : 0xFFFEE7E3),
-          dangerBorder: Color(dark ? 0xFF880B09 : 0xFFFFCFC8),
-          onDangerContainer: Color(dark ? 0xFFFFAEA2 : 0xFFB02019),
+          hero: Color(0xFF006400),
+          codeSurface: Color(0xFF0A0F0C),
+          dangerFill: Color(0xFFB02019),
+          dangerPressed: Color(0xFF880B09),
+          dangerOutlinePressed: Color(0xFF5F0705),
+          donateContainer: Color(0xFF5B0928),
+          heatmapLow: Color(0xFF0A4F15),
+          heatmapMid: Color(0xFF36A542),
+          heatmapHigh: accent,
+          successBorder: Color(0xFF22561D),
+          heroForeground: Colors.white,
+          primaryPressed: Color(0xFFD7A401),
+          editorHighlight: Color(0xFF282F2B),
+          workshop: Color(0xFFC8B0FF),
+          lab: Color(0xFF5FD3D6),
+          lecture: Color(0xFF8EC5FF),
+          quiz: Color(0xFFFFAF85),
+          javascriptMarker: Color(0xFFFFD978),
+          attentionContainer: Color(0xFF3E2D02),
+          attentionBorder: Color(0xFF5B4403),
+          onAttentionContainer: Color(0xFFFCD889),
+          infoContainer: Color(0xFF042F62),
+          infoBorder: Color(0xFF07458D),
+          onInfoContainer: Color(0xFFA1C8FE),
+          dangerContainer: Color(0xFF5F0705),
+          dangerBorder: Color(0xFF880B09),
+          onDangerContainer: Color(0xFFFFAEA2),
+          accentLine: Color(0xFF0A4F15),
+          neutralTile: neutralTile,
+          progress: accent,
+          navContainer: tint,
+          nav: accent,
+          heroAccent: accent,
+          current: accent,
+          selection: foreground,
         ),
       ],
     );

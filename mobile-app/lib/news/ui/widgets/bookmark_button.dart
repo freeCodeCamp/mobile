@@ -62,7 +62,7 @@ class _NewsBookmarkButtonState extends ConsumerState<NewsBookmarkButton> {
           : 'Save article for offline reading',
       onPressed: _saving ? null : _toggle,
       color: bookmarked
-          ? Theme.of(context).colorScheme.primary
+          ? Theme.of(context).colorScheme.onSurface
           : Theme.of(context).colorScheme.onSurfaceVariant,
       icon: _saving
           ? const SizedBox.square(
