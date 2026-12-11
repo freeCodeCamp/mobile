@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/learn/models/question_model.dart';
 import 'package:freecodecamp/learn/services/quiz_service.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -61,6 +64,16 @@ class QuizNotifier extends _$QuizNotifier {
       results: results,
       correct: service.correctCount(results),
       passed: service.passes(results),
+    );
+    unawaited(
+      ref
+          .read(analyticsProvider)
+          .quizSubmitted(
+            challenge,
+            passed: state.passed,
+            correct: state.correct,
+            total: state.questions.length,
+          ),
     );
     return true;
   }

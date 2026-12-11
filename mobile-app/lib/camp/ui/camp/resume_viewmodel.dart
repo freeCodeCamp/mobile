@@ -6,6 +6,7 @@ import 'package:freecodecamp/learn/models/location_model.dart';
 import 'package:freecodecamp/learn/models/resume_model.dart';
 import 'package:freecodecamp/learn/services/curriculum_service.dart';
 import 'package:freecodecamp/learn/services/resume_service.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
 import 'package:freecodecamp/utils/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -55,6 +56,20 @@ class LearningResumeNotifier extends _$LearningResumeNotifier {
       );
     }
     return result;
+  }
+
+  void logTap({required bool returning, required String superBlock}) {
+    final next = state.value;
+    unawaited(
+      ref
+          .read(analyticsProvider)
+          .campResumeTapped(
+            returning: returning,
+            superBlock: next?.block.superBlock ?? superBlock,
+            block: next?.block.dashedName,
+            challengeId: next?.challenge.id,
+          ),
+    );
   }
 
   // Retrying must refresh the source futures as well as the derived selection.

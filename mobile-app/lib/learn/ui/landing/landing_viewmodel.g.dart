@@ -99,7 +99,7 @@ final class CoursePercentageProvider
   }
 }
 
-String _$coursePercentageHash() => r'1bbbf46c4ffdde838b3215e4cf0d394156f75316';
+String _$coursePercentageHash() => r'7b50fe81d95ca3b9103242ff972894c93046e72f';
 
 final class CoursePercentageFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<int?>, String> {

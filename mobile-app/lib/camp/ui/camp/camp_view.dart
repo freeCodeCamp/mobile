@@ -523,20 +523,27 @@ class _FeaturedCard extends ConsumerWidget {
     final returning =
         next?.isReturning ??
         (auth.value?.completedChallenges.isNotEmpty ?? false);
+    void open() {
+      ref
+          .read(learningResumeProvider.notifier)
+          .logTap(returning: returning, superBlock: course.dashedName);
+      if (next == null) {
+        LearnSuperBlockRoute(superBlock: course.dashedName).push<void>(context);
+      } else {
+        LearnChallengeRoute(
+          superBlock: next.block.superBlock,
+          block: next.block.dashedName,
+          challengeId: next.challenge.id,
+        ).push<void>(context);
+      }
+    }
+
     if (!returning) {
       return FirstVisitHero(
         course: next?.course ?? course,
         next: next,
         loading: resume.isLoading,
-        onStart: next == null
-            ? () => LearnSuperBlockRoute(
-                superBlock: course.dashedName,
-              ).push<void>(context)
-            : () => LearnChallengeRoute(
-                superBlock: next.block.superBlock,
-                block: next.block.dashedName,
-                challengeId: next.challenge.id,
-              ).push<void>(context),
+        onStart: open,
         onSignIn: auth.isLoggedIn
             ? null
             : () => const LoginRoute().push<void>(context),
@@ -616,17 +623,7 @@ class _FeaturedCard extends ConsumerWidget {
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              onPressed: resume.isLoading
-                  ? null
-                  : next != null
-                  ? () => LearnChallengeRoute(
-                      superBlock: next.block.superBlock,
-                      block: next.block.dashedName,
-                      challengeId: next.challenge.id,
-                    ).push<void>(context)
-                  : () => LearnSuperBlockRoute(
-                      superBlock: course.dashedName,
-                    ).push<void>(context),
+              onPressed: resume.isLoading ? null : open,
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.arrow_forward, size: 18),
               label: Text(

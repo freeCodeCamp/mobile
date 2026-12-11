@@ -4,6 +4,9 @@ import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/learn/models/question_model.dart';
 import 'package:freecodecamp/learn/services/quiz_service.dart';
 import 'package:freecodecamp/learn/ui/challenge/quiz_viewmodel.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
+
+import '../../../helpers/fake_analytics.dart';
 
 const _challenge = Challenge(
   id: 'quiz',
@@ -36,8 +39,12 @@ class _FixedQuizService extends LearnQuizService {
 
 class _Harness {
   final service = _FixedQuizService();
+  final analytics = FakeAnalyticsSink();
   late final container = ProviderContainer(
-    overrides: [learnQuizServiceProvider.overrideWithValue(service)],
+    overrides: [
+      learnQuizServiceProvider.overrideWithValue(service),
+      analyticsProvider.overrideWithValue(AnalyticsService(analytics)),
+    ],
   )..listen(quizProvider(_challenge), (_, _) {});
 
   QuizNotifier get notifier =>
@@ -63,6 +70,7 @@ void main() {
       expect(harness.state.validated, isFalse);
       expect(harness.state.results, isEmpty);
       expect(harness.state.selected[2], 1);
+      expect(harness.analytics.events, isEmpty);
     },
   );
 
@@ -79,6 +87,20 @@ void main() {
     expect(harness.state.correct, 9);
     expect(harness.state.results, [...List.filled(9, true), false]);
     expect(harness.state.passed, isTrue);
+    expect(harness.analytics.logged, [
+      [
+        'quiz_submitted',
+        {
+          'challenge_id': 'quiz',
+          'superblock': 'course',
+          'block': 'block',
+          'challenge_type': 8,
+          'passed': 'true',
+          'correct': 9,
+          'total': 10,
+        },
+      ],
+    ]);
   });
 
   test(
