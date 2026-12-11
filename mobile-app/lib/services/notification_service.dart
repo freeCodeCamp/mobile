@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:math' show Random, pow;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -38,6 +39,10 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   final Random _random = Random();
   final _opened = StreamController<NotificationKind?>.broadcast();
+  // NOTE: Android can deliver one tap both to the callback and to the launch details, when the activity is recreated from Recents and the tap arrives as its new intent. These keep it to one report.
+  final _tappedBeforeLaunchCheck = <int?>{};
+  bool _launchChecked = false;
+  int? _launchId;
 
   Future<void>? _initialisation;
 
@@ -46,9 +51,20 @@ class NotificationService {
       android: AndroidInitializationSettings('notification_icon'),
       iOS: DarwinInitializationSettings(),
     ),
-    onDidReceiveNotificationResponse: (response) =>
-        _opened.add(NotificationKind.fromPayload(response.payload)),
+    onDidReceiveNotificationResponse: handleTap,
   );
+
+  @visibleForTesting
+  void handleTap(NotificationResponse response) {
+    if (!_launchChecked) {
+      _tappedBeforeLaunchCheck.add(response.id);
+    } else if (_launchId != null) {
+      final duplicate = response.id == _launchId;
+      _launchId = null;
+      if (duplicate) return;
+    }
+    _opened.add(NotificationKind.fromPayload(response.payload));
+  }
 
   // NOTE: Taps while the app is running. A tap that launches the app arrives through launchedFrom instead.
   Stream<NotificationKind?> get opened => _opened.stream;
@@ -56,11 +72,21 @@ class NotificationService {
   // NOTE: Null when the app wasn't launched from a notification.
   Future<({NotificationKind? kind})?> launchedFrom() async {
     await _ensureInitialised();
-    final details = await _plugin.getNotificationAppLaunchDetails();
+    return resolveLaunch(await _plugin.getNotificationAppLaunchDetails());
+  }
+
+  @visibleForTesting
+  ({NotificationKind? kind})? resolveLaunch(
+    NotificationAppLaunchDetails? details,
+  ) {
+    _launchChecked = true;
+    final tapped = Set.of(_tappedBeforeLaunchCheck);
+    _tappedBeforeLaunchCheck.clear();
+    final response = details?.notificationResponse;
     if (details == null || !details.didNotificationLaunchApp) return null;
-    return (
-      kind: NotificationKind.fromPayload(details.notificationResponse?.payload),
-    );
+    if (tapped.contains(response?.id)) return null;
+    _launchId = response?.id;
+    return (kind: NotificationKind.fromPayload(response?.payload));
   }
 
   void dispose() => _opened.close();
