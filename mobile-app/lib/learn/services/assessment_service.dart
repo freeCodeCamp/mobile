@@ -45,6 +45,11 @@ class LearnAssessmentService {
       checked[index] && selected[index] == question.solution,
   ];
 
+  int? firstUnanswered(List<int?> selected) {
+    final index = selected.indexOf(null);
+    return index == -1 ? null : index;
+  }
+
   bool lessonPassed(List<bool> results) => results.every((correct) => correct);
 
   int firstPendingQuestion(List<bool> results) {

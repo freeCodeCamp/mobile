@@ -15,6 +15,7 @@ import 'package:freecodecamp/learn/ui/challenge/quiz_view.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/answer_feedback.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/complete_button.dart';
+import 'package:freecodecamp/learn/ui/challenge/widgets/lesson_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/questions.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/quiz_result_card.dart';
 import 'package:freecodecamp/services/auth_service.dart';
@@ -235,7 +236,7 @@ void main() {
     },
   );
 
-  testWidgets('lesson selection must be checked before completion', (
+  testWidgets('theory questions are checked together at the end', (
     tester,
   ) async {
     await record('lesson', () async {
@@ -259,35 +260,36 @@ void main() {
         LessonView(challenge: challenge, block: _block(challenge)),
       );
       await _tapButton(tester, 'Continue to questions');
-      expect(
-        tester.widget<ChallengeButton>(_button('Check answer')).onPressed,
-        isNull,
-      );
 
-      await _answer(tester, 0);
+      await _answer(tester, 1);
+      await _tapButton(tester, 'Check answer');
+      final failed = tester.widget<QuizResultCard>(find.byType(QuizResultCard));
+      expect(failed.passed, isFalse);
       expect(find.byType(CompleteButton), findsNothing);
+      expect(find.text('Review your answers'), findsNothing);
+
+      await _tapButton(tester, 'Review answers');
+      final review = tester.widget<Questions>(find.byType(Questions));
+      expect(review.validated, isTrue);
+      expect(review.selected, [1]);
+      expect(find.byType(AnswerFeedback), findsOneWidget);
+
+      await tester.tap(find.byType(LessonButton));
+      await _settle(tester);
+      await _tapButton(tester, 'Continue to questions');
       expect(
         tester.widget<Questions>(find.byType(Questions)).validated,
-        isFalse,
+        isTrue,
       );
+      await _tapButton(tester, 'Try again');
+      expect(tester.widget<Questions>(find.byType(Questions)).selected, [null]);
+      await _answer(tester, 0);
       await _tapButton(tester, 'Check answer');
       expect(
-        tester.widget<AnswerFeedback>(find.byType(AnswerFeedback)).correct,
+        tester.widget<QuizResultCard>(find.byType(QuizResultCard)).passed,
         isTrue,
       );
       expect(find.byType(CompleteButton), findsOneWidget);
-
-      await _answer(tester, 1);
-      expect(find.byType(CompleteButton), findsNothing);
-      expect(
-        tester.widget<Questions>(find.byType(Questions)).validated,
-        isFalse,
-      );
-      await _tapButton(tester, 'Check answer');
-      expect(
-        tester.widget<AnswerFeedback>(find.byType(AnswerFeedback)).correct,
-        isFalse,
-      );
       expect(tester.takeException(), isNull);
     });
   });
