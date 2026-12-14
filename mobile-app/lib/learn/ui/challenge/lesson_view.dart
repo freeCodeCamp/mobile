@@ -198,11 +198,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
             : current == null && review && _review.topicCount > 0
             ? 'Topic ${_review.selected + 1} of ${_review.topicCount}'
             : current == null
-            ? '${review
-                  ? 'Review'
-                  : widget.block.label == BlockLabel.lecture
-                  ? 'Theory'
-                  : 'Lesson'} ${index + 1} of ${widget.block.challenges.length}'
+            ? '${review ? 'Review' : 'Lesson'} ${index + 1} of ${widget.block.challenges.length}'
             : 'Question ${current + 1} of ${_questions.length}',
       ),
       body: SafeArea(
