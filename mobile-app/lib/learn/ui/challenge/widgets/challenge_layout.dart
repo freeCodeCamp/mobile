@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 AppBar challengeAppBar(
   BuildContext context, {
   required String title,
-  required String subtitle,
+  String? subtitle,
   List<Widget>? actions,
   Widget? leading,
 }) => AppBar(
@@ -22,16 +22,18 @@ AppBar challengeAppBar(
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
       ),
-      const SizedBox(height: 4),
-      Text(
-        subtitle,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 13,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
+      if (subtitle != null) ...[
+        const SizedBox(height: 4),
+        Text(
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
-      ),
+      ],
     ],
   ),
   actions: actions,

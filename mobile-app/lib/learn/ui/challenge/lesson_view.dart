@@ -201,7 +201,11 @@ class _LessonViewState extends ConsumerState<LessonView> {
         subtitle: current == null && languageTask
             ? widget.block.name
             : current == null
-            ? '${review ? 'Review' : 'Lesson'} ${index + 1} of ${widget.block.challenges.length}'
+            ? widget.block.challenges.length == 1
+                  ? null
+                  : '${review ? 'Review' : 'Lesson'} ${index + 1} of ${widget.block.challenges.length}'
+            : _questions.length == 1
+            ? null
             : 'Question ${current + 1} of ${_questions.length}',
       ),
       body: SafeArea(

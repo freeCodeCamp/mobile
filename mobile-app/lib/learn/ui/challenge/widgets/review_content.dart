@@ -122,6 +122,7 @@ class _ReviewTopicsState extends State<ReviewTopics> {
                       key: _keys[index],
                       label: Text(section.title!),
                       selected: index == controller.selected,
+                      showCheckmark: false,
                       tooltip:
                           'Jump to topic ${index + 1} of ${controller.topicCount}',
                       onSelected: (_) => controller.select(index),
