@@ -42,7 +42,18 @@ class _LessonViewState extends ConsumerState<LessonView> {
   List<bool> get _assignments => _state.assignments;
   var _scroll = ScrollController(keepScrollOffset: false);
   double _lessonOffset = 0;
-  late final _review = ReviewController(widget.challenge.nodules);
+  // Headings can live in the description or in nodules, depending on the page.
+  late final _topicNodules = [
+    if (widget.challenge.description.isNotEmpty)
+      Nodule.paragraph(contents: widget.challenge.description),
+    ...widget.challenge.nodules,
+  ];
+  late final _review = ReviewController(
+    _isLanguageTask ? const [] : _topicNodules,
+  );
+  bool get _isLanguageTask =>
+      widget.challenge.challengeType == 19 &&
+      isLanguageSuperBlock(widget.block.superBlock);
 
   int? get _current => _state.current;
   bool _transcript = false;
@@ -146,12 +157,10 @@ class _LessonViewState extends ConsumerState<LessonView> {
         ),
         const SizedBox(height: 16),
       ],
-      if (!languageTask && challenge.description.isNotEmpty)
-        ParsedHtml(challenge.description),
-      if (challenge.nodules.isNotEmpty)
-        review
-            ? ReviewContent(nodules: challenge.nodules, controller: _review)
-            : ExampleEditor(nodules: challenge.nodules),
+      if (languageTask)
+        ExampleEditor(nodules: challenge.nodules)
+      else
+        ReviewContent(nodules: _topicNodules, controller: _review),
       if (!languageTask && challenge.transcript.isNotEmpty)
         HtmlCard(
           title: 'Transcript',
@@ -233,7 +242,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
                         minHeight: 3,
                       ),
                     ),
-                  if (current == null && review && _review.topicCount > 0)
+                  if (current == null && _review.topicCount > 0)
                     ReviewTopics(controller: _review),
                   if (languageTask && challenge.description.isNotEmpty)
                     DescriptionPanel(
