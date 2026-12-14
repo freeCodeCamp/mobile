@@ -156,7 +156,6 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
                         passed: state.passed,
                         correct: state.correct,
                         total: state.questions.length,
-                        requiredCorrect: state.questions.length,
                       ),
                       const SizedBox(height: 20),
                       QuestionResults(

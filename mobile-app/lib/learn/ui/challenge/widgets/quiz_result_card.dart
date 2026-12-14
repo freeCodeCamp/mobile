@@ -9,14 +9,11 @@ class QuizResultCard extends StatelessWidget {
     required this.passed,
     required this.correct,
     required this.total,
-    required this.requiredCorrect,
-  }) : assert(correct >= 0 && correct <= total),
-       assert(requiredCorrect >= 0 && requiredCorrect <= total);
+  }) : assert(correct >= 0 && correct <= total);
 
   final bool passed;
   final int correct;
   final int total;
-  final int requiredCorrect;
 
   @override
   Widget build(BuildContext context) {
@@ -91,18 +88,6 @@ class QuizResultCard extends StatelessWidget {
                         fontSize: 16,
                         height: 1.4,
                         fontWeight: FontWeight.w700,
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      passed
-                          ? 'You needed $requiredCorrect. Nice work.'
-                          : 'You need $requiredCorrect correct to pass. Review your answers and try again.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
                         color: colors.onSurfaceVariant,
                       ),
                     ),

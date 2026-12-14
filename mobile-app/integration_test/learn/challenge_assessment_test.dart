@@ -163,7 +163,6 @@ void main() {
       final failed = tester.widget<QuizResultCard>(find.byType(QuizResultCard));
       expect(failed.passed, isFalse);
       expect(failed.correct, 0);
-      expect(failed.requiredCorrect, 1);
 
       await _tapButton(tester, 'Try again');
       final reset = tester.widget<Questions>(find.byType(Questions));
