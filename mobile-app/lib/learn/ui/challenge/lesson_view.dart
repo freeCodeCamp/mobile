@@ -42,11 +42,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
   List<bool> get _assignments => _state.assignments;
   var _scroll = ScrollController(keepScrollOffset: false);
   double _lessonOffset = 0;
-  late final _review = ReviewController(widget.challenge.nodules)
-    ..addListener(_onTopicChanged);
-  void _onTopicChanged() {
-    if (mounted) setState(() {});
-  }
+  late final _review = ReviewController(widget.challenge.nodules);
 
   int? get _current => _state.current;
   bool _transcript = false;
@@ -195,8 +191,6 @@ class _LessonViewState extends ConsumerState<LessonView> {
         title: languageTask ? challenge.title : widget.block.name,
         subtitle: current == null && languageTask
             ? widget.block.name
-            : current == null && review && _review.topicCount > 0
-            ? 'Topic ${_review.selected + 1} of ${_review.topicCount}'
             : current == null
             ? '${review ? 'Review' : 'Lesson'} ${index + 1} of ${widget.block.challenges.length}'
             : 'Question ${current + 1} of ${_questions.length}',
