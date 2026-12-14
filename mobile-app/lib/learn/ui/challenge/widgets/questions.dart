@@ -19,6 +19,8 @@ class Questions extends StatelessWidget {
     this.plainCodeBlocks = false,
     this.outlinedFeedbackCode = false,
     this.explanation = '',
+    this.wrongFallback =
+        'Try another answer. You can revisit the lesson for a hint.',
   });
   final List<QuestionItem> questions;
   final List<int?> selected;
@@ -29,6 +31,7 @@ class Questions extends StatelessWidget {
   final bool plainCodeBlocks;
   final bool outlinedFeedbackCode;
   final String explanation;
+  final String? wrongFallback;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -166,9 +169,7 @@ class Questions extends StatelessWidget {
     return AnswerFeedback(
       correct: correct,
       html: [if (correct && explanation.isNotEmpty) explanation else feedback],
-      fallback: correct
-          ? null
-          : 'Try another answer. You can revisit the lesson for a hint.',
+      fallback: correct ? null : wrongFallback,
       outlinedInlineCode: outlinedFeedbackCode,
       margin: const EdgeInsets.only(top: 4, bottom: 16),
     );

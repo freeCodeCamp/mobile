@@ -5,12 +5,37 @@ import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 
 // Shared so every challenge type shows the same Lesson button.
 class LessonButton extends StatelessWidget {
-  const LessonButton({super.key, required this.onPressed});
+  const LessonButton({
+    super.key,
+    required this.onPressed,
+    this.iconOnly = false,
+  });
   final VoidCallback? onPressed;
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
     final design = FccDesignColors.of(context);
+    if (iconOnly) {
+      return Tooltip(
+        message: 'Lesson',
+        child: FilledButton(
+          style: FilledButton.styleFrom(padding: EdgeInsets.zero)
+              .merge(Theme.of(context).outlinedButtonTheme.style)
+              .merge(
+                FccTheme.surfaceButtonStyle(
+                  context,
+                  fill: design.neutralTile,
+                  pressed: Theme.of(context).colorScheme.surfaceContainer,
+                  foreground: design.accentText,
+                ),
+              )
+              .merge(FilledButton.styleFrom(fixedSize: const Size.square(50))),
+          onPressed: onPressed,
+          child: const Icon(CupertinoIcons.book, size: 22),
+        ),
+      );
+    }
     return ChallengeButton(
       label: 'Lesson',
       leadingIcon: CupertinoIcons.book,
