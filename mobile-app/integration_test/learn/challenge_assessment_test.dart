@@ -281,9 +281,14 @@ void main() {
         tester.widget<Questions>(find.byType(Questions)).validated,
         isTrue,
       );
-      await _tapButton(tester, 'Try again');
-      expect(tester.widget<Questions>(find.byType(Questions)).selected, [null]);
+      expect(find.text('Try again'), findsNothing);
+
       await _answer(tester, 0);
+      expect(
+        tester.widget<Questions>(find.byType(Questions)).validated,
+        isFalse,
+      );
+      expect(find.byType(AnswerFeedback), findsNothing);
       await _tapButton(tester, 'Check answer');
       expect(
         tester.widget<QuizResultCard>(find.byType(QuizResultCard)).passed,

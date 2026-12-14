@@ -20,17 +20,20 @@ class LessonButton extends StatelessWidget {
       return Tooltip(
         message: 'Lesson',
         child: FilledButton(
-          style: FilledButton.styleFrom(padding: EdgeInsets.zero)
-              .merge(Theme.of(context).outlinedButtonTheme.style)
-              .merge(
-                FccTheme.surfaceButtonStyle(
-                  context,
-                  fill: design.neutralTile,
-                  pressed: Theme.of(context).colorScheme.surfaceContainer,
-                  foreground: design.accentText,
+          // ButtonStyle.merge keeps the receiver's values, so the surface
+          // style goes first and the sizing only fills what it leaves empty.
+          style:
+              FccTheme.surfaceButtonStyle(
+                context,
+                fill: design.neutralTile,
+                pressed: Theme.of(context).colorScheme.surfaceContainer,
+                foreground: design.accentText,
+              ).merge(
+                FilledButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  fixedSize: const Size.square(50),
                 ),
-              )
-              .merge(FilledButton.styleFrom(fixedSize: const Size.square(50))),
+              ),
           onPressed: onPressed,
           child: const Icon(CupertinoIcons.book, size: 22),
         ),

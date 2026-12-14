@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TheoryState {
 
- List<QuestionItem> get questions; List<int?> get selected; int get current; TheoryStage get stage; List<bool> get results; bool get passed;
+ List<QuestionItem> get questions; List<int?> get selected; int get current; TheoryStage get stage; List<bool> get results; List<int?> get graded; bool get passed;
 /// Create a copy of TheoryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $TheoryStateCopyWith<TheoryState> get copyWith => _$TheoryStateCopyWithImpl<Theo
 @override
 bool operator ==(Object other) {
   final _this = this as TheoryState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TheoryState&&const DeepCollectionEquality().equals(other.questions, _this.questions)&&const DeepCollectionEquality().equals(other.selected, _this.selected)&&(identical(other.current, _this.current) || other.current == _this.current)&&(identical(other.stage, _this.stage) || other.stage == _this.stage)&&const DeepCollectionEquality().equals(other.results, _this.results)&&(identical(other.passed, _this.passed) || other.passed == _this.passed));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TheoryState&&const DeepCollectionEquality().equals(other.questions, _this.questions)&&const DeepCollectionEquality().equals(other.selected, _this.selected)&&(identical(other.current, _this.current) || other.current == _this.current)&&(identical(other.stage, _this.stage) || other.stage == _this.stage)&&const DeepCollectionEquality().equals(other.results, _this.results)&&const DeepCollectionEquality().equals(other.graded, _this.graded)&&(identical(other.passed, _this.passed) || other.passed == _this.passed));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TheoryState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.questions),const DeepCollectionEquality().hash(_this.selected),_this.current,_this.stage,const DeepCollectionEquality().hash(_this.results),_this.passed);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.questions),const DeepCollectionEquality().hash(_this.selected),_this.current,_this.stage,const DeepCollectionEquality().hash(_this.results),const DeepCollectionEquality().hash(_this.graded),_this.passed);
 }
 
 @override
 String toString() {
   final _this = this as TheoryState;
-  return 'TheoryState(questions: ${_this.questions}, selected: ${_this.selected}, current: ${_this.current}, stage: ${_this.stage}, results: ${_this.results}, passed: ${_this.passed})';
+  return 'TheoryState(questions: ${_this.questions}, selected: ${_this.selected}, current: ${_this.current}, stage: ${_this.stage}, results: ${_this.results}, graded: ${_this.graded}, passed: ${_this.passed})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $TheoryStateCopyWith<$Res>  {
   factory $TheoryStateCopyWith(TheoryState value, $Res Function(TheoryState) _then) = _$TheoryStateCopyWithImpl;
 @useResult
 $Res call({
- List<QuestionItem> questions, List<int?> selected, int current, TheoryStage stage, List<bool> results, bool passed
+ List<QuestionItem> questions, List<int?> selected, int current, TheoryStage stage, List<bool> results, List<int?> graded, bool passed
 });
 
 
@@ -68,14 +68,15 @@ class _$TheoryStateCopyWithImpl<$Res>
 
 /// Create a copy of TheoryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? questions = null,Object? selected = null,Object? current = null,Object? stage = null,Object? results = null,Object? passed = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? questions = null,Object? selected = null,Object? current = null,Object? stage = null,Object? results = null,Object? graded = null,Object? passed = null,}) {
   return _then(TheoryState(
 questions: null == questions ? _self.questions : questions // ignore: cast_nullable_to_non_nullable
 as List<QuestionItem>,selected: null == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
 as List<int?>,current: null == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
 as int,stage: null == stage ? _self.stage : stage // ignore: cast_nullable_to_non_nullable
 as TheoryStage,results: null == results ? _self.results : results // ignore: cast_nullable_to_non_nullable
-as List<bool>,passed: null == passed ? _self.passed : passed // ignore: cast_nullable_to_non_nullable
+as List<bool>,graded: null == graded ? _self.graded : graded // ignore: cast_nullable_to_non_nullable
+as List<int?>,passed: null == passed ? _self.passed : passed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -161,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<QuestionItem> questions,  List<int?> selected,  int current,  TheoryStage stage,  List<bool> results,  bool passed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<QuestionItem> questions,  List<int?> selected,  int current,  TheoryStage stage,  List<bool> results,  List<int?> graded,  bool passed)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TheoryState() when $default != null:
-return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.results,_that.passed);case _:
+return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.results,_that.graded,_that.passed);case _:
   return orElse();
 
 }
@@ -182,10 +183,10 @@ return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.r
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<QuestionItem> questions,  List<int?> selected,  int current,  TheoryStage stage,  List<bool> results,  bool passed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<QuestionItem> questions,  List<int?> selected,  int current,  TheoryStage stage,  List<bool> results,  List<int?> graded,  bool passed)  $default,) {final _that = this;
 switch (_that) {
 case _TheoryState():
-return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.results,_that.passed);case _:
+return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.results,_that.graded,_that.passed);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +203,10 @@ return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.r
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<QuestionItem> questions,  List<int?> selected,  int current,  TheoryStage stage,  List<bool> results,  bool passed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<QuestionItem> questions,  List<int?> selected,  int current,  TheoryStage stage,  List<bool> results,  List<int?> graded,  bool passed)?  $default,) {final _that = this;
 switch (_that) {
 case _TheoryState() when $default != null:
-return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.results,_that.passed);case _:
+return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.results,_that.graded,_that.passed);case _:
   return null;
 
 }
@@ -217,7 +218,7 @@ return $default(_that.questions,_that.selected,_that.current,_that.stage,_that.r
 
 
 class _TheoryState extends TheoryState {
-  const _TheoryState({required  List<QuestionItem> questions, required  List<int?> selected, this.current = 0, this.stage = TheoryStage.answering,  List<bool> results = const [], this.passed = false}): _questions = questions,_selected = selected,_results = results,super._();
+  const _TheoryState({required  List<QuestionItem> questions, required  List<int?> selected, this.current = 0, this.stage = TheoryStage.answering,  List<bool> results = const [],  List<int?> graded = const [], this.passed = false}): _questions = questions,_selected = selected,_results = results,_graded = graded,super._();
   
 
  final  List<QuestionItem> _questions;
@@ -243,6 +244,13 @@ class _TheoryState extends TheoryState {
   return EqualUnmodifiableListView(_results);
 }
 
+ final  List<int?> _graded;
+@override@JsonKey() List<int?> get graded {
+  if (_graded is EqualUnmodifiableListView) return _graded;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_graded);
+}
+
 @override@JsonKey() final  bool passed;
 
 /// Create a copy of TheoryState
@@ -255,18 +263,18 @@ _$TheoryStateCopyWith<_TheoryState> get copyWith => __$TheoryStateCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TheoryState&&const DeepCollectionEquality().equals(other.questions, _questions)&&const DeepCollectionEquality().equals(other.selected, _selected)&&(identical(other.current, current) || other.current == current)&&(identical(other.stage, stage) || other.stage == stage)&&const DeepCollectionEquality().equals(other.results, _results)&&(identical(other.passed, passed) || other.passed == passed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TheoryState&&const DeepCollectionEquality().equals(other.questions, _questions)&&const DeepCollectionEquality().equals(other.selected, _selected)&&(identical(other.current, current) || other.current == current)&&(identical(other.stage, stage) || other.stage == stage)&&const DeepCollectionEquality().equals(other.results, _results)&&const DeepCollectionEquality().equals(other.graded, _graded)&&(identical(other.passed, passed) || other.passed == passed));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_questions),const DeepCollectionEquality().hash(_selected),current,stage,const DeepCollectionEquality().hash(_results),passed);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_questions),const DeepCollectionEquality().hash(_selected),current,stage,const DeepCollectionEquality().hash(_results),const DeepCollectionEquality().hash(_graded),passed);
 }
 
 @override
 String toString() {
-    return 'TheoryState(questions: $questions, selected: $selected, current: $current, stage: $stage, results: $results, passed: $passed)';
+    return 'TheoryState(questions: $questions, selected: $selected, current: $current, stage: $stage, results: $results, graded: $graded, passed: $passed)';
 }
 
 
@@ -277,7 +285,7 @@ abstract mixin class _$TheoryStateCopyWith<$Res> implements $TheoryStateCopyWith
   factory _$TheoryStateCopyWith(_TheoryState value, $Res Function(_TheoryState) _then) = __$TheoryStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<QuestionItem> questions, List<int?> selected, int current, TheoryStage stage, List<bool> results, bool passed
+ List<QuestionItem> questions, List<int?> selected, int current, TheoryStage stage, List<bool> results, List<int?> graded, bool passed
 });
 
 
@@ -294,14 +302,15 @@ class __$TheoryStateCopyWithImpl<$Res>
 
 /// Create a copy of TheoryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? questions = null,Object? selected = null,Object? current = null,Object? stage = null,Object? results = null,Object? passed = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? questions = null,Object? selected = null,Object? current = null,Object? stage = null,Object? results = null,Object? graded = null,Object? passed = null,}) {
   return _then(_TheoryState(
 questions: null == questions ? _self._questions : questions // ignore: cast_nullable_to_non_nullable
 as List<QuestionItem>,selected: null == selected ? _self._selected : selected // ignore: cast_nullable_to_non_nullable
 as List<int?>,current: null == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
 as int,stage: null == stage ? _self.stage : stage // ignore: cast_nullable_to_non_nullable
 as TheoryStage,results: null == results ? _self._results : results // ignore: cast_nullable_to_non_nullable
-as List<bool>,passed: null == passed ? _self.passed : passed // ignore: cast_nullable_to_non_nullable
+as List<bool>,graded: null == graded ? _self._graded : graded // ignore: cast_nullable_to_non_nullable
+as List<int?>,passed: null == passed ? _self.passed : passed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

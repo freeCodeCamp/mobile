@@ -19,10 +19,14 @@ abstract class TheoryState with _$TheoryState {
     @Default(0) int current,
     @Default(TheoryStage.answering) TheoryStage stage,
     @Default([]) List<bool> results,
+    @Default([]) List<int?> graded,
     @Default(false) bool passed,
   }) = _TheoryState;
 
   int get correct => results.where((correct) => correct).length;
+
+  // Review shows feedback until the reader changes any answer.
+  bool get showsFeedback => stage == TheoryStage.review && graded.isNotEmpty;
 }
 
 @riverpod
@@ -42,8 +46,11 @@ class TheoryNotifier extends _$TheoryNotifier {
       ref.read(learnAssessmentServiceProvider);
 
   void select(int question, int answer) {
-    if (state.stage != TheoryStage.answering) return;
-    state = state.copyWith(selected: [...state.selected]..[question] = answer);
+    if (state.selected[question] == answer) return;
+    state = state.copyWith(
+      selected: [...state.selected]..[question] = answer,
+      graded: const [],
+    );
   }
 
   void show(int index) => state = state.copyWith(current: index);
@@ -62,6 +69,7 @@ class TheoryNotifier extends _$TheoryNotifier {
     state = state.copyWith(
       stage: TheoryStage.results,
       results: results,
+      graded: [...state.selected],
       passed: _service.lessonPassed(results),
     );
     return true;
@@ -69,11 +77,4 @@ class TheoryNotifier extends _$TheoryNotifier {
 
   void review() =>
       state = state.copyWith(stage: TheoryStage.review, current: 0);
-
-  void showResults() => state = state.copyWith(stage: TheoryStage.results);
-
-  void reset() => state = TheoryState(
-    questions: state.questions,
-    selected: List.filled(state.questions.length, null),
-  );
 }

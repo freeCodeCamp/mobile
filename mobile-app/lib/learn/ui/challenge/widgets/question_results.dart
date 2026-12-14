@@ -4,18 +4,20 @@ import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/models/question_model.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/parsed_html.dart';
 
-// One row per question with a right or wrong mark. Answers are reviewed
-// question by question, where the options give the context.
+// One row per question with a right or wrong mark and the chosen answer. The
+// review shows the other options for the full context.
 class QuestionResults extends StatelessWidget {
   const QuestionResults({
     super.key,
     required this.questions,
     required this.results,
+    required this.selected,
     this.plainCodeBlocks = false,
   });
 
   final List<QuestionItem> questions;
   final List<bool> results;
+  final List<int?> selected;
   final bool plainCodeBlocks;
 
   @override
@@ -59,17 +61,22 @@ class QuestionResults extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        ParsedHtml(
-                          question.text,
-                          plainCodeBlocks: plainCodeBlocks,
-                          customStyles: {
-                            '*': Style(
-                              fontSize: FontSize(16),
-                              lineHeight: const LineHeight(1.4),
-                            ),
-                            'p': Style(margin: Margins.zero),
-                            'div': Style(margin: Margins.zero),
-                          },
+                        _html(question.text),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Your answer:',
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.4,
+                            color: results[i]
+                                ? colors.onSurfaceVariant
+                                : colors.error,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        _html(
+                          question.answers[selected[i]!].answer,
+                          color: results[i] ? null : colors.error,
                         ),
                       ],
                     ),
@@ -82,4 +89,18 @@ class QuestionResults extends StatelessWidget {
       ),
     );
   }
+
+  Widget _html(String html, {Color? color}) => ParsedHtml(
+    html,
+    plainCodeBlocks: plainCodeBlocks,
+    customStyles: {
+      '*': Style(
+        color: color,
+        fontSize: FontSize(16),
+        lineHeight: const LineHeight(1.4),
+      ),
+      'p': Style(margin: Margins.zero),
+      'div': Style(margin: Margins.zero),
+    },
+  );
 }

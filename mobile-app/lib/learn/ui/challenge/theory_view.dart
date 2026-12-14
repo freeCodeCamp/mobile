@@ -67,11 +67,6 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
     }
   }
 
-  void _retry() {
-    _notifier.reset();
-    _top();
-  }
-
   void _back() {
     if (ref.read(_provider).stage == TheoryStage.results) {
       _notifier.review();
@@ -113,7 +108,6 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
         appBar: challengeAppBar(
           context,
           title: challenge.title,
-          subtitle: results ? 'Results' : null,
           leading: BackButton(onPressed: _back),
           actions: [
             if (completed)
@@ -168,14 +162,14 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
                       QuestionResults(
                         questions: state.questions,
                         results: state.results,
+                        selected: state.selected,
                       ),
                     ] else
                       Questions(
                         questions: state.questions,
                         selected: state.selected,
                         currentIndex: state.current,
-                        validated: state.stage == TheoryStage.review,
-                        enabled: state.stage == TheoryStage.answering,
+                        validated: state.showsFeedback,
                         onChanged: _notifier.select,
                       ),
                   ],
@@ -194,29 +188,13 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
                         label: 'Continue',
                         buttonStyle: _buttonStyle(),
                       )
-                    : Row(
-                        children: [
-                          Expanded(
-                            child: ChallengeButton(
-                              label: 'Try again',
-                              secondary: true,
-                              style: _buttonStyle(secondary: true),
-                              onPressed: _retry,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            flex: 2,
-                            child: ChallengeButton(
-                              label: 'Review answers',
-                              style: _buttonStyle(),
-                              onPressed: () {
-                                _notifier.review();
-                                _top();
-                              },
-                            ),
-                          ),
-                        ],
+                    : ChallengeButton(
+                        label: 'Review answers',
+                        style: _buttonStyle(),
+                        onPressed: () {
+                          _notifier.review();
+                          _top();
+                        },
                       )
               : _navigation(state),
         ),
@@ -226,6 +204,7 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
 
   ButtonStyle _buttonStyle({bool secondary = false}) => FilledButton.styleFrom(
     minimumSize: const Size(double.infinity, 50),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     textStyle: TextStyle(
       fontFamily: 'Lato',
       fontSize: 17,
@@ -235,7 +214,6 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
 
   Widget _navigation(TheoryState state) => LayoutBuilder(
     builder: (context, constraints) {
-      final reviewing = state.stage == TheoryStage.review;
       final last = state.current == state.questions.length - 1;
       final lesson = LessonButton(onPressed: widget.onLesson, iconOnly: true);
       final previous = ChallengeButton(
@@ -244,20 +222,12 @@ class _TheoryViewState extends ConsumerState<TheoryView> {
         style: _buttonStyle(secondary: true),
         onPressed: state.current == 0 ? null : () => _show(state.current - 1),
       );
-      // Reviewing replaces Next question: a failed attempt retries, and a
-      // passed one returns to the results to continue.
-      final next = reviewing
-          ? ChallengeButton(
-              label: state.passed ? 'See results' : 'Try again',
-              style: _buttonStyle(),
-              onPressed: state.passed ? _notifier.showResults : _retry,
-            )
-          : ChallengeButton(
-              label: last ? 'Check answer' : 'Next question',
-              style: _buttonStyle(),
-              trailingIcon: last ? null : Icons.arrow_forward,
-              onPressed: last ? _check : () => _show(state.current + 1),
-            );
+      final next = ChallengeButton(
+        label: last ? 'Check answer' : 'Next question',
+        style: _buttonStyle(),
+        trailingIcon: last ? null : Icons.arrow_forward,
+        onPressed: last ? _check : () => _show(state.current + 1),
+      );
       // Keep full labels at enlarged text sizes without squeezing the actions.
       if (constraints.maxWidth < 360 &&
           MediaQuery.textScalerOf(context).scale(16) > 20) {
