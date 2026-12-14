@@ -255,7 +255,7 @@ void main() {
     expect(blockLabelText(BlockLabel.warmup), 'warm-up');
   });
 
-  test('CTA labels number steps and theories, never single-unit blocks', () {
+  test('CTA labels number steps and lessons, never single-unit blocks', () {
     Block of(BlockLabel label, {BlockLayout? layout}) => _block.copyWith(
       label: label,
       layout: layout ?? _block.layout,
@@ -268,11 +268,11 @@ void main() {
         resolveLearningAction([block], done)!.label();
 
     final lecture = of(BlockLabel.lecture);
-    expect(label(lecture, {}), 'Start theory 1');
-    expect(label(lecture, {'BlockLabel.lecture-0'}), 'Continue theory 2');
+    expect(label(lecture, {}), 'Start lesson 1');
+    expect(label(lecture, {'BlockLabel.lecture-0'}), 'Continue lesson 2');
     expect(
       label(lecture, lecture.challenges.map((c) => c.id).toSet()),
-      'Review theories',
+      'Review lessons',
     );
 
     for (final (kind, unit) in [
