@@ -346,10 +346,10 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await _pumpScreen(tester, const LoginView(), _MemoryAuth.guest());
-      // The email form stays hidden until "or use email" is tapped.
+      // The email form stays hidden until "Continue with email" is tapped.
       expect(find.text('Email'), findsNothing);
       expect(find.text('Email me a sign-in code'), findsNothing);
-      await tester.tap(find.text('or use email'));
+      await tester.tap(find.text('Continue with email'));
       await tester.pumpAndSettle();
       final label = find.text('or use email');
       final row = find.ancestor(of: label, matching: find.byType(Row)).first;
