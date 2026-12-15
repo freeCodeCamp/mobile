@@ -57,6 +57,8 @@ const superBlockIcons = {
   'javascript-v9': '$_assets/javascript.svg',
   'front-end-development-libraries-v9': '$_assets/react.svg',
   'python-v9': '$_assets/python.svg',
+  'python-programming-fundamentals': '$_assets/python.svg',
+  'algorithms-and-data-structures': '$_assets/algorithm.svg',
   'relational-databases-v9': '$_assets/database.svg',
   'back-end-development-and-apis-v9': '$_assets/api.svg',
   '2022/responsive-web-design': '$_assets/responsive-design.svg',
