@@ -34,7 +34,7 @@ final class LearningResumeNotifierProvider
 }
 
 String _$learningResumeNotifierHash() =>
-    r'f002a26d1560a5b1e9249293035767c12ade77e7';
+    r'dec997d79dd241818f7f52094b7a52da725e105b';
 
 abstract class _$LearningResumeNotifier
     extends $AsyncNotifier<LearningResume?> {

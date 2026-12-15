@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freecodecamp/auth/models/user_model.dart';
 import 'package:freecodecamp/auth/services/session_service.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
+
+import '../helpers/fake_analytics.dart';
 
 final _user = FccUserModel(
   id: 'learner',
@@ -46,23 +49,44 @@ class _SessionService extends Fake implements AuthSessionService {
 
 void main() {
   final operations =
-      <({String name, Future<void> Function(AuthNotifier) run, bool logsIn})>[
+      <
+        ({
+          String name,
+          Future<void> Function(AuthNotifier) run,
+          bool logsIn,
+          List<Object> logged,
+        })
+      >[
         (
           name: 'provider login',
           run: (auth) => auth.loginWithProvider('github'),
           logsIn: true,
+          logged: [
+            'login',
+            {'method': 'github'},
+          ],
         ),
         (
           name: 'email login',
           run: (auth) =>
               auth.loginWithEmailOtp('learner@example.invalid', '123456'),
           logsIn: true,
+          logged: [
+            'login',
+            {'method': 'email'},
+          ],
         ),
-        (name: 'sign out', run: (auth) => auth.signOut(), logsIn: false),
+        (
+          name: 'sign out',
+          run: (auth) => auth.signOut(),
+          logsIn: false,
+          logged: ['logout', <String, Object>{}],
+        ),
         (
           name: 'delete account',
           run: (auth) => auth.deleteAccount(),
           logsIn: false,
+          logged: ['account_deleted', <String, Object>{}],
         ),
       ];
 
@@ -71,8 +95,12 @@ void main() {
       '${operation.name} can finish after the auth provider is disposed',
       () async {
         final session = _SessionService(operation.logsIn ? null : _user);
+        final sink = FakeAnalyticsSink();
         final container = ProviderContainer(
-          overrides: [authSessionServiceProvider.overrideWithValue(session)],
+          overrides: [
+            authSessionServiceProvider.overrideWithValue(session),
+            analyticsProvider.overrideWithValue(AnalyticsService(sink)),
+          ],
         );
         await container.read(authProvider.future);
 
@@ -82,13 +110,18 @@ void main() {
         session.pending.complete();
 
         await completed;
+        expect(sink.logged, [operation.logged]);
       },
     );
 
     test('${operation.name} still updates an active auth provider', () async {
       final session = _SessionService(operation.logsIn ? null : _user);
+      final sink = FakeAnalyticsSink();
       final container = ProviderContainer(
-        overrides: [authSessionServiceProvider.overrideWithValue(session)],
+        overrides: [
+          authSessionServiceProvider.overrideWithValue(session),
+          analyticsProvider.overrideWithValue(AnalyticsService(sink)),
+        ],
       );
       addTearDown(container.dispose);
       await container.read(authProvider.future);
@@ -101,6 +134,7 @@ void main() {
         container.read(authProvider).value,
         operation.logsIn ? _user : null,
       );
+      expect(sink.logged, [operation.logged]);
     });
   }
 }

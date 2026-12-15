@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/services/app_preferences_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
 import 'package:freecodecamp/settings/services/app_info_service.dart';
@@ -36,8 +39,10 @@ class SettingsNotifier extends _$SettingsNotifier {
   Future<String?> setDailyReminder(bool enabled) async {
     if (state.busy || state.pendingReminder != null) return null;
     state = state.copyWith(pendingReminder: enabled);
+    final analytics = ref.read(analyticsProvider);
     try {
       await ref.read(appPreferencesProvider.notifier).setDailyReminder(enabled);
+      unawaited(analytics.learningReminderSet(enabled: enabled));
       return null;
     } on ReminderPermissionDenied {
       return 'Allow notifications in your device settings to enable reminders.';

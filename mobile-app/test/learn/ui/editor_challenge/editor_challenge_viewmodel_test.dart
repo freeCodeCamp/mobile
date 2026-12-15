@@ -8,6 +8,9 @@ import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/learn/repositories/prefs_repository.dart';
 import 'package:freecodecamp/learn/services/test_runner_service.dart';
 import 'package:freecodecamp/learn/ui/editor_challenge/editor_challenge_viewmodel.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
+
+import '../../../helpers/fake_analytics.dart';
 
 class _FakePrefs implements LearnPrefsRepository {
   final store = <String, String>{};
@@ -28,6 +31,7 @@ class _FakeRunner extends LearnTestRunnerService {
   final messages = StreamController<String>.broadcast();
   var evaluateCalls = 0;
   var runCalls = 0;
+  List<TestResult> results = const [];
   Object? transpileError;
   Future<String?> Function(String code) onEvaluate = (_) async => null;
   var pythonCalls = 0;
@@ -72,7 +76,7 @@ class _FakeRunner extends LearnTestRunnerService {
       final error = await evaluate(userCode);
       if (error != null) onConsole?.call(error);
     }
-    return [];
+    return results;
   }
 }
 
@@ -107,6 +111,7 @@ class _Harness {
     container = ProviderContainer(
       overrides: [
         learnPrefsRepositoryProvider.overrideWithValue(_FakePrefs()),
+        analyticsProvider.overrideWithValue(AnalyticsService(analytics)),
         learnTestRunnerServiceProvider(
           runner.workerType,
         ).overrideWith((ref) async => runner),
@@ -119,6 +124,7 @@ class _Harness {
 
   final Challenge challenge;
   final _FakeRunner runner;
+  final analytics = FakeAnalyticsSink();
   late final ProviderContainer container;
 
   EditorChallengeNotifier get notifier =>
@@ -424,6 +430,53 @@ void main() {
         async.elapse(const Duration(seconds: 2));
 
         expect(harness.state.userConsole, ['seed']);
+      });
+    });
+  });
+
+  group('EditorChallengeNotifier analytics', () {
+    test('should log challenge_tests_run with the failed test count', () {
+      _withHarness((harness, async) {
+        harness.runner.results = [
+          (pass: true, err: null),
+          (pass: false, err: null),
+          (pass: false, err: null),
+        ];
+        unawaited(harness.notifier.runTests());
+        async.elapse(const Duration(seconds: 1));
+
+        expect(harness.analytics.logged, [
+          [
+            'challenge_tests_run',
+            {
+              'challenge_id': 'challenge-id',
+              'superblock': 'super-block',
+              'block': 'block',
+              'challenge_type': 1,
+              'passed': 'false',
+              'failed_tests': 2,
+            },
+          ],
+        ]);
+      });
+    });
+
+    test('should log code_reset after the code is reset', () {
+      _withHarness((harness, async) {
+        unawaited(harness.notifier.reset());
+        async.elapse(const Duration(seconds: 1));
+
+        expect(harness.analytics.logged, [
+          [
+            'code_reset',
+            {
+              'challenge_id': 'challenge-id',
+              'superblock': 'super-block',
+              'block': 'block',
+              'challenge_type': 1,
+            },
+          ],
+        ]);
       });
     });
   });
