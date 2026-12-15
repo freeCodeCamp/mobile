@@ -50,6 +50,7 @@ class Questions extends StatelessWidget {
               ),
               for (final tag in ['body', 'div', 'p'])
                 tag: Style(margin: Margins.zero, padding: HtmlPaddings.zero),
+              'code': Style(fontSize: FontSize(17)),
               'pre': Style(margin: Margins.only(top: 16)),
               'strong': Style(fontWeight: FontWeight.w800),
               'b': Style(fontWeight: FontWeight.w800),
