@@ -327,7 +327,6 @@ class _QuizViewState extends ConsumerState<QuizView> {
         passed: quiz.passed,
         correct: quiz.correct,
         total: quiz.questions.length,
-        requiredCorrect: quiz.requiredCorrect,
       ),
       const SizedBox(height: 20),
       Text(

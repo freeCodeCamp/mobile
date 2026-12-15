@@ -6,6 +6,8 @@ import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/learn/models/curriculum_model.dart';
 import 'package:freecodecamp/learn/models/question_model.dart';
 import 'package:freecodecamp/learn/ui/challenge/lesson_viewmodel.dart';
+import 'package:freecodecamp/learn/ui/challenge/theory_view.dart';
+import 'package:freecodecamp/learn/ui/challenge/theory_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/assignment_tile.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_layout.dart';
@@ -42,14 +44,39 @@ class _LessonViewState extends ConsumerState<LessonView> {
   List<bool> get _assignments => _state.assignments;
   var _scroll = ScrollController(keepScrollOffset: false);
   double _lessonOffset = 0;
-  late final _review = ReviewController(widget.challenge.nodules)
-    ..addListener(_onTopicChanged);
-  void _onTopicChanged() {
-    if (mounted) setState(() {});
-  }
+  // Headings can live in the description or in nodules, depending on the page.
+  late final _topicNodules = [
+    if (widget.challenge.description.isNotEmpty)
+      Nodule.paragraph(contents: widget.challenge.description),
+    ...widget.challenge.nodules,
+  ];
+  late final _review = ReviewController(
+    _isLanguageTask ? const [] : _topicNodules,
+  );
+  bool get _isLanguageTask =>
+      widget.challenge.challengeType == 19 &&
+      isLanguageSuperBlock(widget.block.superBlock);
 
   int? get _current => _state.current;
   bool _transcript = false;
+  // Theory questions are answered together and checked once at the end.
+  bool _questionsOpen = false;
+
+  void _openQuestions() {
+    if (_scroll.hasClients) _lessonOffset = _scroll.position.pixels;
+    setState(() => _questionsOpen = true);
+  }
+
+  void _closeQuestions() => setState(() {
+    // The lesson list is out of the tree while the quiz shows, so its
+    // controller can be replaced to restore the reading position.
+    _scroll.dispose();
+    _scroll = ScrollController(
+      initialScrollOffset: _lessonOffset,
+      keepScrollOffset: false,
+    );
+    _questionsOpen = false;
+  });
 
   void _toggleTranscript() => setState(() => _transcript = !_transcript);
   bool get _reviewed => _state.reviewed;
@@ -130,6 +157,18 @@ class _LessonViewState extends ConsumerState<LessonView> {
     final languageTask =
         challenge.challengeType == 19 &&
         isLanguageSuperBlock(widget.block.superBlock);
+    if (!languageTask && challenge.questions.isNotEmpty) {
+      // Keeps answers and results while the reader goes back to the lesson.
+      ref.listen(theoryProvider(challenge), (_, _) {});
+    }
+    if (_questionsOpen && !languageTask) {
+      return TheoryView(
+        key: ValueKey(challenge.id),
+        challenge: challenge,
+        block: widget.block,
+        onLesson: _closeQuestions,
+      );
+    }
     final hasConfirmations = review || challenge.assignments.isNotEmpty;
     final shortViewport = MediaQuery.sizeOf(context).height < 600;
     final index = widget.block.challenges.indexWhere(
@@ -150,12 +189,10 @@ class _LessonViewState extends ConsumerState<LessonView> {
         ),
         const SizedBox(height: 16),
       ],
-      if (!languageTask && challenge.description.isNotEmpty)
-        ParsedHtml(challenge.description),
-      if (challenge.nodules.isNotEmpty)
-        review
-            ? ReviewContent(nodules: challenge.nodules, controller: _review)
-            : ExampleEditor(nodules: challenge.nodules),
+      if (languageTask)
+        ExampleEditor(nodules: challenge.nodules)
+      else
+        ReviewContent(nodules: _topicNodules, controller: _review),
       if (!languageTask && challenge.transcript.isNotEmpty)
         HtmlCard(
           title: 'Transcript',
@@ -195,14 +232,12 @@ class _LessonViewState extends ConsumerState<LessonView> {
         title: languageTask ? challenge.title : widget.block.name,
         subtitle: current == null && languageTask
             ? widget.block.name
-            : current == null && review && _review.topicCount > 0
-            ? 'Topic ${_review.selected + 1} of ${_review.topicCount}'
             : current == null
-            ? '${review
-                  ? 'Review'
-                  : widget.block.label == BlockLabel.lecture
-                  ? 'Theory'
-                  : 'Lesson'} ${index + 1} of ${widget.block.challenges.length}'
+            ? widget.block.challenges.length == 1
+                  ? null
+                  : '${review ? 'Review' : 'Lesson'} ${index + 1} of ${widget.block.challenges.length}'
+            : _questions.length == 1
+            ? null
             : 'Question ${current + 1} of ${_questions.length}',
       ),
       body: SafeArea(
@@ -243,7 +278,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
                         minHeight: 3,
                       ),
                     ),
-                  if (current == null && review && _review.topicCount > 0)
+                  if (current == null && _review.topicCount > 0)
                     ReviewTopics(controller: _review),
                   if (languageTask && challenge.description.isNotEmpty)
                     DescriptionPanel(
@@ -330,7 +365,9 @@ class _LessonViewState extends ConsumerState<LessonView> {
                   label: 'Continue to questions',
                   style: _buttonStyle(context),
                   onPressed: _assignmentsDone
-                      ? () => _show(_state.firstPendingQuestion)
+                      ? languageTask
+                            ? () => _show(_state.firstPendingQuestion)
+                            : _openQuestions
                       : null,
                 ),
               )

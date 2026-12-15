@@ -80,7 +80,18 @@ class _FccCodeBlockState extends State<FccCodeBlock> {
     final colors = theme.colorScheme;
     final palette = _CodePalette(theme);
     if (widget.plain) {
-      return _code(colors, palette, padding: const EdgeInsets.only(bottom: 12));
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Container(
+          width: double.infinity,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: FccDesignColors.of(context).codeSurface,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: _code(colors, palette),
+        ),
+      );
     }
     final compact = !widget.code.contains('\n');
     final language = switch (widget.language.trim().toLowerCase()) {

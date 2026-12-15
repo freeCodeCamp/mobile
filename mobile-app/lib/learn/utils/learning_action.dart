@@ -36,7 +36,7 @@ String? _singleUnit(Block block) => switch (block.label) {
 };
 
 String _numberedUnit(Block block) => switch (block.label) {
-  BlockLabel.lecture => 'theory',
+  BlockLabel.lecture => 'lesson',
   _ => block.layout == BlockLayout.challengeDialogue ? 'task' : 'step',
 };
 
@@ -46,17 +46,11 @@ String pluralUnit(String unit) => switch (unit) {
   _ => '${unit}s',
 };
 
-// Progress counts say lessons for lecture blocks; CTA labels keep the theory wording.
-String _countUnit(Block block) => switch (block.label) {
-  BlockLabel.lecture => 'lesson',
-  _ => _numberedUnit(block),
-};
-
 // '11 steps', '2 lessons'; null for single-unit blocks, which show no count.
 String? blockUnitCount(Block block, {int? done}) {
   if (_singleUnit(block) != null) return null;
   final total = block.challenges.length;
-  final unit = _countUnit(block);
+  final unit = _numberedUnit(block);
   final units = '$total ${total == 1 ? unit : pluralUnit(unit)}';
   return done == null ? units : '$done of $units';
 }

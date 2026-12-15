@@ -107,7 +107,7 @@ class _ReviewTopicsState extends State<ReviewTopics> {
     listenable: controller,
     builder: (context, _) {
       return Semantics(
-        label: 'Review topics',
+        label: 'Topics',
         container: true,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -122,6 +122,7 @@ class _ReviewTopicsState extends State<ReviewTopics> {
                       key: _keys[index],
                       label: Text(section.title!),
                       selected: index == controller.selected,
+                      showCheckmark: false,
                       tooltip:
                           'Jump to topic ${index + 1} of ${controller.topicCount}',
                       onSelected: (_) => controller.select(index),
@@ -212,7 +213,16 @@ List<_ReviewSection> _group(List<Nodule> nodules) {
       current.nodules.add(nodule);
       continue;
     }
-    final fragment = html.parseFragment(nodule.contents);
+    final parsed = html.parseFragment(nodule.contents);
+    // Theory descriptions arrive wrapped in one <section>; headings sit inside.
+    final fragment =
+        parsed.children.length == 1 &&
+            parsed.children.single.localName == 'section'
+        ? (dom.DocumentFragment()
+            ..nodes.addAll(
+              parsed.children.single.nodes.map((n) => n.clone(true)),
+            ))
+        : parsed;
     if (!fragment.children.any((element) => element.localName == 'h2')) {
       current.nodules.add(nodule);
       continue;
