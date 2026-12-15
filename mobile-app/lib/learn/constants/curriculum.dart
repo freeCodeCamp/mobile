@@ -13,6 +13,12 @@ const chapterBasedSuperBlocks = [
   'python-v9',
 ];
 
+const pythonV9SuperBlock = 'python-v9';
+const pythonV9MigrationTargets = [
+  'python-programming-fundamentals',
+  'algorithms-and-data-structures',
+];
+
 final _languageSuperBlock = RegExp(
   r'(english-for-developers|professional-(spanish|chinese))$',
 );

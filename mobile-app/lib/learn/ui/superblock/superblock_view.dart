@@ -106,11 +106,18 @@ class _SuperBlockViewState extends ConsumerState<SuperBlockView> {
                   16,
                   32 + MediaQuery.paddingOf(context).bottom,
                 ),
-                header: _CourseHero(
-                  title: title ?? 'Course',
-                  blocks: [
-                    for (final b in blocks)
-                      if (b.label != BlockLabel.exam) b,
+                header: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.dashedName == pythonV9SuperBlock)
+                      const _PythonMigrationPromoCard(),
+                    _CourseHero(
+                      title: title ?? 'Course',
+                      blocks: [
+                        for (final b in blocks)
+                          if (b.label != BlockLabel.exam) b,
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -172,6 +179,7 @@ class _Chapters extends ConsumerWidget {
         32 + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
+        if (superBlock == pythonV9SuperBlock) const _PythonMigrationPromoCard(),
         _CourseHero(title: title, blocks: blocks, chapters: this.chapters),
         if (chapters.isEmpty)
           const Padding(
@@ -202,6 +210,69 @@ class _Chapters extends ConsumerWidget {
               ),
             ),
       ],
+    );
+  }
+}
+
+class _PythonMigrationPromoCard extends ConsumerWidget {
+  const _PythonMigrationPromoCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final targets = ref.watch(pythonMigrationTargetsProvider);
+    if (targets.isEmpty) return const SizedBox.shrink();
+
+    final design = FccDesignColors.of(context);
+    final foreground = design.onInfoContainer;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+      decoration: BoxDecoration(
+        color: design.infoContainer,
+        border: Border.all(color: design.infoBorder),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Try out the new Python curriculum',
+            style: TextStyle(
+              color: foreground,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          for (final target in targets)
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => LearnSuperBlockRoute(
+                superBlock: target.dashedName,
+              ).push<void>(context),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        target.title,
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          decoration: TextDecoration.underline,
+                          decorationColor: foreground,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, color: foreground),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

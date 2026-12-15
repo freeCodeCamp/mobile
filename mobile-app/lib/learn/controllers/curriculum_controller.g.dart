@@ -50,6 +50,54 @@ final class CurriculumStagesProvider
 
 String _$curriculumStagesHash() => r'6be95266c53363ce05098ff83b205333640704d7';
 
+@ProviderFor(pythonMigrationTargets)
+final pythonMigrationTargetsProvider = PythonMigrationTargetsProvider._();
+
+final class PythonMigrationTargetsProvider
+    extends
+        $FunctionalProvider<
+          List<SuperBlockSummary>,
+          List<SuperBlockSummary>,
+          List<SuperBlockSummary>
+        >
+    with $Provider<List<SuperBlockSummary>> {
+  PythonMigrationTargetsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pythonMigrationTargetsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pythonMigrationTargetsHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<SuperBlockSummary>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<SuperBlockSummary> create(Ref ref) {
+    return pythonMigrationTargets(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<SuperBlockSummary> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<SuperBlockSummary>>(value),
+    );
+  }
+}
+
+String _$pythonMigrationTargetsHash() =>
+    r'44bb03f3153b84b627d9309585287e1142256425';
+
 @ProviderFor(superBlock)
 final superBlockProvider = SuperBlockFamily._();
 

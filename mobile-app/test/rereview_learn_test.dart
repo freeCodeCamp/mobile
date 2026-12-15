@@ -26,6 +26,7 @@ import 'package:freecodecamp/learn/ui/widgets/learn_presentation.dart';
 import 'package:freecodecamp/learn/utils/learning_action.dart';
 import 'package:freecodecamp/services/audio_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
+import 'package:freecodecamp/services/remote_config_service.dart';
 import 'package:go_router/go_router.dart' hide Block;
 import 'package:timezone/data/latest.dart' as tz;
 
@@ -144,6 +145,13 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         authProvider.overrideWith(() => _Auth(user)),
+        remoteConfigProvider.overrideWithValue(
+          const RemoteConfig(
+            activationOverrides: {},
+            pythonV9MigrationPromo: false,
+            minAppVersion: '1.0.0',
+          ),
+        ),
         audioHandlerProvider.overrideWithValue(_Audio()),
         curriculumStagesProvider.overrideWith(
           (ref) async => [
