@@ -7,6 +7,8 @@ String get curriculumDataUrl =>
     dotenv.getBool('DEVELOPMENT_MODE', fallback: false) ? _devUrl : _prodUrl;
 
 const chapterBasedSuperBlocks = [
+  'python-programming-fundamentals',
+  'algorithms-and-data-structures',
   'responsive-web-design-v9',
   'javascript-v9',
   'a1-professional-spanish',
