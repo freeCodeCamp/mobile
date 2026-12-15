@@ -58,7 +58,7 @@ final class TheoryNotifierProvider
   }
 }
 
-String _$theoryNotifierHash() => r'03784bd92597ce58dda99784343032a06f326211';
+String _$theoryNotifierHash() => r'4ab0530c031abd162b97a7938b2b326cfe81d8e0';
 
 final class TheoryNotifierFamily extends $Family
     with
