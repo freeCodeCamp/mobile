@@ -661,6 +661,11 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
     );
   }
 
+  String get _outputLabel =>
+      widget.challenge.challengeFiles.any((f) => f.isPython)
+      ? 'Terminal'
+      : 'Console';
+
   Widget _panel(EditorChallengeState state, double availableHeight) {
     final sheet = _sheet!;
     final colors = Theme.of(context).colorScheme;
@@ -676,7 +681,7 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
       _EditorSheet.tests => 'Tests',
       _EditorSheet.pass => 'Tests',
       _EditorSheet.preview => 'Preview',
-      _EditorSheet.console => 'Console',
+      _EditorSheet.console => _outputLabel,
     };
     final results = state.testResults;
     final passing = results?.where((passed) => passed).length ?? 0;
@@ -945,7 +950,7 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                           ),
                         if (hasConsole)
                           ToolButton(
-                            label: 'Console',
+                            label: _outputLabel,
                             icon: Icons.terminal_outlined,
                             selectedIcon: Icons.terminal_rounded,
                             active: _sheet == _EditorSheet.console,

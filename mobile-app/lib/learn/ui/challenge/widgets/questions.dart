@@ -44,12 +44,14 @@ class Questions extends StatelessWidget {
             plainCodeBlocks: plainCodeBlocks,
             customStyles: {
               '*': Style(
-                fontSize: FontSize(24),
+                fontSize: FontSize(20),
                 fontWeight: FontWeight.w800,
                 lineHeight: const LineHeight(1.35),
               ),
               for (final tag in ['body', 'div', 'p'])
                 tag: Style(margin: Margins.zero, padding: HtmlPaddings.zero),
+              'code': Style(fontSize: FontSize(17)),
+              'pre': Style(margin: Margins.only(top: 16)),
               'strong': Style(fontWeight: FontWeight.w800),
               'b': Style(fontWeight: FontWeight.w800),
             },

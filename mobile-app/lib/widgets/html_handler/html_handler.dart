@@ -324,12 +324,17 @@ class HTMLParser {
               ...pre.classes,
             ].map(languageClass.firstMatch).nonNulls.firstOrNull?.group(1);
 
-            return FccCodeBlock(
-              code: code.text.trimRight(),
-              language: language ?? '',
-              fontSize: customStyles['pre']?.fontSize?.value ?? 13,
-              plain: plainCodeBlocks,
-              selectable: isSelectable,
+            return Padding(
+              padding: EdgeInsets.only(
+                top: customStyles['pre']?.margin?.top?.value ?? 0,
+              ),
+              child: FccCodeBlock(
+                code: code.text.trimRight(),
+                language: language ?? '',
+                fontSize: customStyles['pre']?.fontSize?.value ?? 13,
+                plain: plainCodeBlocks,
+                selectable: isSelectable,
+              ),
             );
           },
         ),

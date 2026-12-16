@@ -42,7 +42,7 @@ final class RemoteConfigNotifierProvider
 }
 
 String _$remoteConfigNotifierHash() =>
-    r'57a4319c84867773353ffbfb431ca7016b9367e9';
+    r'051fe5806e8f0eeff161cb1301535059609ff85e';
 
 abstract class _$RemoteConfigNotifier extends $Notifier<RemoteConfig> {
   RemoteConfig build();

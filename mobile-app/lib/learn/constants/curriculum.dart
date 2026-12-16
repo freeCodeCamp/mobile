@@ -7,10 +7,18 @@ String get curriculumDataUrl =>
     dotenv.getBool('DEVELOPMENT_MODE', fallback: false) ? _devUrl : _prodUrl;
 
 const chapterBasedSuperBlocks = [
+  'python-programming-fundamentals',
+  'algorithms-and-data-structures',
   'responsive-web-design-v9',
   'javascript-v9',
   'a1-professional-spanish',
   'python-v9',
+];
+
+const pythonV9SuperBlock = 'python-v9';
+const pythonV9MigrationTargets = [
+  'python-programming-fundamentals',
+  'algorithms-and-data-structures',
 ];
 
 final _languageSuperBlock = RegExp(
@@ -57,6 +65,8 @@ const superBlockIcons = {
   'javascript-v9': '$_assets/javascript.svg',
   'front-end-development-libraries-v9': '$_assets/react.svg',
   'python-v9': '$_assets/python.svg',
+  'python-programming-fundamentals': '$_assets/python.svg',
+  'algorithms-and-data-structures': '$_assets/algorithm.svg',
   'relational-databases-v9': '$_assets/database.svg',
   'back-end-development-and-apis-v9': '$_assets/api.svg',
   '2022/responsive-web-design': '$_assets/responsive-design.svg',
