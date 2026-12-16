@@ -42,6 +42,8 @@ const hiddenExamChapters = [
   'responsive-web-design-certification-exam',
   'javascript-certification-exam',
   'python-certification-exam',
+  'python-programming-fundamentals-certification-exam',
+  'algorithms-and-data-structures-certification-exam',
 ];
 
 // NOTE: Temporary. These two exam blocks sit in block-based superblocks and
