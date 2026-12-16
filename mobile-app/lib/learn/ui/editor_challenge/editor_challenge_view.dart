@@ -19,7 +19,6 @@ import 'package:freecodecamp/learn/ui/editor_challenge/phone_ide_theme.dart';
 import 'package:freecodecamp/learn/ui/widgets/learn_presentation.dart';
 import 'package:freecodecamp/learn/ui/widgets/resizable_panel.dart';
 import 'package:freecodecamp/services/auth_service.dart';
-import 'package:phone_ide/models/textfield_data.dart';
 import 'package:phone_ide/phone_ide.dart';
 
 class EditorChallengeView extends ConsumerStatefulWidget {
@@ -208,7 +207,21 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
 
   void _editHistory(Intent intent) {
     final fieldContext = FocusManager.instance.primaryFocus?.context;
-    if (fieldContext != null) Actions.maybeInvoke(fieldContext, intent);
+    if (fieldContext == null) return;
+    if (_editor?.defaultLanguage == Ext.py.name) {
+      final editor = fieldContext.findAncestorStateOfType<EditorState>();
+      if (editor != null) {
+        // Python keyboard shortcuts and toolbar actions share PhoneIDE's history.
+        switch (intent) {
+          case UndoTextIntent():
+            editor.undo();
+          case RedoTextIntent():
+            editor.redo();
+        }
+        return;
+      }
+    }
+    Actions.maybeInvoke(fieldContext, intent);
   }
 
   void _showSheet(_EditorSheet? sheet, {bool preserveFocus = false}) {
