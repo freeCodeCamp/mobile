@@ -27,6 +27,8 @@ class LoginNotifier extends _$LoginNotifier {
         ref.read(authProvider.notifier).loginWithProvider(connection),
       );
       return null;
+    } on LoginRejectedException catch (e) {
+      return e.message;
     } catch (e) {
       return e is WebAuthenticationException && e.isUserCancelledException
           ? 'Login cancelled'
@@ -60,6 +62,8 @@ class LoginNotifier extends _$LoginNotifier {
     } on InvalidOtpException {
       if (ref.mounted) state = state.copyWith(incorrectOtp: true);
       return null;
+    } on LoginRejectedException catch (e) {
+      return e.message;
     } catch (_) {
       return 'Login failed. Please try again.';
     }

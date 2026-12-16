@@ -15,6 +15,12 @@ AuthSessionService authSessionService(Ref ref) {
 
 class InvalidOtpException implements Exception {}
 
+class LoginRejectedException implements Exception {
+  LoginRejectedException(this.message);
+
+  final String message;
+}
+
 class AuthSessionService {
   AuthSessionService(this._repo);
 
@@ -70,7 +76,19 @@ class AuthSessionService {
 
   Future<FccUserModel> _completeLogin(String accessToken) async {
     try {
-      final tokens = _extractTokens(await _repo.mobileLogin(accessToken));
+      final Response<void> res;
+      try {
+        res = await _repo.mobileLogin(accessToken);
+      } on DioException catch (e) {
+        final data = e.response?.data;
+        final message = data is Map ? data['message'] : null;
+        if (e.response?.statusCode == 401 && message is String) {
+          throw LoginRejectedException(message);
+        }
+        rethrow;
+      }
+
+      final tokens = _extractTokens(res);
       await _repo.writeTokens(tokens);
 
       final json = await _repo.fetchSessionUser();
