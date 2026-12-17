@@ -7,6 +7,7 @@ String get curriculumDataUrl =>
     dotenv.getBool('DEVELOPMENT_MODE', fallback: false) ? _devUrl : _prodUrl;
 
 const chapterBasedSuperBlocks = [
+  'html-css-javascript',
   'python-programming-fundamentals',
   'algorithms-and-data-structures',
   'responsive-web-design-v9',
@@ -42,6 +43,7 @@ const hiddenExamChapters = [
   'responsive-web-design-certification-exam',
   'javascript-certification-exam',
   'python-certification-exam',
+  'html-css-javascript-certification-exam',
   'python-programming-fundamentals-certification-exam',
   'algorithms-and-data-structures-certification-exam',
 ];
@@ -63,6 +65,7 @@ const _assets = 'assets/learn';
 const defaultSuperBlockIcon = '$_assets/graduation.svg';
 
 const superBlockIcons = {
+  'html-css-javascript': '$_assets/responsive-design.svg',
   'responsive-web-design-v9': '$_assets/responsive-design.svg',
   'javascript-v9': '$_assets/javascript.svg',
   'front-end-development-libraries-v9': '$_assets/react.svg',
