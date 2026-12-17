@@ -41,7 +41,7 @@ final class LoginNotifierProvider
   }
 }
 
-String _$loginNotifierHash() => r'ea7abe4a2c2874894151593d676f9f00c0dece52';
+String _$loginNotifierHash() => r'9f9d3b84e35b0ae0e96490ab9b2af5df9a187e57';
 
 abstract class _$LoginNotifier extends $Notifier<LoginState> {
   LoginState build();

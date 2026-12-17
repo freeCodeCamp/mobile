@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:freecodecamp/auth/models/user_model.dart';
+import 'package:freecodecamp/auth/repositories/session_repository.dart';
 import 'package:freecodecamp/auth/services/profile_service.dart';
 import 'package:freecodecamp/auth/services/session_service.dart';
 import 'package:freecodecamp/services/analytics_service.dart';
@@ -95,8 +96,11 @@ class AuthNotifier extends _$AuthNotifier {
   }
 
   Future<void> deleteAccount() async {
+    final user = state.value;
+    if (user == null) throw SessionExpiredException();
+
     final analytics = _analytics;
-    await _session.deleteAccount();
+    await _session.deleteAccount(user.id);
     if (ref.mounted) state = const AsyncData(null);
     unawaited(analytics.accountDeleted());
   }

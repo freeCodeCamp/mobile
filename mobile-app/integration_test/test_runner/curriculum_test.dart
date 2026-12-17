@@ -16,6 +16,8 @@ const _superBlocks = [
   'responsive-web-design-v9',
   'javascript-v9',
   'python-v9',
+  'python-programming-fundamentals',
+  'algorithms-and-data-structures',
   'the-odin-project',
   'dev-playground',
 ];

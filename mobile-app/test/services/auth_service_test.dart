@@ -44,7 +44,7 @@ class _SessionService extends Fake implements AuthSessionService {
   Future<void> logout() => pending.future;
 
   @override
-  Future<void> deleteAccount() => pending.future;
+  Future<void> deleteAccount(String userId) => pending.future;
 }
 
 void main() {

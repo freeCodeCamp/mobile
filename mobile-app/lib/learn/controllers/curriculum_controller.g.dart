@@ -96,7 +96,7 @@ final class PythonMigrationTargetsProvider
 }
 
 String _$pythonMigrationTargetsHash() =>
-    r'44bb03f3153b84b627d9309585287e1142256425';
+    r'd20d86b96f0ce8cda164d0de2ddbd7971cdbae1e';
 
 @ProviderFor(superBlock)
 final superBlockProvider = SuperBlockFamily._();
