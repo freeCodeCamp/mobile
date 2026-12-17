@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RemoteConfig {
 
- Map<String, bool> get activationOverrides; bool get pythonV9MigrationPromo; String get minAppVersion;
+ Map<String, bool> get activationOverrides; bool get v9MigrationPromo; String get minAppVersion;
 /// Create a copy of RemoteConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $RemoteConfigCopyWith<RemoteConfig> get copyWith => _$RemoteConfigCopyWithImpl<R
 @override
 bool operator ==(Object other) {
   final _this = this as RemoteConfig;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConfig&&const DeepCollectionEquality().equals(other.activationOverrides, _this.activationOverrides)&&(identical(other.pythonV9MigrationPromo, _this.pythonV9MigrationPromo) || other.pythonV9MigrationPromo == _this.pythonV9MigrationPromo)&&(identical(other.minAppVersion, _this.minAppVersion) || other.minAppVersion == _this.minAppVersion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RemoteConfig&&const DeepCollectionEquality().equals(other.activationOverrides, _this.activationOverrides)&&(identical(other.v9MigrationPromo, _this.v9MigrationPromo) || other.v9MigrationPromo == _this.v9MigrationPromo)&&(identical(other.minAppVersion, _this.minAppVersion) || other.minAppVersion == _this.minAppVersion));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RemoteConfig;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.activationOverrides),_this.pythonV9MigrationPromo,_this.minAppVersion);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.activationOverrides),_this.v9MigrationPromo,_this.minAppVersion);
 }
 
 @override
 String toString() {
   final _this = this as RemoteConfig;
-  return 'RemoteConfig(activationOverrides: ${_this.activationOverrides}, pythonV9MigrationPromo: ${_this.pythonV9MigrationPromo}, minAppVersion: ${_this.minAppVersion})';
+  return 'RemoteConfig(activationOverrides: ${_this.activationOverrides}, v9MigrationPromo: ${_this.v9MigrationPromo}, minAppVersion: ${_this.minAppVersion})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $RemoteConfigCopyWith<$Res>  {
   factory $RemoteConfigCopyWith(RemoteConfig value, $Res Function(RemoteConfig) _then) = _$RemoteConfigCopyWithImpl;
 @useResult
 $Res call({
- Map<String, bool> activationOverrides, bool pythonV9MigrationPromo, String minAppVersion
+ Map<String, bool> activationOverrides, bool v9MigrationPromo, String minAppVersion
 });
 
 
@@ -68,10 +68,10 @@ class _$RemoteConfigCopyWithImpl<$Res>
 
 /// Create a copy of RemoteConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? activationOverrides = null,Object? pythonV9MigrationPromo = null,Object? minAppVersion = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? activationOverrides = null,Object? v9MigrationPromo = null,Object? minAppVersion = null,}) {
   return _then(RemoteConfig(
 activationOverrides: null == activationOverrides ? _self.activationOverrides : activationOverrides // ignore: cast_nullable_to_non_nullable
-as Map<String, bool>,pythonV9MigrationPromo: null == pythonV9MigrationPromo ? _self.pythonV9MigrationPromo : pythonV9MigrationPromo // ignore: cast_nullable_to_non_nullable
+as Map<String, bool>,v9MigrationPromo: null == v9MigrationPromo ? _self.v9MigrationPromo : v9MigrationPromo // ignore: cast_nullable_to_non_nullable
 as bool,minAppVersion: null == minAppVersion ? _self.minAppVersion : minAppVersion // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -158,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, bool> activationOverrides,  bool pythonV9MigrationPromo,  String minAppVersion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, bool> activationOverrides,  bool v9MigrationPromo,  String minAppVersion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RemoteConfig() when $default != null:
-return $default(_that.activationOverrides,_that.pythonV9MigrationPromo,_that.minAppVersion);case _:
+return $default(_that.activationOverrides,_that.v9MigrationPromo,_that.minAppVersion);case _:
   return orElse();
 
 }
@@ -179,10 +179,10 @@ return $default(_that.activationOverrides,_that.pythonV9MigrationPromo,_that.min
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, bool> activationOverrides,  bool pythonV9MigrationPromo,  String minAppVersion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, bool> activationOverrides,  bool v9MigrationPromo,  String minAppVersion)  $default,) {final _that = this;
 switch (_that) {
 case _RemoteConfig():
-return $default(_that.activationOverrides,_that.pythonV9MigrationPromo,_that.minAppVersion);case _:
+return $default(_that.activationOverrides,_that.v9MigrationPromo,_that.minAppVersion);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +199,10 @@ return $default(_that.activationOverrides,_that.pythonV9MigrationPromo,_that.min
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, bool> activationOverrides,  bool pythonV9MigrationPromo,  String minAppVersion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, bool> activationOverrides,  bool v9MigrationPromo,  String minAppVersion)?  $default,) {final _that = this;
 switch (_that) {
 case _RemoteConfig() when $default != null:
-return $default(_that.activationOverrides,_that.pythonV9MigrationPromo,_that.minAppVersion);case _:
+return $default(_that.activationOverrides,_that.v9MigrationPromo,_that.minAppVersion);case _:
   return null;
 
 }
@@ -214,7 +214,7 @@ return $default(_that.activationOverrides,_that.pythonV9MigrationPromo,_that.min
 
 
 class _RemoteConfig extends RemoteConfig {
-  const _RemoteConfig({required  Map<String, bool> activationOverrides, required this.pythonV9MigrationPromo, required this.minAppVersion}): _activationOverrides = activationOverrides,super._();
+  const _RemoteConfig({required  Map<String, bool> activationOverrides, required this.v9MigrationPromo, required this.minAppVersion}): _activationOverrides = activationOverrides,super._();
   
 
  final  Map<String, bool> _activationOverrides;
@@ -224,7 +224,7 @@ class _RemoteConfig extends RemoteConfig {
   return EqualUnmodifiableMapView(_activationOverrides);
 }
 
-@override final  bool pythonV9MigrationPromo;
+@override final  bool v9MigrationPromo;
 @override final  String minAppVersion;
 
 /// Create a copy of RemoteConfig
@@ -237,18 +237,18 @@ _$RemoteConfigCopyWith<_RemoteConfig> get copyWith => __$RemoteConfigCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RemoteConfig&&const DeepCollectionEquality().equals(other.activationOverrides, _activationOverrides)&&(identical(other.pythonV9MigrationPromo, pythonV9MigrationPromo) || other.pythonV9MigrationPromo == pythonV9MigrationPromo)&&(identical(other.minAppVersion, minAppVersion) || other.minAppVersion == minAppVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RemoteConfig&&const DeepCollectionEquality().equals(other.activationOverrides, _activationOverrides)&&(identical(other.v9MigrationPromo, v9MigrationPromo) || other.v9MigrationPromo == v9MigrationPromo)&&(identical(other.minAppVersion, minAppVersion) || other.minAppVersion == minAppVersion));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_activationOverrides),pythonV9MigrationPromo,minAppVersion);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_activationOverrides),v9MigrationPromo,minAppVersion);
 }
 
 @override
 String toString() {
-    return 'RemoteConfig(activationOverrides: $activationOverrides, pythonV9MigrationPromo: $pythonV9MigrationPromo, minAppVersion: $minAppVersion)';
+    return 'RemoteConfig(activationOverrides: $activationOverrides, v9MigrationPromo: $v9MigrationPromo, minAppVersion: $minAppVersion)';
 }
 
 
@@ -259,7 +259,7 @@ abstract mixin class _$RemoteConfigCopyWith<$Res> implements $RemoteConfigCopyWi
   factory _$RemoteConfigCopyWith(_RemoteConfig value, $Res Function(_RemoteConfig) _then) = __$RemoteConfigCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, bool> activationOverrides, bool pythonV9MigrationPromo, String minAppVersion
+ Map<String, bool> activationOverrides, bool v9MigrationPromo, String minAppVersion
 });
 
 
@@ -276,10 +276,10 @@ class __$RemoteConfigCopyWithImpl<$Res>
 
 /// Create a copy of RemoteConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? activationOverrides = null,Object? pythonV9MigrationPromo = null,Object? minAppVersion = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? activationOverrides = null,Object? v9MigrationPromo = null,Object? minAppVersion = null,}) {
   return _then(_RemoteConfig(
 activationOverrides: null == activationOverrides ? _self._activationOverrides : activationOverrides // ignore: cast_nullable_to_non_nullable
-as Map<String, bool>,pythonV9MigrationPromo: null == pythonV9MigrationPromo ? _self.pythonV9MigrationPromo : pythonV9MigrationPromo // ignore: cast_nullable_to_non_nullable
+as Map<String, bool>,v9MigrationPromo: null == v9MigrationPromo ? _self.v9MigrationPromo : v9MigrationPromo // ignore: cast_nullable_to_non_nullable
 as bool,minAppVersion: null == minAppVersion ? _self.minAppVersion : minAppVersion // ignore: cast_nullable_to_non_nullable
 as String,
   ));

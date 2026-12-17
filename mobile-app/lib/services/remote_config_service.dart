@@ -12,14 +12,14 @@ part 'remote_config_service.freezed.dart';
 part 'remote_config_service.g.dart';
 
 const _activationOverridesKey = 'activation_overrides';
-const _pythonV9MigrationPromoKey = 'python_v9_migration_promo';
+const _v9MigrationPromoKey = 'v9_migration_promo';
 const _minAppVersionKey = 'min_app_version';
 
 @freezed
 abstract class RemoteConfig with _$RemoteConfig {
   const factory RemoteConfig({
     required Map<String, bool> activationOverrides,
-    required bool pythonV9MigrationPromo,
+    required bool v9MigrationPromo,
     required String minAppVersion,
   }) = _RemoteConfig;
 
@@ -42,7 +42,7 @@ Future<void> initRemoteConfig() async {
     final packageInfo = await PackageInfo.fromPlatform();
     await config.setDefaults({
       _activationOverridesKey: '{}',
-      _pythonV9MigrationPromoKey: false,
+      _v9MigrationPromoKey: false,
       _minAppVersionKey: packageInfo.version,
     });
     await config.fetchAndActivate();
@@ -87,7 +87,7 @@ class RemoteConfigNotifier extends _$RemoteConfigNotifier {
 
   RemoteConfig _read(FirebaseRemoteConfig config) => RemoteConfig(
     activationOverrides: _boolMap(config, _activationOverridesKey),
-    pythonV9MigrationPromo: config.getBool(_pythonV9MigrationPromoKey),
+    v9MigrationPromo: config.getBool(_v9MigrationPromoKey),
     minAppVersion: config.getString(_minAppVersionKey),
   );
 

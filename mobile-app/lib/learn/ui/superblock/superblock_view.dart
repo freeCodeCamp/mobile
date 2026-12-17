@@ -109,8 +109,7 @@ class _SuperBlockViewState extends ConsumerState<SuperBlockView> {
                 header: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (widget.dashedName == pythonV9SuperBlock)
-                      const _PythonMigrationPromoCard(),
+                    _MigrationPromoCard(superBlock: widget.dashedName),
                     _CourseHero(
                       title: title ?? 'Course',
                       blocks: [
@@ -179,7 +178,7 @@ class _Chapters extends ConsumerWidget {
         32 + MediaQuery.paddingOf(context).bottom,
       ),
       children: [
-        if (superBlock == pythonV9SuperBlock) const _PythonMigrationPromoCard(),
+        _MigrationPromoCard(superBlock: superBlock),
         _CourseHero(title: title, blocks: blocks, chapters: this.chapters),
         if (chapters.isEmpty)
           const Padding(
@@ -214,12 +213,13 @@ class _Chapters extends ConsumerWidget {
   }
 }
 
-class _PythonMigrationPromoCard extends ConsumerWidget {
-  const _PythonMigrationPromoCard();
+class _MigrationPromoCard extends ConsumerWidget {
+  const _MigrationPromoCard({required this.superBlock});
+  final String superBlock;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final targets = ref.watch(pythonMigrationTargetsProvider);
+    final targets = ref.watch(migrationTargetsProvider(superBlock));
     if (targets.isEmpty) return const SizedBox.shrink();
 
     final design = FccDesignColors.of(context);
@@ -236,7 +236,7 @@ class _PythonMigrationPromoCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Try out the new Python curriculum',
+            migrationPromos[superBlock]!.title,
             style: TextStyle(
               color: foreground,
               fontSize: 16,

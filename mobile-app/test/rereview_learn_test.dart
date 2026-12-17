@@ -148,7 +148,7 @@ Future<void> _pump(
         remoteConfigProvider.overrideWithValue(
           const RemoteConfig(
             activationOverrides: {},
-            pythonV9MigrationPromo: false,
+            v9MigrationPromo: false,
             minAppVersion: '1.0.0',
           ),
         ),

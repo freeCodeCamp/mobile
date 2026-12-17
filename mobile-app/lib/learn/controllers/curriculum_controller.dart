@@ -1,3 +1,4 @@
+import 'package:freecodecamp/learn/constants/curriculum.dart';
 import 'package:freecodecamp/learn/models/curriculum_model.dart';
 import 'package:freecodecamp/learn/services/curriculum_service.dart';
 import 'package:freecodecamp/learn/utils/migration_promo.dart';
@@ -15,14 +16,15 @@ Future<List<CurriculumStage>> curriculumStages(Ref ref) async {
 }
 
 @riverpod
-List<SuperBlockSummary> pythonMigrationTargets(Ref ref) {
-  if (!ref.watch(remoteConfigProvider).pythonV9MigrationPromo) {
+List<SuperBlockSummary> migrationTargets(Ref ref, String dashedName) {
+  final promo = migrationPromos[dashedName];
+  if (promo == null || !ref.watch(remoteConfigProvider).v9MigrationPromo) {
     return const [];
   }
 
   // NOTE: The promo is optional, so a loading or failed course list means no promo.
   return switch (ref.watch(curriculumStagesProvider)) {
-    AsyncData(:final value) => resolvePythonMigrationTargets(value),
+    AsyncData(:final value) => resolveMigrationTargets(value, promo.targets),
     _ => const [],
   };
 }

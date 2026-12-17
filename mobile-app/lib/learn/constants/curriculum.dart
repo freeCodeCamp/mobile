@@ -16,11 +16,23 @@ const chapterBasedSuperBlocks = [
   'python-v9',
 ];
 
-const pythonV9SuperBlock = 'python-v9';
-const pythonV9MigrationTargets = [
-  'python-programming-fundamentals',
-  'algorithms-and-data-structures',
-];
+const migrationPromos = {
+  'python-v9': (
+    title: 'Try out the new Python curriculum',
+    targets: [
+      'python-programming-fundamentals',
+      'algorithms-and-data-structures',
+    ],
+  ),
+  'responsive-web-design-v9': (
+    title: 'Try out the new HTML, CSS, and JavaScript curriculum',
+    targets: ['html-css-javascript'],
+  ),
+  'javascript-v9': (
+    title: 'Try out the new HTML, CSS, and JavaScript curriculum',
+    targets: ['html-css-javascript'],
+  ),
+};
 
 final _languageSuperBlock = RegExp(
   r'(english-for-developers|professional-(spanish|chinese))$',

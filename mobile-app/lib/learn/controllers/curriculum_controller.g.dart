@@ -50,10 +50,10 @@ final class CurriculumStagesProvider
 
 String _$curriculumStagesHash() => r'6be95266c53363ce05098ff83b205333640704d7';
 
-@ProviderFor(pythonMigrationTargets)
-final pythonMigrationTargetsProvider = PythonMigrationTargetsProvider._();
+@ProviderFor(migrationTargets)
+final migrationTargetsProvider = MigrationTargetsFamily._();
 
-final class PythonMigrationTargetsProvider
+final class MigrationTargetsProvider
     extends
         $FunctionalProvider<
           List<SuperBlockSummary>,
@@ -61,19 +61,26 @@ final class PythonMigrationTargetsProvider
           List<SuperBlockSummary>
         >
     with $Provider<List<SuperBlockSummary>> {
-  PythonMigrationTargetsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'pythonMigrationTargetsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  MigrationTargetsProvider._({
+    required MigrationTargetsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'migrationTargetsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
-  String debugGetCreateSourceHash() => _$pythonMigrationTargetsHash();
+  String debugGetCreateSourceHash() => _$migrationTargetsHash();
+
+  @override
+  String toString() {
+    return r'migrationTargetsProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
@@ -83,7 +90,8 @@ final class PythonMigrationTargetsProvider
 
   @override
   List<SuperBlockSummary> create(Ref ref) {
-    return pythonMigrationTargets(ref);
+    final argument = this.argument as String;
+    return migrationTargets(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -93,10 +101,37 @@ final class PythonMigrationTargetsProvider
       providerOverride: $SyncValueProvider<List<SuperBlockSummary>>(value),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MigrationTargetsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
-String _$pythonMigrationTargetsHash() =>
-    r'd20d86b96f0ce8cda164d0de2ddbd7971cdbae1e';
+String _$migrationTargetsHash() => r'2bda71ea89a9218ec347c32bef242aa2c6869da1';
+
+final class MigrationTargetsFamily extends $Family
+    with $FunctionalFamilyOverride<List<SuperBlockSummary>, String> {
+  MigrationTargetsFamily._()
+    : super(
+        retry: null,
+        name: r'migrationTargetsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  MigrationTargetsProvider call(String dashedName) =>
+      MigrationTargetsProvider._(argument: dashedName, from: this);
+
+  @override
+  String toString() => r'migrationTargetsProvider';
+}
 
 @ProviderFor(superBlock)
 final superBlockProvider = SuperBlockFamily._();
