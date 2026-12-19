@@ -18,8 +18,11 @@ import 'package:freecodecamp/learn/ui/challenge/widgets/complete_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/lesson_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/questions.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/quiz_result_card.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/services/auth_service.dart';
 import 'package:integration_test/integration_test.dart';
+
+import '../../test/helpers/fake_analytics.dart';
 
 const _base = Challenge(
   id: 'assessment',
@@ -59,6 +62,9 @@ Future<void> _mount(WidgetTester tester, Widget screen) async {
       key: UniqueKey(),
       overrides: [
         authProvider.overrideWith(_GuestAuth.new),
+        analyticsProvider.overrideWithValue(
+          AnalyticsService(FakeAnalyticsSink()),
+        ),
         learnQuizServiceProvider.overrideWithValue(
           LearnQuizService(random: Random(7)),
         ),
