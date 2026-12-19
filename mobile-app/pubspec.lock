@@ -385,8 +385,16 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.2.2"
-  fake_async:
+  equatable:
     dependency: transitive
+    description:
+      name: equatable
+      sha256: ea36e500cbf0ec18361deabca755434f73e42fe53c5130021c7e2d6b5ebe1702
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.0.0"
+  fake_async:
+    dependency: "direct dev"
     description:
       name: fake_async
       sha256: "5368f224a74523e8d2e7399ea1638b37aecfca824a3cc4dfdf77bf1fa905ac44"
@@ -441,6 +449,30 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.4+16"
+  firebase_app_installations:
+    dependency: "direct main"
+    description:
+      name: firebase_app_installations
+      sha256: "34d0e6363443364d6046df928e48ed18d8608b34bd7490c811458da4446929ae"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.5.1"
+  firebase_app_installations_platform_interface:
+    dependency: transitive
+    description:
+      name: firebase_app_installations_platform_interface
+      sha256: "0e585f110812f068d2cddcef4dbdfef5ecb9750d85aaa64e40e7dd975051a007"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.8"
+  firebase_app_installations_web:
+    dependency: transitive
+    description:
+      name: firebase_app_installations_web
+      sha256: "3db3cfe61d8845d134bf37a849041b46735bb19b84de00d4dfab4ded2ac895b9"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.10+16"
   firebase_core:
     dependency: "direct main"
     description:
@@ -587,14 +619,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.5"
-  flutter_highlight:
-    dependency: transitive
-    description:
-      name: flutter_highlight
-      sha256: "7b96333867aa07e122e245c033b8ad622e4e3a42a1a2372cbb098a2541d8782c"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.7.0"
   flutter_html:
     dependency: "direct main"
     description:
@@ -829,6 +853,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_timezone:
+    dependency: "direct main"
+    description:
+      name: flutter_timezone
+      sha256: "7830bc64bef0b003468fc1f58fc3f3faf54817f8cd6e68fa818b306560410d68"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.1.1"
   flutter_web_plugins:
     dependency: transitive
     description: flutter
@@ -952,7 +984,7 @@ packages:
     source: hosted
     version: "2.3.2"
   highlight:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: highlight
       sha256: "5353a83ffe3e3eca7df0abfb72dcf3fa66cc56b953728e7113ad4ad88497cf21"
@@ -1029,7 +1061,7 @@ packages:
     source: sdk
     version: "0.0.0"
   intl:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: intl
       sha256: "1ca20c894b1717686a2319b8548763d812bc0aabdac580420a44c5178c57a867"
@@ -1368,10 +1400,10 @@ packages:
     dependency: "direct main"
     description:
       name: phone_ide
-      sha256: "6d30607fb42f1df40d95be3fa062715c80ca2731a4254dcf1394c114258690b5"
+      sha256: fcde7b719571c532fb6111623a943ad438c10e822e496b321b80694b9f366d41
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "4.1.0"
   photo_view:
     dependency: "direct main"
     description:
@@ -1713,6 +1745,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.6.1+1"
+  syntax_highlight:
+    dependency: "direct overridden"
+    description:
+      path: "."
+      ref: "6331de462c1a7314cdf089d140aac71060692d46"
+      resolved-ref: "6331de462c1a7314cdf089d140aac71060692d46"
+      url: "https://github.com/serverpod/syntax_highlight.git"
+    source: git
+    version: "0.4.0"
   term_glyph:
     dependency: transitive
     description:

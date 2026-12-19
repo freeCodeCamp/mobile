@@ -25,6 +25,10 @@ abstract class ChallengeFile with _$ChallengeFile {
 
   String get fileName => '$name.${ext.name}';
 
+  bool get isPython => ext == Ext.py;
+
+  bool get isScript => ext == Ext.js || ext == Ext.jsx || ext == Ext.py;
+
   factory ChallengeFile.fromJson(Map<String, Object?> json) =>
       _$ChallengeFileFromJson(json);
 }

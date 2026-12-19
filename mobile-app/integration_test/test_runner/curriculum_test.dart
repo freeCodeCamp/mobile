@@ -13,6 +13,7 @@ import 'package:integration_test/integration_test.dart';
 const _curriculumPath = 'assets/learn/curriculum.json';
 
 const _superBlocks = [
+  'html-css-javascript',
   'responsive-web-design-v9',
   'javascript-v9',
   'python-v9',

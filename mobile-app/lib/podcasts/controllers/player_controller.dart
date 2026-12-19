@@ -34,10 +34,33 @@ abstract class PodcastPlayerState with _$PodcastPlayerState {
 }
 
 // NOTE: Kept off PodcastPlayerState deliberately. This ticks up to 60x a
-// second
+// second. It starts from the last playback event so the first frame has a
+// position.
 @riverpod
-Stream<Duration> podcastPlaybackPosition(Ref ref) =>
-    ref.watch(audioHandlerProvider).positionStream;
+class PodcastPlaybackPositionNotifier
+    extends _$PodcastPlaybackPositionNotifier {
+  @override
+  Duration build() {
+    final handler = ref.watch(audioHandlerProvider);
+    final subscription = handler.positionStream.listen((position) {
+      if (ref.mounted) state = position;
+    });
+    ref.onDispose(subscription.cancel);
+    return handler.playbackState.value.position;
+  }
+}
+
+@riverpod
+Duration? podcastSavedPosition(Ref ref, String episodeId) {
+  final service = ref.watch(podcastPlaybackServiceProvider);
+
+  final subscription = service.positionChanges
+      .where((id) => id == episodeId)
+      .listen((_) => ref.invalidateSelf());
+  ref.onDispose(subscription.cancel);
+
+  return service.savedPosition(episodeId);
+}
 
 @riverpod
 class PodcastPlayerNotifier extends _$PodcastPlayerNotifier {
@@ -113,24 +136,22 @@ class PodcastPlayerNotifier extends _$PodcastPlayerNotifier {
     _syncKeepAlive();
 
     try {
-      final uris = await ref
-          .read(podcastPlaybackServiceProvider)
-          .playbackUris(podcast, episode);
+      final service = ref.read(podcastPlaybackServiceProvider);
+      final uris = await service.playbackUris(podcast, episode);
 
       final loaded = await handler.loadEpisode(
         episode,
         podcast,
         source: uris.audio,
         artUri: uris.artwork,
-        startAt: await ref
-            .read(podcastPlaybackServiceProvider)
-            .readPosition(episode.id),
+        startAt: await service.readPosition(episode.id),
       );
 
       if (loaded) await handler.play();
     } finally {
       if (ref.mounted && state.loadingEpisodeId == episode.id) {
-        state = state.copyWith(loadingEpisodeId: null);
+        // The load can finish before its playback-state event reaches us.
+        state = _fromPlayback(handler, handler.playbackState.value);
         _syncKeepAlive();
       }
     }

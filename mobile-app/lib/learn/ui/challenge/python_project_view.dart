@@ -1,34 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/learn/models/curriculum_model.dart';
+import 'package:freecodecamp/learn/ui/challenge/python_project_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
+import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_card.dart';
+import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_layout.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/complete_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/help_dialog.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/parsed_html.dart';
 
-final _fccRegex = RegExp(
-  r'codepen\.io\/freecodecamp|freecodecamp\.rocks|github\.com\/freecodecamp|\.freecodecamp\.org',
-  caseSensitive: false,
-);
-final _localhostRegex = RegExp(r'localhost:');
-final _httpRegex = RegExp(r'http(?!s|([^s]+?localhost))');
-
-String? _linkError(String link) {
-  if (!(Uri.tryParse(link)?.isAbsolute ?? false)) {
-    return 'Please enter a valid link.';
-  }
-  if (_fccRegex.hasMatch(link)) return 'Remember to submit your own work.';
-  if (_httpRegex.hasMatch(link)) {
-    return 'An unsecure (http) URL cannot be used.';
-  }
-  if (_localhostRegex.hasMatch(link)) {
-    return 'Remember to submit a publicly visible app URL.';
-  }
-  return null;
-}
-
-class PythonProjectView extends StatefulWidget {
+class PythonProjectView extends ConsumerStatefulWidget {
   const PythonProjectView({
     super.key,
     required this.challenge,
@@ -39,15 +22,16 @@ class PythonProjectView extends StatefulWidget {
   final Block block;
 
   @override
-  State<PythonProjectView> createState() => _PythonProjectViewState();
+  ConsumerState<PythonProjectView> createState() => _PythonProjectViewState();
 }
 
-class _PythonProjectViewState extends State<PythonProjectView> {
+class _PythonProjectViewState extends ConsumerState<PythonProjectView> {
   final _link = TextEditingController();
-  bool _checked = false;
-  String? _error;
-
-  bool get _valid => _checked && _error == null;
+  PythonProjectNotifierProvider get _provider =>
+      pythonProjectProvider(widget.challenge);
+  PythonProjectState get _state => ref.read(_provider);
+  PythonProjectNotifier get _notifier => ref.read(_provider.notifier);
+  bool get _valid => _state.valid;
 
   @override
   void dispose() {
@@ -57,76 +41,91 @@ class _PythonProjectViewState extends State<PythonProjectView> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(_provider);
     final challenge = widget.challenge;
-    final border = BorderSide(
-      color: _valid ? Colors.green : FccColors.gray00,
-      width: 2,
-    );
-
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(challenge.title)),
+      appBar: challengeAppBar(
+        context,
+        title: widget.block.name,
+        subtitle:
+            'Project ${widget.block.challenges.indexWhere((c) => c.id == challenge.id) + 1} of ${widget.block.challenges.length}',
+        actions: [
+          IconButton(
+            tooltip: 'Ask for help',
+            icon: const Icon(Icons.help_outline),
+            onPressed: () =>
+                showHelpDialog(context, challenge, widget.block.name),
+          ),
+        ],
+      ),
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 48),
+          padding: const EdgeInsets.all(16),
           children: [
-            ParsedHtml(challenge.description),
-            const Divider(color: FccColors.gray00),
-            ParsedHtml(challenge.instructions),
-            const Divider(color: FccColors.gray00),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(12, 8, 12, 8),
-              child: Text(
-                'Solution Link',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            Text(
+              challenge.title,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 20),
+            ChallengeCard(
+              title: '1. Build it',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ParsedHtml(challenge.description),
+                  if (challenge.instructions.isNotEmpty)
+                    ParsedHtml(challenge.instructions),
+                ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: TextField(
-                controller: _link,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                onChanged: (_) => setState(() {
-                  _checked = false;
-                  _error = null;
-                }),
-                decoration: InputDecoration(
-                  hintText: 'ex: https://replit.com/@camperbot/hello',
-                  errorText: _error,
-                  errorMaxLines: 5,
-                  enabledBorder: OutlineInputBorder(
-                    borderSide: border.copyWith(width: 1),
+            ChallengeCard(
+              title: '2. Submit it',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Paste a public link to your finished project.',
+                    style: TextStyle(color: colors.onSurfaceVariant),
                   ),
-                  focusedBorder: OutlineInputBorder(borderSide: border),
-                ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _link,
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    onChanged: _notifier.updateLink,
+                    decoration: InputDecoration(
+                      labelText: 'Solution URL',
+                      hintText: 'https://your-project.example',
+                      errorText: _state.error,
+                      errorMaxLines: 5,
+                      suffixIcon: _valid
+                          ? Icon(
+                              Icons.check_circle_outline,
+                              color: FccDesignColors.of(context).success,
+                            )
+                          : null,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 8),
-            if (_valid)
-              CompleteButton(
-                challenge: challenge,
-                block: widget.block,
-                label: 'Submit',
-                solution: _link.text,
-              )
-            else
-              ChallengeButton(
-                label: 'Check Link',
-                onPressed: _link.text.isEmpty
-                    ? null
-                    : () => setState(() {
-                        _checked = true;
-                        _error = _linkError(_link.text);
-                      }),
-              ),
-            ChallengeButton(
-              label: 'Ask for Help',
-              onPressed: () =>
-                  showHelpDialog(context, challenge, widget.block.name),
             ),
           ],
         ),
+      ),
+      bottomNavigationBar: ChallengeFooter(
+        child: _valid
+            ? CompleteButton(
+                challenge: challenge,
+                block: widget.block,
+                label: 'Submit project',
+                solution: _state.link,
+              )
+            : ChallengeButton(
+                label: 'Check link',
+                onPressed: _state.canCheck ? _notifier.checkLink : null,
+              ),
       ),
     );
   }

@@ -19,7 +19,7 @@ final class NewsBookmarksNotifierProvider
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: noRetry,
         name: r'newsBookmarksProvider',
         isAutoDispose: true,
         dependencies: null,
@@ -35,7 +35,7 @@ final class NewsBookmarksNotifierProvider
 }
 
 String _$newsBookmarksNotifierHash() =>
-    r'48e14a8a3b117cf8bbb8e9de2dcd446c95162b56';
+    r'815f618b49774b0a403f4e467164876c1c191f04';
 
 abstract class _$NewsBookmarksNotifier
     extends $AsyncNotifier<List<BookmarkedPost>> {

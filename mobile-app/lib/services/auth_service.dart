@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:freecodecamp/auth/models/user_model.dart';
 import 'package:freecodecamp/auth/repositories/session_repository.dart';
+import 'package:freecodecamp/auth/services/profile_service.dart';
 import 'package:freecodecamp/auth/services/session_service.dart';
+import 'package:freecodecamp/services/analytics_service.dart';
 import 'package:freecodecamp/utils/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -28,12 +32,21 @@ class AuthNotifier extends _$AuthNotifier {
 
   AuthSessionService get _session => ref.read(authSessionServiceProvider);
 
+  // NOTE: Read before the await, because ref can't be used once the provider is disposed.
+  AnalyticsService get _analytics => ref.read(analyticsProvider);
+
   Future<void> loginWithProvider(String connection) async {
-    state = AsyncData(await _session.loginWithProvider(connection));
+    final analytics = _analytics;
+    final user = await _session.loginWithProvider(connection);
+    if (ref.mounted) state = AsyncData(user);
+    unawaited(analytics.login(LoginMethod.fromConnection(connection)));
   }
 
   Future<void> loginWithEmailOtp(String email, String otp) async {
-    state = AsyncData(await _session.loginWithEmailOtp(email, otp));
+    final analytics = _analytics;
+    final user = await _session.loginWithEmailOtp(email, otp);
+    if (ref.mounted) state = AsyncData(user);
+    unawaited(analytics.login(LoginMethod.email));
   }
 
   Future<void> refresh() async {
@@ -41,22 +54,54 @@ class AuthNotifier extends _$AuthNotifier {
       ref.invalidateSelf();
       return;
     }
-    if (!state.isLoggedIn) return;
+    final previous = state.value;
+    final userId = previous?.id;
+    if (userId == null) return;
 
     final user = await _session.restoreSession();
-    if (ref.mounted && state.isLoggedIn) state = AsyncData(user);
+    if (ref.mounted &&
+        identical(state.value, previous) &&
+        state.value?.id == userId &&
+        (user == null || user.id == userId)) {
+      state = AsyncData(user);
+    }
   }
 
   Future<void> signOut() async {
+    final analytics = _analytics;
     await _session.logout();
-    state = const AsyncData(null);
+    if (ref.mounted) state = const AsyncData(null);
+    unawaited(analytics.logout());
+  }
+
+  Future<ProfileSaveResult> saveProfile({
+    required FccUserModel original,
+    required FccUserModel draft,
+  }) async {
+    final result = await ref
+        .read(profileServiceProvider)
+        .save(
+          original: original,
+          draft: draft,
+          isCurrentUser: () => ref.mounted && state.value?.id == original.id,
+        );
+    final user = result.user;
+    if (ref.mounted &&
+        user != null &&
+        user.id == original.id &&
+        state.value?.id == original.id) {
+      state = AsyncData(user);
+    }
+    return result;
   }
 
   Future<void> deleteAccount() async {
     final user = state.value;
     if (user == null) throw SessionExpiredException();
 
+    final analytics = _analytics;
     await _session.deleteAccount(user.id);
-    state = const AsyncData(null);
+    if (ref.mounted) state = const AsyncData(null);
+    unawaited(analytics.accountDeleted());
   }
 }

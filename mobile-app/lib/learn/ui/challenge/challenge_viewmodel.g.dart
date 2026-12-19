@@ -26,7 +26,7 @@ final class ChallengeScreenProvider
     required ChallengeScreenFamily super.from,
     required (String, String, String) super.argument,
   }) : super(
-         retry: null,
+         retry: noRetry,
          name: r'challengeScreenProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -66,7 +66,7 @@ final class ChallengeScreenProvider
   }
 }
 
-String _$challengeScreenHash() => r'aaa487fd4d644debd080b833ffb921d83db9fd1a';
+String _$challengeScreenHash() => r'306b813d6c450cc8eb94aa4f3cf461886bf66548';
 
 final class ChallengeScreenFamily extends $Family
     with
@@ -76,7 +76,7 @@ final class ChallengeScreenFamily extends $Family
         > {
   ChallengeScreenFamily._()
     : super(
-        retry: null,
+        retry: noRetry,
         name: r'challengeScreenProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
@@ -147,7 +147,7 @@ final class ChallengeSubmitNotifierProvider
 }
 
 String _$challengeSubmitNotifierHash() =>
-    r'9bb6ff7516f2234b8604744bc5a092b0281edc95';
+    r'384430c627add30c58366fe642d86fb60af3851b';
 
 final class ChallengeSubmitNotifierFamily extends $Family
     with

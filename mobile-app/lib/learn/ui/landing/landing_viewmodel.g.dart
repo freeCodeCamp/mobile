@@ -9,48 +9,6 @@ part of 'landing_viewmodel.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(dailyChallengeToday)
-final dailyChallengeTodayProvider = DailyChallengeTodayProvider._();
-
-final class DailyChallengeTodayProvider
-    extends
-        $FunctionalProvider<
-          AsyncValue<DailyChallengeOverview>,
-          DailyChallengeOverview,
-          FutureOr<DailyChallengeOverview>
-        >
-    with
-        $FutureModifier<DailyChallengeOverview>,
-        $FutureProvider<DailyChallengeOverview> {
-  DailyChallengeTodayProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'dailyChallengeTodayProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$dailyChallengeTodayHash();
-
-  @$internal
-  @override
-  $FutureProviderElement<DailyChallengeOverview> $createElement(
-    $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
-
-  @override
-  FutureOr<DailyChallengeOverview> create(Ref ref) {
-    return dailyChallengeToday(ref);
-  }
-}
-
-String _$dailyChallengeTodayHash() =>
-    r'deb320db8627a5fdc11f65c4c8cd99c72a253765';
-
 @ProviderFor(motivationalQuote)
 final motivationalQuoteProvider = MotivationalQuoteProvider._();
 
@@ -91,3 +49,72 @@ final class MotivationalQuoteProvider
 }
 
 String _$motivationalQuoteHash() => r'92f518bd2c1edf843c6598880e5bd945610a7c59';
+
+@ProviderFor(coursePercentage)
+final coursePercentageProvider = CoursePercentageFamily._();
+
+final class CoursePercentageProvider
+    extends $FunctionalProvider<AsyncValue<int?>, int?, FutureOr<int?>>
+    with $FutureModifier<int?>, $FutureProvider<int?> {
+  CoursePercentageProvider._({
+    required CoursePercentageFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: noRetry,
+         name: r'coursePercentageProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$coursePercentageHash();
+
+  @override
+  String toString() {
+    return r'coursePercentageProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<int?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<int?> create(Ref ref) {
+    final argument = this.argument as String;
+    return coursePercentage(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CoursePercentageProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$coursePercentageHash() => r'7b50fe81d95ca3b9103242ff972894c93046e72f';
+
+final class CoursePercentageFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<int?>, String> {
+  CoursePercentageFamily._()
+    : super(
+        retry: noRetry,
+        name: r'coursePercentageProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  CoursePercentageProvider call(String dashedName) =>
+      CoursePercentageProvider._(argument: dashedName, from: this);
+
+  @override
+  String toString() => r'coursePercentageProvider';
+}

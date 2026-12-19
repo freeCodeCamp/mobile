@@ -26,7 +26,7 @@ final class CurriculumStagesProvider
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: noRetry,
         name: r'curriculumStagesProvider',
         isAutoDispose: true,
         dependencies: null,
@@ -48,7 +48,90 @@ final class CurriculumStagesProvider
   }
 }
 
-String _$curriculumStagesHash() => r'4deed0b888f89433b7f5847f63d049a50644e201';
+String _$curriculumStagesHash() => r'6be95266c53363ce05098ff83b205333640704d7';
+
+@ProviderFor(migrationTargets)
+final migrationTargetsProvider = MigrationTargetsFamily._();
+
+final class MigrationTargetsProvider
+    extends
+        $FunctionalProvider<
+          List<SuperBlockSummary>,
+          List<SuperBlockSummary>,
+          List<SuperBlockSummary>
+        >
+    with $Provider<List<SuperBlockSummary>> {
+  MigrationTargetsProvider._({
+    required MigrationTargetsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'migrationTargetsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$migrationTargetsHash();
+
+  @override
+  String toString() {
+    return r'migrationTargetsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<List<SuperBlockSummary>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<SuperBlockSummary> create(Ref ref) {
+    final argument = this.argument as String;
+    return migrationTargets(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<SuperBlockSummary> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<SuperBlockSummary>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MigrationTargetsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$migrationTargetsHash() => r'2bda71ea89a9218ec347c32bef242aa2c6869da1';
+
+final class MigrationTargetsFamily extends $Family
+    with $FunctionalFamilyOverride<List<SuperBlockSummary>, String> {
+  MigrationTargetsFamily._()
+    : super(
+        retry: null,
+        name: r'migrationTargetsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  MigrationTargetsProvider call(String dashedName) =>
+      MigrationTargetsProvider._(argument: dashedName, from: this);
+
+  @override
+  String toString() => r'migrationTargetsProvider';
+}
 
 @ProviderFor(superBlock)
 final superBlockProvider = SuperBlockFamily._();
@@ -65,7 +148,7 @@ final class SuperBlockProvider
     required SuperBlockFamily super.from,
     required String super.argument,
   }) : super(
-         retry: null,
+         retry: noRetry,
          name: r'superBlockProvider',
          isAutoDispose: true,
          dependencies: null,
@@ -104,13 +187,13 @@ final class SuperBlockProvider
   }
 }
 
-String _$superBlockHash() => r'5d5a095729fd2638b80918c93fe6411e6cc4a53f';
+String _$superBlockHash() => r'18d2ae1f9b4aa3344d644a4cf7145368d680ff31';
 
 final class SuperBlockFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<SuperBlock>, String> {
   SuperBlockFamily._()
     : super(
-        retry: null,
+        retry: noRetry,
         name: r'superBlockProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
