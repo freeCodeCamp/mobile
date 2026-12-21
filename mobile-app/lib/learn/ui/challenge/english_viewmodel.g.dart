@@ -60,7 +60,7 @@ final class EnglishChallengeNotifierProvider
 }
 
 String _$englishChallengeNotifierHash() =>
-    r'284e7e8ee2261f33a30d6b384480eb0bb7ed00f1';
+    r'd5c3dc4189788af6b795e6f356c261e9ad0c5fb7';
 
 final class EnglishChallengeNotifierFamily extends $Family
     with

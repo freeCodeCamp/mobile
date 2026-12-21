@@ -20,6 +20,7 @@ abstract class LessonChallengeState with _$LessonChallengeState {
     required bool canCompleteReading,
     @Default(0) int firstPendingQuestion,
     @Default(false) bool reviewed,
+    @Default(true) bool practice,
     int? current,
   }) = _LessonChallengeState;
 }
@@ -62,6 +63,23 @@ class LessonChallengeNotifier extends _$LessonChallengeNotifier {
     _updateAnswers(state.selected, [...state.checked]..[question] = true);
   }
 
+  bool answerPracticeQuestion(int question, int answer) {
+    if (challenge.challengeType != 19 ||
+        !challenge.superBlock.endsWith('english-for-developers') ||
+        question < 0 ||
+        question >= state.questions.length ||
+        answer < 0 ||
+        answer >= state.questions[question].answers.length ||
+        state.results[question]) {
+      return false;
+    }
+    _updateAnswers(
+      [...state.selected]..[question] = answer,
+      [...state.checked]..[question] = true,
+    );
+    return state.results[question];
+  }
+
   void _updateAnswers(List<int?> selected, List<bool> checked) {
     final results = _service.checkLessonAnswers(
       state.questions,
@@ -102,5 +120,8 @@ class LessonChallengeNotifier extends _$LessonChallengeNotifier {
     );
   }
 
-  void showQuestion(int? index) => state = state.copyWith(current: index);
+  void showQuestion(int? index) =>
+      state = state.copyWith(current: index, practice: index != null);
+
+  void showPractice(bool value) => state = state.copyWith(practice: value);
 }

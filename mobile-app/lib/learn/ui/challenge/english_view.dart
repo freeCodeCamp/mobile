@@ -1,16 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/fcc_theme.dart';
+import 'package:freecodecamp/learn/controllers/scene_controller.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/learn/models/curriculum_model.dart';
+import 'package:freecodecamp/learn/services/success_sound_service.dart';
 import 'package:freecodecamp/learn/ui/challenge/english_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/answer_feedback.dart';
+import 'package:freecodecamp/learn/ui/challenge/widgets/answer_success_dialog.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/assignment_tile.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_layout.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/complete_button.dart';
-import 'package:freecodecamp/learn/ui/challenge/widgets/description_panel.dart';
-import 'package:freecodecamp/learn/ui/challenge/widgets/lesson_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/parsed_html.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/transcript_sheet.dart';
 import 'package:freecodecamp/learn/ui/widgets/learn_presentation.dart';
@@ -19,6 +23,10 @@ import 'package:freecodecamp/services/auth_service.dart';
 import 'package:html/parser.dart';
 
 const _wordStyle = TextStyle(fontSize: 20, height: 1.8, letterSpacing: 0);
+final _descriptionStyles = {
+  for (final selector in ['*', 'code', 'span.highlighted-text'])
+    selector: Style(fontSize: FontSize(_wordStyle.fontSize!)),
+};
 
 String _plain(String html) => parseFragment(html).text ?? '';
 
@@ -41,16 +49,29 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
   late final List<TextEditingController> _inputs;
   List<bool> get _assignments => _state.assignments;
   List<bool>? get _results => _state.results;
-  bool get _exercise => _state.exercise;
   bool _transcript = false;
+  final _scrollController = ScrollController();
+  final _tabsKey = GlobalKey();
+  final _answerKey = GlobalKey();
+  bool _answerFocused = false;
+  bool _answerScrollScheduled = false;
+  bool _successOpen = false;
+  double _keyboardInset = 0;
 
-  void _toggleTranscript() => setState(() => _transcript = !_transcript);
+  void _toggleTranscript() {
+    if (!_transcript) FocusScope.of(context).unfocus();
+    setState(() => _transcript = !_transcript);
+  }
 
   bool get _allCorrect => _state.allCorrect;
-  bool get _split =>
-      widget.challenge.scene != null && widget.challenge.fillInTheBlank != null;
 
-  void _showExercise(bool value) => _notifier.showExercise(value);
+  void _showPractice(bool value) {
+    if (_state.exercise == value) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _transcript = false);
+    _notifier.showExercise(value);
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+  }
 
   @override
   void initState() {
@@ -65,15 +86,69 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
     for (final input in _inputs) {
       input.dispose();
     }
+    _scrollController.dispose();
     super.dispose();
   }
 
-  void _check() => _notifier.checkAnswers();
+  Future<void> _check() async {
+    if (_successOpen) return;
+    FocusScope.of(context).unfocus();
+    _notifier.checkAnswers();
+    if (!_allCorrect) return;
+    _successOpen = true;
+    if (widget.challenge.scene case final scene?) {
+      unawaited(
+        ref.read(sceneProvider(scene, widget.challenge.title).notifier).pause(),
+      );
+    }
+    unawaited(ref.read(successSoundServiceProvider).play());
+    final next = await showAnswerSuccessDialog(
+      context,
+      challenge: widget.challenge,
+      block: widget.block,
+      canContinue: _state.assignmentsDone,
+    );
+    if (!mounted) return;
+    _successOpen = false;
+    if (next) goToNextChallenge(context, widget.challenge, widget.block);
+  }
+
+  void _revealAnswer() {
+    if (_answerScrollScheduled) return;
+    _answerScrollScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _answerScrollScheduled = false;
+      if (!mounted ||
+          !_answerFocused ||
+          MediaQuery.viewInsetsOf(context).bottom == 0) {
+        return;
+      }
+      final target = _answerKey.currentContext;
+      if (target == null) return;
+      final answer = target.findRenderObject();
+      final scrollable = Scrollable.maybeOf(target);
+      if (answer is! RenderBox || scrollable == null) return;
+      final tabs = _tabsKey.currentContext?.findRenderObject();
+      final tabHeight = tabs is RenderBox ? tabs.size.height : 0;
+      final fits =
+          answer.size.height <=
+          scrollable.position.viewportDimension - tabHeight;
+      final focused = FocusManager.instance.primaryFocus?.context;
+      Scrollable.ensureVisible(
+        fits || focused == null ? target : focused,
+        alignment: fits ? .1 : .5,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     ref.watch(_provider);
+    if (_blanks.isNotEmpty) ref.watch(successSoundServiceProvider);
     final challenge = widget.challenge;
+    if (challenge.scene case final scene?) {
+      ref.watch(sceneProvider(scene, challenge.title).notifier);
+    }
     final completed = ref.watch(
       authProvider.select(
         (auth) =>
@@ -83,27 +158,28 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
     );
     final feedback = _state.feedback;
     final dialogue = challenge.challengeType == 21;
-    final exercise = _split && _exercise;
-    final showLesson = !exercise;
-    final showFill = !_split || exercise;
+    final hasTabs = challenge.scene != null && challenge.fillInTheBlank != null;
+    final practice = !hasTabs || _state.exercise;
+    final explanation = !hasTabs || !practice;
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    if (_keyboardInset != keyboardInset) {
+      _keyboardInset = keyboardInset;
+      if (keyboardInset > 0) _revealAnswer();
+    }
     final shortViewport = MediaQuery.sizeOf(context).height < 600;
     final confirmations = [
-      if (showLesson)
-        for (final (i, assignment) in challenge.assignments.indexed)
-          AssignmentTile(
-            label: assignment,
-            value: _assignments[i],
-            onToggle: () => _notifier.toggleAssignment(i),
-          ),
+      for (final (i, assignment) in challenge.assignments.indexed)
+        AssignmentTile(
+          label: assignment,
+          value: _assignments[i],
+          onToggle: () => _notifier.toggleAssignment(i),
+        ),
     ];
-    final scaffold = Scaffold(
+    return Scaffold(
       appBar: challengeAppBar(
         context,
         title: challenge.title,
-        subtitle: exercise ? 'Fill in the blank' : widget.block.name,
-        leading: exercise
-            ? BackButton(onPressed: () => _showExercise(false))
-            : null,
+        subtitle: widget.block.name,
         actions: [
           if (completed)
             const Padding(
@@ -123,84 +199,125 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
         child: LayoutBuilder(
           builder: (context, constraints) => Stack(
             children: [
-              Column(
-                children: [
-                  if (challenge.description.isNotEmpty)
-                    DescriptionPanel(
-                      key: ValueKey(challenge.id),
-                      html: challenge.description,
-                      availableHeight: constraints.maxHeight,
-                      visible: !exercise,
+              CustomScrollView(
+                controller: _scrollController,
+                slivers: [
+                  if (challenge.scene != null)
+                    SliverToBoxAdapter(
+                      child: SceneView(
+                        scene: challenge.scene!,
+                        title: challenge.title,
+                        edgeToEdge: true,
+                        autoplay: true,
+                      ),
                     ),
-                  Expanded(
-                    child: ListView(
-                      key: ValueKey(exercise),
-                      padding: EdgeInsets.zero,
-                      children: [
-                        if (showLesson && challenge.scene != null)
-                          SceneView(
-                            scene: challenge.scene!,
-                            title: challenge.title,
-                            edgeToEdge: true,
+                  if (hasTabs)
+                    PinnedHeaderSliver(
+                      child: Material(
+                        key: _tabsKey,
+                        color: Theme.of(context).scaffoldBackgroundColor,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
                           ),
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            16,
-                            showLesson && challenge.scene != null ? 0 : 16,
-                            16,
-                            16,
+                          child: SegmentedButton<bool>(
+                            segments: [
+                              const ButtonSegment(
+                                value: false,
+                                label: Text('Explanation'),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                label: const Text('Practice'),
+                                enabled: _state.assignmentsDone,
+                              ),
+                            ],
+                            selected: {practice},
+                            showSelectedIcon: false,
+                            onSelectionChanged: (selected) =>
+                                _showPractice(selected.single),
+                            style: SegmentedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(48),
+                              textStyle: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (showLesson) ...[
-                                if (challenge.instructions.isNotEmpty)
-                                  ParsedHtml(challenge.instructions),
-                                if (shortViewport) ...confirmations,
-                              ],
-                              if (showFill)
-                                if (challenge.fillInTheBlank
-                                    case final fill?) ...[
-                                  if (showLesson &&
-                                      challenge.instructions.isNotEmpty)
-                                    const SizedBox(height: 12),
-                                  if (!exercise)
+                        ),
+                      ),
+                    ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        challenge.scene != null ? 0 : 16,
+                        16,
+                        16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (practice)
+                            if (challenge.fillInTheBlank case final fill?) ...[
+                              const SizedBox(height: 16),
+                              Focus(
+                                onFocusChange: (focused) {
+                                  _answerFocused = focused;
+                                  if (focused) _revealAnswer();
+                                },
+                                child: Column(
+                                  key: _answerKey,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
                                     Text(
                                       'Fill in the blank',
                                       style: TextStyle(
                                         fontFamily: 'Lato',
-                                        fontSize: 13,
+                                        fontSize: 17,
                                         fontWeight: FontWeight.w700,
                                         color: FccDesignColors.of(
                                           context,
                                         ).accentText,
                                       ),
                                     ),
-                                  ..._sentences(fill.sentence),
-                                  const SizedBox(height: 24),
-                                ],
-                              if (showFill && _results != null)
-                                AnswerFeedback(
-                                  correct: _allCorrect,
-                                  html: [
-                                    _allCorrect
-                                        ? challenge.explanation
-                                        : feedback,
+                                    ..._sentences(fill.sentence),
                                   ],
-                                  fallback: _allCorrect
-                                      ? null
-                                      : 'Check the highlighted words and try again.',
-                                  outlinedInlineCode: true,
                                 ),
+                              ),
+                              const SizedBox(height: 24),
                             ],
-                          ),
-                        ),
-                      ],
+                          if (practice && _results != null)
+                            AnswerFeedback(
+                              correct: _allCorrect,
+                              html: [
+                                _allCorrect ? challenge.explanation : feedback,
+                              ],
+                              fallback: _allCorrect
+                                  ? null
+                                  : 'Check the highlighted words and try again.',
+                              outlinedInlineCode: true,
+                            ),
+                          if (explanation) ...[
+                            if (challenge.description.isNotEmpty)
+                              ParsedHtml(
+                                challenge.description,
+                                outlinedInlineCode: true,
+                                customStyles: _descriptionStyles,
+                              ),
+                            if (challenge.instructions.isNotEmpty)
+                              ParsedHtml(challenge.instructions),
+                            if (shortViewport) ...confirmations,
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 ],
               ),
-              if (hasTranscript(challenge) && showLesson)
+              if (hasTranscript(challenge))
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: TranscriptPanel(
@@ -220,50 +337,24 @@ class _EnglishViewState extends ConsumerState<EnglishView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!shortViewport) ...confirmations,
-            if (_split && !exercise)
-              TranscriptFooter(
-                active: _transcript,
-                onToggle: _toggleTranscript,
-                challenge: challenge,
-                child: ChallengeButton(
-                  label: 'Continue to exercise',
-                  style: _buttonStyle,
-                  onPressed: _state.assignmentsDone
-                      ? () => _showExercise(true)
-                      : null,
-                ),
-              )
-            else if (exercise)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: LessonButton(onPressed: () => _showExercise(false)),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(flex: 2, child: _primaryButton(challenge, dialogue)),
-                ],
-              )
-            else
-              TranscriptFooter(
-                active: _transcript,
-                onToggle: _toggleTranscript,
-                challenge: challenge,
-                child: _primaryButton(challenge, dialogue),
-              ),
+            if (explanation && !shortViewport) ...confirmations,
+            TranscriptFooter(
+              active: _transcript,
+              onToggle: _toggleTranscript,
+              challenge: challenge,
+              child: hasTabs && !practice
+                  ? ChallengeButton(
+                      label: 'Start practice',
+                      style: _buttonStyle,
+                      onPressed: _state.assignmentsDone
+                          ? () => _showPractice(true)
+                          : null,
+                    )
+                  : _primaryButton(challenge, dialogue),
+            ),
           ],
         ),
       ),
-    );
-    return PopScope(
-      canPop: !exercise,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          _showExercise(false);
-        }
-      },
-      child: scaffold,
     );
   }
 

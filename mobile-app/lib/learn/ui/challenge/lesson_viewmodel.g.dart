@@ -60,7 +60,7 @@ final class LessonChallengeNotifierProvider
 }
 
 String _$lessonChallengeNotifierHash() =>
-    r'2474a01d69f4317cc5e5e57d7920af9b012c43b7';
+    r'50df08ebd2042ff3fe4c4b46818db2f5e6e0b1ff';
 
 final class LessonChallengeNotifierFamily extends $Family
     with

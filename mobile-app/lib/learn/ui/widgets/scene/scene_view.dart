@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,11 +16,13 @@ class SceneView extends ConsumerStatefulWidget {
     required this.scene,
     required this.title,
     this.edgeToEdge = false,
+    this.autoplay = false,
   });
 
   final Scene scene;
   final String title;
   final bool edgeToEdge;
+  final bool autoplay;
 
   @override
   ConsumerState<SceneView> createState() => _SceneViewState();
@@ -26,6 +30,40 @@ class SceneView extends ConsumerStatefulWidget {
 
 class _SceneViewState extends ConsumerState<SceneView> {
   bool _precached = false;
+  bool _autoplayScheduled = false;
+
+  @override
+  void didUpdateWidget(SceneView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.scene != widget.scene || oldWidget.title != widget.title) {
+      _precached = false;
+      _autoplayScheduled = false;
+    }
+  }
+
+  bool _canAutoplay() {
+    if (!mounted || !widget.autoplay) return false;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return ModalRoute.isCurrentOf(context) != false &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
+  }
+
+  void _scheduleAutoplay() {
+    if (_autoplayScheduled || !_canAutoplay()) return;
+    _autoplayScheduled = true;
+    final scene = widget.scene;
+    final title = widget.title;
+    bool canPlay() =>
+        _canAutoplay() && widget.scene == scene && widget.title == title;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!canPlay()) return;
+      unawaited(
+        ref
+            .read(sceneProvider(scene, title).notifier)
+            .autoplay(canPlay: canPlay),
+      );
+    });
+  }
 
   void _precache(SceneAssets assets) {
     _precached = true;
@@ -45,6 +83,7 @@ class _SceneViewState extends ConsumerState<SceneView> {
   Widget build(BuildContext context) {
     final assets = ref.watch(sceneAssetsProvider).value;
     if (assets != null && !_precached) _precache(assets);
+    if (assets != null) _scheduleAutoplay();
 
     final colors = Theme.of(context).colorScheme;
     return Container(

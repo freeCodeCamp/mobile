@@ -7,7 +7,7 @@ import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 import 'package:freecodecamp/routing/learn.dart';
 import 'package:freecodecamp/widgets/error_retry.dart';
 
-class CompleteButton extends ConsumerWidget {
+class CompleteButton extends ConsumerStatefulWidget {
   const CompleteButton({
     super.key,
     required this.challenge,
@@ -17,6 +17,8 @@ class CompleteButton extends ConsumerWidget {
     this.enabled = true,
     this.buttonStyle,
     this.trailingIcon,
+    this.onSubmit,
+    this.onCompleted,
   });
 
   final Challenge challenge;
@@ -26,10 +28,44 @@ class CompleteButton extends ConsumerWidget {
   final bool enabled;
   final ButtonStyle? buttonStyle;
   final IconData? trailingIcon;
+  final Future<bool> Function()? onSubmit;
+  final VoidCallback? onCompleted;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CompleteButton> createState() => _CompleteButtonState();
+}
+
+class _CompleteButtonState extends ConsumerState<CompleteButton> {
+  bool _inFlight = false;
+
+  Future<void> _submit() async {
+    if (_inFlight || !widget.enabled) return;
+    final challenge = widget.challenge;
     final provider = challengeSubmitProvider(challenge.id);
+    if (ref.read(provider).isLoading) return;
+    final block = widget.block;
+    final onCompleted = widget.onCompleted;
+    setState(() => _inFlight = true);
+    try {
+      final saved =
+          await (widget.onSubmit?.call() ??
+              ref
+                  .read(provider.notifier)
+                  .submit(challenge, solution: widget.solution));
+      if (!mounted || !saved || widget.challenge.id != challenge.id) return;
+      if (onCompleted != null) {
+        onCompleted();
+      } else {
+        goToNextChallenge(context, challenge, block);
+      }
+    } finally {
+      if (mounted) setState(() => _inFlight = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = challengeSubmitProvider(widget.challenge.id);
     final submit = ref.watch(provider);
 
     return Column(
@@ -46,37 +82,40 @@ class CompleteButton extends ConsumerWidget {
             ),
           ),
         ChallengeButton(
-          label: label,
-          style: buttonStyle,
-          trailingIcon: trailingIcon,
-          loading: submit.isLoading,
-          onPressed: !enabled
-              ? null
-              : () async {
-                  final saved = await ref
-                      .read(provider.notifier)
-                      .submit(challenge, solution: solution);
-                  if (saved && context.mounted) _goToNext(context);
-                },
+          label: widget.label,
+          style: widget.buttonStyle,
+          trailingIcon: widget.trailingIcon,
+          loading: _inFlight || submit.isLoading,
+          onPressed: widget.enabled ? _submit : null,
         ),
       ],
     );
   }
+}
 
-  void _goToNext(BuildContext context) {
-    final block = this.block;
-    final index =
-        block?.challenges.indexWhere((c) => c.id == challenge.id) ?? -1;
-    if (block == null || index == -1 || index == block.challenges.length - 1) {
-      final route = ModalRoute.of(context);
-      Navigator.of(context).popUntil((r) => r != route);
-      return;
-    }
-
-    LearnChallengeRoute(
-      superBlock: block.superBlock,
-      block: block.dashedName,
-      challengeId: block.challenges[index + 1].id,
-    ).pushReplacement(context);
+ChallengeOrder? nextChallengeInBlock(Challenge challenge, Block? block) {
+  final index = block?.challenges.indexWhere((c) => c.id == challenge.id) ?? -1;
+  if (block == null || index == -1 || index == block.challenges.length - 1) {
+    return null;
   }
+  return block.challenges[index + 1];
+}
+
+void goToNextChallenge(
+  BuildContext context,
+  Challenge challenge,
+  Block? block,
+) {
+  final next = nextChallengeInBlock(challenge, block);
+  if (next == null || block == null) {
+    final route = ModalRoute.of(context);
+    Navigator.of(context).popUntil((r) => r != route);
+    return;
+  }
+
+  LearnChallengeRoute(
+    superBlock: block.superBlock,
+    block: block.dashedName,
+    challengeId: next.id,
+  ).pushReplacement(context);
 }

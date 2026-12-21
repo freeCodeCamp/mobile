@@ -30,6 +30,7 @@ class EnglishChallengeNotifier extends _$EnglishChallengeNotifier {
       answers: List.filled(challenge.fillInTheBlank?.blanks.length ?? 0, ''),
       assignments: assignments,
       assignmentsDone: service.assignmentsComplete(assignments),
+      exercise: true,
     );
   }
 

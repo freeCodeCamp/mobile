@@ -18,7 +18,10 @@ class Questions extends StatelessWidget {
     this.enabled = true,
     this.plainCodeBlocks = false,
     this.outlinedFeedbackCode = false,
+    this.showCorrectAlert = true,
     this.explanation = '',
+    this.announceFeedback = false,
+    this.feedbackKey,
     this.wrongFallback =
         'Try another answer. You can revisit the lesson for a hint.',
   });
@@ -30,7 +33,10 @@ class Questions extends StatelessWidget {
   final bool enabled;
   final bool plainCodeBlocks;
   final bool outlinedFeedbackCode;
+  final bool showCorrectAlert;
   final String explanation;
+  final bool announceFeedback;
+  final Key? feedbackKey;
   final String? wrongFallback;
 
   @override
@@ -63,7 +69,12 @@ class Questions extends StatelessWidget {
           const SizedBox(height: 20),
           for (final (j, answer) in question.answers.indexed)
             _option(context, i, j, answer),
-          if (validated && selected[i] != null) _feedback(context, i),
+          if (validated && selected[i] != null)
+            Semantics(
+              key: feedbackKey,
+              liveRegion: announceFeedback,
+              child: _feedback(context, i),
+            ),
         ],
     ],
   );
@@ -170,6 +181,7 @@ class Questions extends StatelessWidget {
     final feedback = questions[question].answers[index].feedback ?? '';
     return AnswerFeedback(
       correct: correct,
+      showCorrectAlert: showCorrectAlert,
       html: [if (correct && explanation.isNotEmpty) explanation else feedback],
       fallback: correct ? null : wrongFallback,
       outlinedInlineCode: outlinedFeedbackCode,

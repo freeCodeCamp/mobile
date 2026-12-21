@@ -97,7 +97,7 @@ final class SceneNotifierProvider
   }
 }
 
-String _$sceneNotifierHash() => r'e266f5ffe2d003eb329eeb3fb692f976a090b28b';
+String _$sceneNotifierHash() => r'bfdd33c1448242f5d2b93a2fc8171f039d1af9e0';
 
 final class SceneNotifierFamily extends $Family
     with

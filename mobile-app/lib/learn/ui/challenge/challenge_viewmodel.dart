@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/auth/models/user_model.dart';
+import 'package:freecodecamp/learn/controllers/challenge_controller.dart';
 import 'package:freecodecamp/learn/controllers/curriculum_controller.dart';
 import 'package:freecodecamp/learn/controllers/location_controller.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
@@ -34,9 +35,7 @@ Future<ChallengeScreenData> challengeScreen(
       : ref.watch(learningLocationProvider(userId).notifier);
   final visitToken = location?.beginVisit();
   final (challenge, curriculum) = await (
-    ref
-        .watch(learnCurriculumServiceProvider)
-        .getChallenge(superBlock, block, challengeId),
+    ref.watch(challengeContentProvider(superBlock, block, challengeId).future),
     ref.watch(superBlockProvider(superBlock).future),
   ).wait;
 

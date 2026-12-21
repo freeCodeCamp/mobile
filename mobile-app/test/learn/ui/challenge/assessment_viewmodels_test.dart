@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
+import 'package:freecodecamp/learn/models/question_model.dart';
 import 'package:freecodecamp/learn/services/assessment_service.dart';
 import 'package:freecodecamp/learn/ui/challenge/english_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/challenge/lesson_viewmodel.dart';
@@ -30,9 +31,37 @@ const _challenge = Challenge(
   ],
 );
 
+final _practiceChallenge = _challenge.copyWith(
+  challengeType: 19,
+  superBlock: 'a2-english-for-developers',
+  assignments: [],
+  questions: [
+    ..._challenge.questions,
+    const Question(
+      text: 'Choose again',
+      answers: [
+        Answer(answer: 'no'),
+        Answer(answer: 'yes'),
+      ],
+      solution: 2,
+    ),
+  ],
+);
+
 class _FakeAssessmentService extends LearnAssessmentService {
   int blankChecks = 0;
   int linkChecks = 0;
+  int lessonChecks = 0;
+
+  @override
+  List<bool> checkLessonAnswers(
+    List<QuestionItem> questions,
+    List<int?> selected,
+    List<bool> checked,
+  ) {
+    lessonChecks++;
+    return super.checkLessonAnswers(questions, selected, checked);
+  }
 
   @override
   ({List<bool> results, bool passed, String feedback}) checkBlanks(
@@ -130,4 +159,87 @@ void main() {
       expect(service.linkChecks, 2);
     },
   );
+
+  test(
+    'English practice checks every selection and requires all questions',
+    () {
+      final service = _FakeAssessmentService();
+      final container = ProviderContainer.test(
+        overrides: [learnAssessmentServiceProvider.overrideWithValue(service)],
+      );
+      final provider = lessonChallengeProvider(_practiceChallenge);
+      container.listen(provider, (_, _) {});
+      final notifier = container.read(provider.notifier);
+      notifier.showQuestion(0);
+
+      expect(notifier.answerPracticeQuestion(0, 1), isFalse);
+      expect(container.read(provider).selected, [1, null]);
+      expect(container.read(provider).checked, [true, false]);
+      expect(container.read(provider).results, [false, false]);
+      expect(container.read(provider).current, 0);
+      expect(container.read(provider).passed, isFalse);
+
+      expect(notifier.answerPracticeQuestion(0, 0), isTrue);
+      expect(container.read(provider).results, [true, false]);
+      expect(container.read(provider).passed, isFalse);
+      expect(container.read(provider).firstPendingQuestion, 1);
+      expect(service.lessonChecks, 2);
+
+      expect(notifier.answerPracticeQuestion(0, 0), isFalse);
+      expect(notifier.answerPracticeQuestion(0, 1), isFalse);
+      expect(container.read(provider).selected, [0, null]);
+      expect(service.lessonChecks, 2);
+
+      notifier.showQuestion(1);
+      expect(notifier.answerPracticeQuestion(1, 1), isTrue);
+      expect(container.read(provider).checked, [true, true]);
+      expect(container.read(provider).results, [true, true]);
+      expect(container.read(provider).passed, isTrue);
+      expect(service.lessonChecks, 3);
+    },
+  );
+
+  test('English practice ignores invalid question and answer indices', () {
+    final service = _FakeAssessmentService();
+    final container = ProviderContainer.test(
+      overrides: [learnAssessmentServiceProvider.overrideWithValue(service)],
+    );
+    final provider = lessonChallengeProvider(_practiceChallenge);
+    container.listen(provider, (_, _) {});
+    final notifier = container.read(provider.notifier);
+    final before = container.read(provider);
+
+    expect(notifier.answerPracticeQuestion(-1, 0), isFalse);
+    expect(notifier.answerPracticeQuestion(2, 0), isFalse);
+    expect(notifier.answerPracticeQuestion(0, -1), isFalse);
+    expect(notifier.answerPracticeQuestion(0, 2), isFalse);
+    expect(container.read(provider), before);
+    expect(service.lessonChecks, 0);
+  });
+
+  test('immediate practice validation excludes other assessment flows', () {
+    final service = _FakeAssessmentService();
+    final container = ProviderContainer.test(
+      overrides: [learnAssessmentServiceProvider.overrideWithValue(service)],
+    );
+    final excluded = [
+      _challenge,
+      _practiceChallenge.copyWith(challengeType: 8),
+      _practiceChallenge.copyWith(challengeType: 22),
+      _practiceChallenge.copyWith(superBlock: 'a1-professional-spanish'),
+      _practiceChallenge.copyWith(superBlock: 'python-v9'),
+    ];
+    for (final challenge in excluded) {
+      final provider = lessonChallengeProvider(challenge);
+      container.listen(provider, (_, _) {});
+      final before = container.read(provider);
+
+      expect(
+        container.read(provider.notifier).answerPracticeQuestion(0, 0),
+        isFalse,
+      );
+      expect(container.read(provider), before);
+    }
+    expect(service.lessonChecks, 0);
+  });
 }
