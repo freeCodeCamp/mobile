@@ -6,11 +6,16 @@ import 'package:freecodecamp/fcc_theme.dart';
 
 // A short celebration that respects reduced-motion preferences.
 class CelebrationConfetti extends StatefulWidget {
-  const CelebrationConfetti({super.key, this.active = true});
+  const CelebrationConfetti({
+    super.key,
+    this.active = true,
+    this.particlesPerEmission = 1,
+  }) : assert(particlesPerEmission > 0);
 
   static const duration = Duration(seconds: 3);
 
   final bool active;
+  final int particlesPerEmission;
 
   @override
   State<CelebrationConfetti> createState() => _CelebrationConfettiState();
@@ -29,6 +34,7 @@ class _CelebrationConfettiState extends State<CelebrationConfetti>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final colors = Theme.of(context).colorScheme;
+    _confetti.particlesPerEmission = widget.particlesPerEmission;
     _confetti.colors = [
       colors.secondary,
       FccDesignColors.of(context).success,
@@ -45,7 +51,11 @@ class _CelebrationConfettiState extends State<CelebrationConfetti>
   @override
   void didUpdateWidget(CelebrationConfetti oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.active != widget.active) _updateCelebration();
+    if (oldWidget.active != widget.active ||
+        oldWidget.particlesPerEmission != widget.particlesPerEmission) {
+      _confetti.particlesPerEmission = widget.particlesPerEmission;
+      _updateCelebration();
+    }
   }
 
   void _updateCelebration() {
@@ -109,6 +119,7 @@ class _ConfettiStream extends ChangeNotifier {
   List<Color> colors = const [];
   double elapsed = 0;
   int _nextParticle = 0;
+  int particlesPerEmission = 1;
 
   void reset() {
     elapsed = 0;
@@ -130,22 +141,29 @@ class _ConfettiStream extends ChangeNotifier {
     final lastParticle =
         (math.min(elapsed, _emissionDuration) / _emissionInterval).floor();
     while (_nextParticle <= lastParticle) {
-      particles.add(_makeParticle(_nextParticle++));
+      final emission = _nextParticle++;
+      for (var index = 0; index < particlesPerEmission; index++) {
+        particles.add(
+          _makeParticle(emission * particlesPerEmission + index, emission),
+        );
+      }
     }
     notifyListeners();
   }
 
-  _ConfettiParticle _makeParticle(int index) {
+  _ConfettiParticle _makeParticle(int index, int emission) {
     // Each emission has a fresh trajectory. There is no shared animation cycle
     // that sends all the pieces back to their starting positions together.
     final random = math.Random(36 + index * 7919);
-    // Leave the central text relatively clear, while alternating sides.
-    final x = index.isEven
+    // Sparse bursts favor the edges; larger celebrations fill the page.
+    final x = particlesPerEmission > 1
+        ? .03 + random.nextDouble() * .94
+        : index.isEven
         ? .05 + random.nextDouble() * .25
         : .7 + random.nextDouble() * .25;
     return _ConfettiParticle(
       x: x,
-      born: index * _emissionInterval + random.nextDouble() * .12,
+      born: emission * _emissionInterval + random.nextDouble() * .12,
       duration: 1.5 + random.nextDouble() * .6,
       side: 4 + random.nextDouble() * 3,
       rotation: random.nextDouble() * math.pi,

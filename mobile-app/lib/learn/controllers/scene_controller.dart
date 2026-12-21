@@ -58,6 +58,18 @@ abstract class SceneState with _$SceneState {
 String sceneBackgroundUrl(SceneAssets assets, String name) =>
     '${assets.backgrounds}/${name.endsWith('.png') ? name : '$name.png'}';
 
+Set<String> initialSceneImageUrls(Scene scene, SceneAssets assets) => {
+  sceneBackgroundUrl(assets, scene.setup.background),
+  for (final character in scene.setup.characters)
+    if (assets.characterAssets[character.character] case final sprites?) ...[
+      sprites.base,
+      sprites.brows,
+      sprites.eyesOpen,
+      ?sprites.glasses,
+      sprites.mouthClosed,
+    ],
+};
+
 CharacterSprites? characterSprites(SceneAssets assets, CharacterState c) {
   final a = assets.characterAssets[c.name];
   if (a == null) return null;
@@ -73,6 +85,9 @@ CharacterSprites? characterSprites(SceneAssets assets, CharacterState c) {
 
 @riverpod
 class SceneNotifier extends _$SceneNotifier {
+  // Consecutive lessons may reuse a clip while their routes briefly overlap.
+  static final _audioOwners = Expando<Object>();
+  final _owner = Object();
   late AudioPlayerHandler _handler;
 
   final _applied = <int>{};
@@ -83,6 +98,8 @@ class SceneNotifier extends _$SceneNotifier {
   bool _started = false;
   bool _completed = false;
   bool _playing = false;
+  bool _playRequested = false;
+  int _playRevision = 0;
 
   @override
   SceneState build(Scene scene, String title) {
@@ -93,12 +110,14 @@ class SceneNotifier extends _$SceneNotifier {
       _handler.playbackState.listen(_onPlayback),
     ];
     ref.onDispose(() {
+      _playRevision++;
       for (final sub in subs) {
         sub.cancel();
       }
       _stopTimers(_mouthTimers);
       _stopTimers(_blinkTimers);
       if (_isActive) _handler.stop();
+      if (_audioOwners[_handler] == _owner) _audioOwners[_handler] = null;
     });
 
     return _initial();
@@ -108,32 +127,49 @@ class SceneNotifier extends _$SceneNotifier {
 
   double get _audioOffset => _clip.startTime.toDouble();
 
-  bool get _isActive => _handler.curriculumClipId == _clip.id;
+  bool get _isActive =>
+      _audioOwners[_handler] == _owner && _handler.curriculumClipId == _clip.id;
 
   void toggleCaptions() =>
       state = state.copyWith(showCaptions: !state.showCaptions);
 
-  Future<void> play() async {
+  Future<void> autoplay({required bool Function() canPlay}) async {
+    if (_playRequested || !canPlay()) return;
+    await _requestPlay(canPlay: canPlay);
+  }
+
+  Future<void> play() => _requestPlay();
+
+  Future<void> _requestPlay({bool Function()? canPlay}) async {
     if (state.isLoading) return;
+    final request = ++_playRevision;
+    _playRequested = true;
     state = state.copyWith(isLoading: true, error: null);
     try {
-      await _play();
+      await _play(
+        canPlay: () => request == _playRevision && (canPlay?.call() ?? true),
+      );
     } catch (_) {
-      if (ref.mounted) {
+      if (ref.mounted && request == _playRevision) {
         state = state.copyWith(
           error:
               'Could not play this dialogue. Check your connection and try again.',
         );
       }
     } finally {
-      if (ref.mounted) state = state.copyWith(isLoading: false);
+      if (ref.mounted && request == _playRevision) {
+        state = state.copyWith(isLoading: false);
+      }
     }
   }
 
-  Future<void> _play() async {
+  Future<void> _play({bool Function()? canPlay}) async {
+    bool canStart() => ref.mounted && (canPlay?.call() ?? true);
+    if (!canStart()) return;
     if (_started && !_completed && _isActive) return _handler.play();
 
     if (!_isActive) {
+      _audioOwners[_handler] = _owner;
       final loaded = await _handler.loadCurriculumAudio(
         _clip.url,
         clipId: _clip.id,
@@ -141,7 +177,7 @@ class SceneNotifier extends _$SceneNotifier {
         start: _clip.start,
         end: _clip.end,
       );
-      if (!ref.mounted) return;
+      if (!canStart() || _audioOwners[_handler] != _owner) return;
       if (!loaded) {
         state = state.copyWith(
           error:
@@ -151,7 +187,7 @@ class SceneNotifier extends _$SceneNotifier {
       }
     } else if (_completed) {
       await _handler.seek(Duration.zero);
-      if (!ref.mounted) return;
+      if (!canStart()) return;
     }
 
     _stopTimers(_mouthTimers);
@@ -172,10 +208,16 @@ class SceneNotifier extends _$SceneNotifier {
     await Future<void>.delayed(
       Duration(milliseconds: (_audioOffset * 1000).round()),
     );
-    if (ref.mounted && _isActive) await _handler.play();
+    if (canStart() && _isActive) await _handler.play();
   }
 
-  Future<void> pause() => _handler.pause();
+  Future<void> pause() async {
+    _playRevision++;
+    if (ref.mounted && state.isLoading) {
+      state = state.copyWith(isLoading: false);
+    }
+    if (_isActive) await _handler.pause();
+  }
 
   SceneState _initial() => SceneState(
     background: scene.setup.background,

@@ -1,5 +1,10 @@
+import 'dart:async';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:freecodecamp/learn/controllers/challenge_controller.dart';
+import 'package:freecodecamp/learn/controllers/scene_controller.dart';
 import 'package:freecodecamp/learn/ui/challenge/challenge_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/challenge/english_view.dart';
 import 'package:freecodecamp/learn/ui/challenge/lesson_view.dart';
@@ -23,8 +28,25 @@ class ChallengeView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = challengeScreenProvider(superBlock, block, challengeId);
+    final screen = ref.watch(provider);
+    if (screen case AsyncData(value: (:final challenge, :final block))) {
+      final next = ref.watch(nextChallengePrefetchProvider(challenge, block));
+      if (next.value?.scene case final scene?) {
+        if (ref.watch(sceneAssetsProvider).value case final assets?) {
+          for (final url in initialSceneImageUrls(scene, assets)) {
+            unawaited(
+              precacheImage(
+                CachedNetworkImageProvider(url),
+                context,
+                onError: (_, _) {},
+              ),
+            );
+          }
+        }
+      }
+    }
 
-    return switch (ref.watch(provider)) {
+    return switch (screen) {
       AsyncData(value: (:final challenge, :final block)) =>
         switch (challenge.challengeType) {
           // quiz
@@ -97,7 +119,12 @@ class ChallengeView extends ConsumerWidget {
       AsyncError() => _Message(
         child: ErrorRetry(
           message: 'Something went wrong!',
-          onRetry: () => ref.invalidate(provider),
+          onRetry: () {
+            ref.invalidate(
+              challengeContentProvider(superBlock, block, challengeId),
+            );
+            ref.invalidate(provider);
+          },
         ),
       ),
       _ => const _Message(child: CircularProgressIndicator()),

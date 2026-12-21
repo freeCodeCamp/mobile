@@ -15,6 +15,7 @@ class AnswerFeedback extends StatelessWidget {
     required this.correct,
     required this.html,
     this.fallback,
+    this.showCorrectAlert = true,
     this.outlinedInlineCode = false,
     this.margin = const EdgeInsets.only(bottom: 16),
   });
@@ -22,11 +23,30 @@ class AnswerFeedback extends StatelessWidget {
   final bool correct;
   final List<String> html;
   final String? fallback;
+  final bool showCorrectAlert;
   final bool outlinedInlineCode;
   final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
+    final bodies = html.where((body) => body.trim().isNotEmpty);
+    if (correct && !showCorrectAlert) {
+      if (bodies.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: margin,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final body in bodies)
+              ParsedHtml(
+                body,
+                outlinedInlineCode: outlinedInlineCode,
+                customStyles: _bodyStyles,
+              ),
+          ],
+        ),
+      );
+    }
     final design = FccDesignColors.of(context);
     final background = correct
         ? design.successContainer
@@ -35,7 +55,6 @@ class AnswerFeedback extends StatelessWidget {
     final foreground = correct
         ? design.onSuccessContainer
         : design.onDangerContainer;
-    final bodies = html.where((body) => body.trim().isNotEmpty);
     return Container(
       width: double.infinity,
       margin: margin,

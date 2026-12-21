@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freecodecamp/fcc_theme.dart';
 import 'package:freecodecamp/learn/constants/curriculum.dart';
+import 'package:freecodecamp/learn/controllers/scene_controller.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/learn/models/curriculum_model.dart';
 import 'package:freecodecamp/learn/models/question_model.dart';
+import 'package:freecodecamp/learn/services/success_sound_service.dart';
+import 'package:freecodecamp/learn/ui/challenge/challenge_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/challenge/lesson_viewmodel.dart';
 import 'package:freecodecamp/learn/ui/challenge/theory_view.dart';
 import 'package:freecodecamp/learn/ui/challenge/theory_viewmodel.dart';
+import 'package:freecodecamp/learn/ui/challenge/widgets/answer_success_dialog.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/assignment_tile.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_button.dart';
 import 'package:freecodecamp/learn/ui/challenge/widgets/challenge_layout.dart';
@@ -56,8 +63,85 @@ class _LessonViewState extends ConsumerState<LessonView> {
   bool get _isLanguageTask =>
       widget.challenge.challengeType == 19 &&
       isLanguageSuperBlock(widget.block.superBlock);
+  bool get _isChoicePractice =>
+      widget.challenge.challengeType == 19 &&
+      widget.block.superBlock.endsWith('english-for-developers') &&
+      widget.block.label != BlockLabel.quiz &&
+      widget.block.label != BlockLabel.exam;
 
-  int? get _current => _state.current;
+  final _feedbackKey = GlobalKey();
+  bool _practiceBusy = false;
+  Future<bool>? _practiceSave;
+
+  void _answerPracticeQuestion(int question, int answer) {
+    if (_practiceBusy || _current != question) return;
+    if (_notifier.answerPracticeQuestion(question, answer)) {
+      _celebratePractice();
+    } else if (!_state.results[question]) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _current != question) return;
+        final feedback = _feedbackKey.currentContext;
+        if (feedback != null) {
+          Scrollable.ensureVisible(
+            feedback,
+            alignment: 1,
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 200),
+          );
+        }
+      });
+    }
+  }
+
+  Future<bool> _savePractice() async {
+    if (!mounted) return false;
+    _practiceSave ??= ref
+        .read(challengeSubmitProvider(widget.challenge.id).notifier)
+        .submit(widget.challenge);
+    final saved = await _practiceSave!;
+    if (!saved) _practiceSave = null;
+    return saved;
+  }
+
+  Future<void> _celebratePractice({bool celebrate = true}) async {
+    final question = _current;
+    if (_practiceBusy || question == null || !_state.results[question]) return;
+    setState(() => _practiceBusy = true);
+    if (widget.challenge.scene case final scene?) {
+      unawaited(
+        ref.read(sceneProvider(scene, widget.challenge.title).notifier).pause(),
+      );
+    }
+    if (celebrate) unawaited(ref.read(successSoundServiceProvider).play());
+    final next = await showAnswerSuccessDialog(
+      context,
+      challenge: widget.challenge,
+      block: widget.block,
+      canContinue: _assignmentsDone,
+      completeChallenge: _passed,
+      celebrate: celebrate,
+      onSubmit: _savePractice,
+    );
+    if (!mounted) return;
+    setState(() => _practiceBusy = false);
+    if (!next ||
+        _current != question ||
+        ModalRoute.isCurrentOf(context) == false) {
+      return;
+    }
+    if (_passed) {
+      goToNextChallenge(context, widget.challenge, widget.block);
+    } else {
+      _show(_state.firstPendingQuestion);
+    }
+  }
+
+  int? get _current => _isChoicePractice
+      ? _questions.isEmpty || !_state.practice
+            ? null
+            : _state.current ?? 0
+      : _state.current;
   bool _transcript = false;
   // Theory questions are answered together and checked once at the end.
   bool _questionsOpen = false;
@@ -106,7 +190,12 @@ class _LessonViewState extends ConsumerState<LessonView> {
     }
     final previous = _scroll;
     setState(() {
-      _notifier.showQuestion(index);
+      if (_isChoicePractice && index == null) {
+        _notifier.showPractice(false);
+      } else {
+        _notifier.showQuestion(index);
+      }
+      _transcript = false;
       // A fresh controller starts the new list at its offset on the first
       // frame, so the content never renders at the top and then jumps.
       _scroll = ScrollController(
@@ -151,6 +240,14 @@ class _LessonViewState extends ConsumerState<LessonView> {
             false,
       ),
     );
+    if (_isChoicePractice && _questions.isNotEmpty) {
+      ref.watch(successSoundServiceProvider);
+      ref.watch(challengeSubmitProvider(challenge.id));
+      if (challenge.scene case final scene?) {
+        ref.watch(sceneProvider(scene, challenge.title).notifier);
+      }
+      return _buildChoicePractice(context, completed: completed);
+    }
     final colors = Theme.of(context).colorScheme;
     final current = _current;
     final review = challenge.challengeType == 31;
@@ -319,6 +416,7 @@ class _LessonViewState extends ConsumerState<LessonView> {
                             currentIndex: current,
                             validated: _checked[current],
                             outlinedFeedbackCode: languageTask,
+                            showCorrectAlert: !languageTask,
                             explanation: languageTask
                                 ? challenge.explanation
                                 : '',
@@ -352,7 +450,9 @@ class _LessonViewState extends ConsumerState<LessonView> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (current != null && _questions.length > 1) ...[
+            if (current != null &&
+                _questions.length > 1 &&
+                !_isChoicePractice) ...[
               _questionNavigation(context, current),
               const SizedBox(height: 8),
             ],
@@ -438,6 +538,182 @@ class _LessonViewState extends ConsumerState<LessonView> {
         if (!didPop && _current != null) _show(null);
       },
       child: scaffold,
+    );
+  }
+
+  Widget _buildChoicePractice(BuildContext context, {required bool completed}) {
+    final challenge = widget.challenge;
+    final current = _current;
+    final practice = current != null;
+    final descriptionStyles = {
+      for (final selector in ['*', 'code', 'span.highlighted-text'])
+        selector: Style(fontSize: FontSize(20)),
+    };
+    return Scaffold(
+      appBar: challengeAppBar(
+        context,
+        title: challenge.title,
+        subtitle: widget.block.name,
+        actions: [
+          if (completed)
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Tooltip(
+                message: 'Lesson completed',
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: FittedBox(child: LearnStatus(complete: true)),
+                ),
+              ),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            children: [
+              CustomScrollView(
+                controller: _scroll,
+                slivers: [
+                  if (challenge.scene case final scene?)
+                    SliverToBoxAdapter(
+                      child: SceneView(
+                        scene: scene,
+                        title: challenge.title,
+                        edgeToEdge: true,
+                        autoplay: true,
+                      ),
+                    ),
+                  PinnedHeaderSliver(
+                    child: Material(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: SegmentedButton<bool>(
+                          segments: const [
+                            ButtonSegment(
+                              value: false,
+                              label: Text('Explanation'),
+                            ),
+                            ButtonSegment(value: true, label: Text('Practice')),
+                          ],
+                          selected: {practice},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (value) =>
+                              _show(value.single ? _state.current ?? 0 : null),
+                          style: SegmentedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (current != null) ...[
+                            if (_questions.length > 1) ...[
+                              Text(
+                                'Question ${current + 1} of ${_questions.length}',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              QuestionProgress(
+                                total: _questions.length,
+                                current: current,
+                                answered: _state.results,
+                                height: 6,
+                                spacing: 6,
+                                currentColor: Theme.of(
+                                  context,
+                                ).colorScheme.secondary,
+                              ),
+                              const SizedBox(height: 20),
+                            ],
+                            Questions(
+                              questions: _questions,
+                              selected: _selected,
+                              currentIndex: current,
+                              validated: _checked[current],
+                              outlinedFeedbackCode: true,
+                              explanation: challenge.explanation,
+                              enabled:
+                                  !_practiceBusy && !_state.results[current],
+                              announceFeedback: true,
+                              feedbackKey: _feedbackKey,
+                              onChanged: _answerPracticeQuestion,
+                            ),
+                          ] else ...[
+                            if (challenge.description.isNotEmpty)
+                              ParsedHtml(
+                                challenge.description,
+                                outlinedInlineCode: true,
+                                customStyles: descriptionStyles,
+                              ),
+                            ExampleEditor(nodules: challenge.nodules),
+                            if (challenge.instructions.isNotEmpty)
+                              ParsedHtml(challenge.instructions),
+                            if (challenge.assignments.isNotEmpty)
+                              ..._reviewConfirmations(),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (_transcript && hasTranscript(challenge))
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: TranscriptPanel(
+                    challenge: challenge,
+                    availableHeight: constraints.maxHeight,
+                    visible: true,
+                    onClose: _toggleTranscript,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: ChallengeFooter(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: _withTranscript(
+          true,
+          current == null
+              ? ChallengeButton(
+                  label: 'Start practice',
+                  style: _buttonStyle(context),
+                  onPressed: () => _show(_state.current ?? 0),
+                )
+              : _state.results[current]
+              ? ChallengeButton(
+                  label: 'Continue',
+                  style: _buttonStyle(context),
+                  onPressed: _practiceBusy
+                      ? null
+                      : () => _celebratePractice(celebrate: false),
+                )
+              : const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  child: Text('Choose an answer', textAlign: TextAlign.center),
+                ),
+        ),
+      ),
     );
   }
 

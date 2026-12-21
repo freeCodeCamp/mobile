@@ -66,7 +66,7 @@ final class ChallengeScreenProvider
   }
 }
 
-String _$challengeScreenHash() => r'306b813d6c450cc8eb94aa4f3cf461886bf66548';
+String _$challengeScreenHash() => r'163f2f0867508ce38c9d8a5a6e220cb5a6b65b78';
 
 final class ChallengeScreenFamily extends $Family
     with
