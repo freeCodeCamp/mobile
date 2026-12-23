@@ -120,7 +120,8 @@ class EditorChallengeNotifier extends _$EditorChallengeNotifier {
             .read(learnCodeServiceProvider)
             .userCode(
               challenge,
-              (js) => runner.transpile(js, challengeId: challenge.id),
+              (js, ext) =>
+                  runner.transpile(js, challengeId: challenge.id, ext: ext),
             );
       } on BabelException catch (e) {
         if (showErrors && _isCurrentConsoleRun(run)) {
@@ -157,7 +158,7 @@ class EditorChallengeNotifier extends _$EditorChallengeNotifier {
   ) async {
     final userCode = await ref
         .read(learnCodeServiceProvider)
-        .userCode(challenge, (code) async => code);
+        .userCode(challenge, (code, _) async => code);
     if (!_isCurrentConsoleRun(run)) return;
 
     final output = <String>[];
@@ -208,7 +209,7 @@ class EditorChallengeNotifier extends _$EditorChallengeNotifier {
         .read(learnCodeServiceProvider)
         .previewHtml(
           challenge,
-          (js) => runner.transpile(js, challengeId: challenge.id),
+          (js, ext) => runner.transpile(js, challengeId: challenge.id, ext: ext),
         );
   }
 
@@ -237,7 +238,7 @@ class EditorChallengeNotifier extends _$EditorChallengeNotifier {
       try {
         userCode = await code.userCode(
           challenge,
-          (js) => runner.transpile(js, challengeId: challenge.id),
+          (js, ext) => runner.transpile(js, challengeId: challenge.id, ext: ext),
         );
       } on BabelException catch (e) {
         if (!isCurrent()) return;

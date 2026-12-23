@@ -636,7 +636,10 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
                             decoration: BoxDecoration(
                               color: switch (file.ext) {
                                 Ext.css => design.lecture,
-                                Ext.js => design.javascriptMarker,
+                                Ext.js ||
+                                Ext.jsx ||
+                                Ext.ts ||
+                                Ext.tsx => design.javascriptMarker,
                                 _ => design.quiz,
                               },
                               borderRadius: BorderRadius.circular(2),
