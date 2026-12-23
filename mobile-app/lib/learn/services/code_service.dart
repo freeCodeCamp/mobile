@@ -9,7 +9,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'code_service.g.dart';
 
-typedef Transpile = Future<String> Function(String code);
+typedef Transpile = Future<String> Function(String code, Ext ext);
 
 @riverpod
 LearnCodeService learnCodeService(Ref ref) =>
@@ -91,12 +91,21 @@ class LearnCodeService {
     return buffer.toString();
   }
 
-  Future<String> userCode(Challenge challenge, Transpile transpile) async =>
-      switch (workerTypeOf(challenge.challengeType)) {
-        'javascript' => transpile(await _first(challenge, Ext.js)),
-        'python' => _first(challenge, Ext.py),
-        _ => _activateLinks(await _inlineLinked(challenge, transpile)),
-      };
+  Future<String> userCode(Challenge challenge, Transpile transpile) async {
+    switch (workerTypeOf(challenge.challengeType)) {
+      case 'javascript':
+        // NOTE: Front End Development Libraries' single-file challenges ship
+        // a .ts file instead of .js; older courses still use .js.
+        final file = challenge.challengeFiles.firstWhere(
+          (f) => f.ext == Ext.js || f.ext == Ext.ts,
+        );
+        return transpile(await contents(challenge, file), file.ext);
+      case 'python':
+        return _first(challenge, Ext.py);
+      default:
+        return _activateLinks(await _inlineLinked(challenge, transpile));
+    }
+  }
 
   Future<String> previewHtml(Challenge challenge, Transpile transpile) async {
     final document = parse(await _inlineLinked(challenge, transpile));
@@ -126,14 +135,34 @@ class LearnCodeService {
     }
 
     final linkedJs = _linked(html, 'script', 'src');
-    for (final file in challenge.challengeFiles.where((f) => f.ext == Ext.js)) {
+    for (final file in challenge.challengeFiles.where(
+      (f) =>
+          f.ext == Ext.js ||
+          f.ext == Ext.jsx ||
+          f.ext == Ext.ts ||
+          f.ext == Ext.tsx,
+    )) {
       final name = file.fileName;
       if (!linkedJs.contains(name)) continue;
 
+      final raw = await contents(challenge, file);
       final document = parse(html);
-      document.querySelector('script[src\$="$name"]')!.text = await transpile(
-        await contents(challenge, file),
-      );
+      final script = document.querySelector('script[src\$="$name"]')!;
+      script.text = await transpile(raw, file.ext);
+      if (file.ext != Ext.js) {
+        // React/TypeScript challenges link their file from a
+        // type="text/babel" tag; transpile already turned it into a plain
+        // UMD module, so the tag must become a normal script: a script
+        // element with a src attribute ignores its inline text, and
+        // type="text/babel" would hand it to the page's own CDN Babel again.
+        // data-src keeps the original name, which some tests look up to
+        // find and re-evaluate this file's own (untranspiled) source.
+        script.attributes
+          ..remove('src')
+          ..remove('type')
+          ..['data-type'] = 'text/babel'
+          ..['data-src'] = name;
+      }
       html = document.outerHtml;
     }
 

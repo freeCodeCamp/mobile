@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'challenge_file_model.freezed.dart';
 part 'challenge_file_model.g.dart';
 
-enum Ext { js, html, css, jsx, py }
+enum Ext { js, html, css, jsx, py, ts, tsx, json }
 
 Object? _readFileKey(Map<dynamic, dynamic> json, String key) =>
     json[key] ?? '${json['name']}${json['ext']}';
@@ -27,7 +27,12 @@ abstract class ChallengeFile with _$ChallengeFile {
 
   bool get isPython => ext == Ext.py;
 
-  bool get isScript => ext == Ext.js || ext == Ext.jsx || ext == Ext.py;
+  bool get isScript =>
+      ext == Ext.js ||
+      ext == Ext.jsx ||
+      ext == Ext.py ||
+      ext == Ext.ts ||
+      ext == Ext.tsx;
 
   factory ChallengeFile.fromJson(Map<String, Object?> json) =>
       _$ChallengeFileFromJson(json);

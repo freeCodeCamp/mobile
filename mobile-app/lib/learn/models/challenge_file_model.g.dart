@@ -44,4 +44,7 @@ const _$ExtEnumMap = {
   Ext.css: 'css',
   Ext.jsx: 'jsx',
   Ext.py: 'py',
+  Ext.ts: 'ts',
+  Ext.tsx: 'tsx',
+  Ext.json: 'json',
 };

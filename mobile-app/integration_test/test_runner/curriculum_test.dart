@@ -19,6 +19,7 @@ const _superBlocks = [
   'python-v9',
   'python-programming-fundamentals',
   'algorithms-and-data-structures',
+  'front-end-development-libraries-v9',
   'the-odin-project',
   'dev-playground',
 ];
@@ -83,8 +84,10 @@ void main() {
               ? challenges[i + 1]['challengeFiles'] as List
               : (raw['solutions'] as List).first as List;
           for (final file in raw['challengeFiles'] as List) {
+            // NOTE: name alone isn't unique once a challenge has both
+            // index.html and index.jsx/tsx, which all share the name "index".
             final solved = solution.firstWhere(
-              (s) => s['name'] == file['name'],
+              (s) => s['name'] == file['name'] && s['ext'] == file['ext'],
               orElse: () => null,
             );
             if (solved != null) file['contents'] = solved['contents'];
@@ -104,7 +107,8 @@ void main() {
             final results = await runner.run(
               userCode: await code.userCode(
                 challenge,
-                (js) => runner.transpile(js, challengeId: challenge.id),
+                (js, ext) =>
+                    runner.transpile(js, challengeId: challenge.id, ext: ext),
               ),
               combinedCode: await code.combinedCode(challenge),
               editableContents: await code.editableContents(challenge),

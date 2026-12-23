@@ -4,6 +4,7 @@ import 'dart:developer';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:freecodecamp/learn/models/challenge_file_model.dart';
 import 'package:freecodecamp/learn/models/challenge_model.dart';
 import 'package:freecodecamp/utils/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -153,19 +154,44 @@ class LearnTestRunnerService {
     }
   }
 
-  Future<String> transpile(String code, {required String challengeId}) async {
+  Future<String> transpile(
+    String code, {
+    required String challengeId,
+    Ext ext = Ext.js,
+  }) async {
     try {
-      return await _transpile(code);
+      return await _transpile(code, ext);
     } on BabelException {
       if (_skipBabelErrorChallengeIds.contains(challengeId)) return code;
       rethrow;
     }
   }
 
-  Future<String> _transpile(String code) async {
+  // NOTE: jsx/tsx also get the react preset, the modules-to-UMD plugin and a
+  // fixed moduleId, matching freeCodeCamp's own multifile build
+  // (getJSXModuleTranspiler/getTSXModuleTranspiler in challenge-builder):
+  // this is what lets a sibling inline script `import` from "./index.jsx".
+  Future<String> _transpile(String code, Ext ext) async {
     final res = await _babel.webViewController!.callAsyncJavaScript(
       functionBody: _transpileScript,
-      arguments: {'code': code},
+      arguments: {
+        'code': code,
+        'filename': 'index.${ext.name}',
+        'extraPresets': switch (ext) {
+          Ext.ts => ['typescript'],
+          Ext.tsx => ['typescript', 'react'],
+          Ext.jsx => ['react'],
+          _ => <String>[],
+        },
+        'plugins': switch (ext) {
+          Ext.jsx || Ext.tsx => ['transform-modules-umd'],
+          _ => <String>[],
+        },
+        'moduleId': switch (ext) {
+          Ext.jsx || Ext.tsx => 'index',
+          _ => null,
+        },
+      },
     );
     if (res?.error case final error?) throw BabelException(error);
 
@@ -305,6 +331,13 @@ const _skipBabelErrorChallengeIds = {
   '69e1e83ac6424325f77331e8', // step 28
   // workshop-library-search
   '6a1c49231334592cc5a4c6b0', // step 5
+  // workshop-shopping-list-app
+  '67f63e58ce657ae05908d6c8', // step 1
+  // workshop-type-safe-user-profile
+  '699b5b7cb68b6d35afca61b7', // step 4
+  // workshop-fortune-teller-app
+  '68deccc163f7e0733208079d', // step 6
+  '68f1e43a5f890b51774d93c4', // step 43
 };
 
 // NOTE: Babel names the missing filename "unknown: " and _transpileScript appends the location a second time; strip both and keep the code frame.
@@ -351,7 +384,13 @@ const _formatConsoleScript = '''
 
 const _transpileScript = '''
 try {
-  return { success: true, code: Babel.transform(code, { presets: [["env", { "targets": "> 0.4%, not dead" }]] }).code };
+  const opts = {
+    filename,
+    presets: [["env", { "targets": "> 0.4%, not dead" }], ...extraPresets],
+  };
+  if (plugins.length) opts.plugins = plugins;
+  if (moduleId) opts.moduleId = moduleId;
+  return { success: true, code: Babel.transform(code, opts).code };
 } catch (e) {
   let errorMsg = e.message || e.toString();
   if (e.loc) {

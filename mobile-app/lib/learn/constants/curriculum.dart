@@ -12,6 +12,7 @@ const chapterBasedSuperBlocks = [
   'algorithms-and-data-structures',
   'responsive-web-design-v9',
   'javascript-v9',
+  'front-end-development-libraries-v9',
   'a1-professional-spanish',
   'python-v9',
 ];
@@ -58,6 +59,7 @@ const hiddenExamChapters = [
   'html-css-javascript-certification-exam',
   'python-programming-fundamentals-certification-exam',
   'algorithms-and-data-structures-certification-exam',
+  'front-end-development-libraries-certification-exam',
 ];
 
 // NOTE: Temporary. These two exam blocks sit in block-based superblocks and
