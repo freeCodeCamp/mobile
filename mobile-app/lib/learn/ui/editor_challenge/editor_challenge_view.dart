@@ -920,7 +920,10 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
             child: keyboard
                 ? TextFieldTapRegion(
                     child: ExcludeFocus(
-                      child: _SymbolBar(onSymbol: _insertSymbol),
+                      child: _SymbolBar(
+                        onSymbol: _insertSymbol,
+                        ext: state.file.ext,
+                        ),
                     ),
                   )
                 : SingleChildScrollView(
@@ -1064,9 +1067,56 @@ class _EditorChallengeViewState extends ConsumerState<EditorChallengeView> {
 }
 
 class _SymbolBar extends StatelessWidget {
-  const _SymbolBar({required this.onSymbol});
+  const _SymbolBar({
+    required this.onSymbol,
+    required this.ext,
+  });
+
   final ValueChanged<String> onSymbol;
-  static const _symbols = [
+  final Ext ext;
+
+  static const _pythonSymbols = [
+    'Tab',
+    'print()',
+    'def',
+    'if',
+    'elif',
+    'else',
+    'for',
+    'in',
+    'return',
+    ':',
+    '=',
+    '(',
+    ')',
+    '[',
+    ']',
+    "'",
+    '"',
+    '#',
+    '_',
+  ];
+
+  static const _javascriptSymbols = [
+    'Tab',
+    '(',
+    ')',
+    '{',
+    '}',
+    '[',
+    ']',
+    '=',
+    '=>',
+    ';',
+    ':',
+    '.',
+    "'",
+    '"',
+    '`',
+    '/',
+  ];
+
+  static const _defaultSymbols = [
     'Tab',
     '(',
     ')',
@@ -1084,11 +1134,17 @@ class _SymbolBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final symbols = switch (ext) {
+      Ext.py => _pythonSymbols,
+      Ext.js || Ext.jsx => _javascriptSymbols,
+      _ => _defaultSymbols,
+    };
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-          for (final symbol in _symbols)
+          for (final symbol in symbols)
             Padding(
               padding: const EdgeInsets.only(right: 5),
               child: OutlinedButton(
